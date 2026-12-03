@@ -3,6 +3,8 @@ import { chupetinhaEventArt, drawChupetinhaEntity, drawChupetinhaParticle } from
 import { paiEventArt, drawPaiEntity, drawPaiParticle } from './pai-fujao-art.js';
 import { drawZanataParticle } from './zanata-art.js';
 import { SYS } from '../data/system.js';
+import { beginDjaboTransform } from './djabo-timing.js';
+import { djaboEventArt, drawDjaboEntity, drawDjaboParticle } from './djabo-art.js';
 import { text, burst, slab } from './draw.js';
 import { drawSpriteEffect, hasSpriteStrip, drawEffect } from './sprites.js';
 import { drawChapuhEntity } from './chapuh-art.js';
@@ -37,6 +39,8 @@ export function fxEvents(fx, st) {
   for (const e of st.events) {
     const sy = GY - (e.y || 0);
     const actor = st.f[e.side];
+    if (e.t === 'transform') beginDjaboTransform(actor);
+    for (const art of djaboEventArt(e, st)) fx.parts.push({ k: 'djabo', ...art, t: 0 });
     queueLaranjaoEvent(fx, e, st);
     const fujaoArt = fujaoEventArt(e, st);
     if (fujaoArt && !fx.parts.some(p => p.id === 'fujao-fx' && p.name === fujaoArt.name && p.t === 0 && p.x === fujaoArt.x)) fx.parts.push({ k: 'sprite', id: 'fujao-fx', ...fujaoArt, t: 0 });
@@ -141,7 +145,7 @@ export function fxEvents(fx, st) {
           fx.shake = Math.max(fx.shake, 30);
           fx.flash = 0.7;
         } else {
-          fx.parts.push({ k: 'column', x: e.x, t: 0, dur: 18 });
+          if (!(e.kind === 'coluna' && actor?.ch.id === 'djabo')) fx.parts.push({ k: 'column', x: e.x, t: 0, dur: 18 });
           fx.shake = Math.max(fx.shake, 16);
           fx.flash = 0.35;
         }
@@ -183,6 +187,7 @@ export function fxUpdate(fx) {
 
 /** Efeitos atrás dos lutadores (mundo). */
 export function fxDrawBack(c, fx) {
+  for (const p of fx.parts) if (p.k === 'djabo' && p.back) drawDjaboParticle(c, p);
   for (const g of fx.ghosts) {
     c.globalAlpha = 0.35 * (1 - g.t / g.dur);
     c.fillStyle = g.color;
@@ -211,6 +216,7 @@ export function drawEntities(c, st) {
     c.lineWidth = 5;
     c.strokeStyle = '#12080c';
     if (drawPaiEntity(c, e, owner?.ch.id, st.f[1 - e.owner])) { c.restore(); continue; }
+    if (drawDjaboEntity(c, e, owner?.ch.id)) { c.restore(); continue; }
     if (e.kind === 'fogo' || e.kind === 'coluna' || e.kind === 'tridente' || e.kind === 'chao-fogo') {
       if (e.kind === 'fogo') drawFireball(c, x, y, st.frame);
       else if (e.kind === 'coluna') drawFireColumn(c, e, GY, st.frame);
@@ -422,6 +428,7 @@ export function drawEntities(c, st) {
 /** Efeitos na frente dos lutadores (mundo). */
 export function fxDrawFront(c, fx, st) {
   for (const p of fx.parts) {
+    if (p.k === 'djabo') { if (!p.back) drawDjaboParticle(c, p, st); continue; }
     const t = p.t / p.dur;
     if (p.k === 'absorb') continue;
     if (p.k === 'laranjao') { drawLaranjaoParticle(c, p, st); continue; }

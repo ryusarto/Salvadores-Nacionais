@@ -1,5 +1,6 @@
 import { ALTERNATE_PALETTES } from '../data/alternate-palettes.js';
 import { animFor, CELL, FOOT } from './anim.js';
+import { characterSpriteBases } from './sprite-pack-ids.js';
 import { spriteProgress } from './sprite-timing.js';
 import { paiAnimation } from './pai-fujao-timing.js';
 import { applyFighterMaterial, materialStrength, noteMaterialOffThread } from './fighter-material.js';
@@ -307,7 +308,7 @@ export function prepareSprites(ids, names = ['parado', 'andar', 'golpe-5L', 'def
 }
 
 // Ordem de aquecimento do cache: movimentação, defesa, dano e golpes normais.
-const WARM_FIRST = ['parado', 'andar', 'golpe-5L', 'defesa-em-pe', 'dano-alto', 'andar-tras', 'pulo', 'agachar',
+const WARM_FIRST = ['parado', 'transformacao', 'andar', 'golpe-5L', 'defesa-em-pe', 'dano-alto', 'andar-tras', 'pulo', 'agachar',
   'golpe-5M', 'golpe-5H', 'golpe-2L', 'golpe-2M', 'golpe-2H', 'golpe-jL', 'golpe-jM', 'golpe-jH',
   'defesa-agachado', 'dano-baixo', 'dano-no-ar', 'caido', 'levantar', 'recuo'];
 const warmRank = name => { const i = WARM_FIRST.indexOf(name); return i < 0 ? WARM_FIRST.length : i; };
@@ -316,7 +317,7 @@ const saveData = () => !!globalThis.navigator?.connection?.saveData;
 
 /** Pacotes de sprite de um personagem: arte, efeitos e arte própria de cada lado. */
 export function spritePacksFor(ch) {
-  const bases = [ch.id, ...Object.values(ch.spriteFacingPacks || {})];
+  const bases = characterSpriteBases(ch);
   return [...new Set(bases.flatMap(id => [id, id + '-fx', 'fx-' + id]))];
 }
 
@@ -408,7 +409,9 @@ function pickStrip(set, a, f) {
   const exact = readyStrip(set, a.name);
   if (exact) return { s: exact, p: a.p, fx: null };
   const base = a.name.replace(/-turbo$/, '');
-  const baseStrip = base !== a.name && readyStrip(set, base);
+  // A registered variant owns its request while loading. Requesting its base
+  // here can evict the variant from a one-strip cache before the next render.
+  const baseStrip = base !== a.name && (!set[a.name] || set[a.name].failed) && readyStrip(set, base);
   if (baseStrip) return { s: baseStrip, p: a.p, fx: null };
   const requested = set[f.ch.spriteAlias?.[a.name]] || set[a.name] || (base !== a.name && set[base]);
   if (requested?.posterCv) return { s: requested, p: 0, i: 0, fx: null, poster: true };

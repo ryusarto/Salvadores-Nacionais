@@ -14,7 +14,7 @@ import { createMatch, step, resetTraining, BAN_LABEL } from '../core/match.js';
 import { createBrain, aiInput } from '../core/ai.js';
 import { EMPTY_INPUT } from '../core/input.js';
 import { buildStage, drawStage } from '../render/stage.js';
-import { drawEffect, prepareSprites, spritePacksFor } from '../render/sprites.js';
+import { drawEffect, prepareSprites, spritePacksFor, hasSprites, spriteSetId } from '../render/sprites.js';
 import { laranjaoClone, drawLaranjaoStatus, drawLaranjaoHeadline, drawLaranjaoBanish } from '../render/laranjao-art.js';
 import { drawFighter, drawBoxes } from '../render/mannequin.js';
 import { drawLivePhone, drawBanStamp, drawAnkleZone, drawFired, drawWings } from '../render/boss-art.js';
@@ -651,7 +651,7 @@ export function createApp(canvas, devices, opts = {}) {
         continue;
       }
       drawLaranjaoStatus(c, f, app.frame, 'back');
-      if (f.ch.id === 'djabo' && f.ch.form === 2) drawWings(c, f, app.frame);
+      if (f.ch.id === 'djabo' && f.ch.form === 2 && !hasSprites(spriteSetId(f))) drawWings(c, f, app.frame);
       const absorb = fx.parts.find(p => p.k === 'absorb' && p.side === f.side);
       c.save();
       if (absorb) {

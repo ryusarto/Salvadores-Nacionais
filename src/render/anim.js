@@ -9,6 +9,7 @@
  * Cada tira é uma imagem com N células quadradas lado a lado.
  */
 import { SYS } from '../data/system.js';
+import { djaboTransformAnimation } from './djabo-timing.js';
 
 export const CELL = 768; // tamanho da célula do guia, em pixels
 export const FOOT = { x: 0.5, y: 700 / 768 }; // ponto do pé dentro da célula
@@ -68,6 +69,10 @@ const byVy = (list, vy) => {
  * @returns {{name: string, index: number}}
  */
 export function animFor(f, frame) {
+  if (f.ch?.spriteProfile === 'twelve-frame') {
+    const transformation = djaboTransformAnimation(f);
+    if (transformation) return transformation;
+  }
   if (f.ch?.id === 'fujao' && f.ch.spriteProfile === 'six-frame' && f.state === 'idle') {
     const name = f.res?.board > 0 ? 'embarcar' : f.res?.cornered ? 'encurralado' : null;
     if (name) return { name, p: (frame % 48) / 48, index: Math.floor((frame % 48) / 8), loop: true };

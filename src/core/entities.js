@@ -38,7 +38,7 @@ function damageBarrier(st, e) {
   if (--e.hp > 0) return;
   e.dead = true;
   emit(st, { t: 'pop', str: e.breakText || 'DERRUBOU!', x: e.x, y: e.h + 60, color: '#ffcf2a', size: 44 });
-  emit(st, { t: 'barrierDown', kind: e.kind, x: e.x });
+  emit(st, { t: 'barrierDown', kind: e.kind, x: e.x, side: e.owner, w: e.w, h: e.h });
 }
 
 function popDecoy(st, e) {
@@ -113,7 +113,7 @@ export function updateEntities(st) {
     const target = st.f[1 - e.owner];
     if (e.delay > 0) {
       e.delay--;
-      if (e.delay === 0 && e.behavior === 'strike') emit(st, { t: 'strike', kind: e.kind, x: e.x, y: e.y });
+      if (e.delay === 0 && e.behavior === 'strike') emit(st, { t: 'strike', kind: e.kind, x: e.x, y: e.y, side: e.owner, w: e.w, h: e.h, entityId: e.id });
       continue;
     }
     e.life--;
