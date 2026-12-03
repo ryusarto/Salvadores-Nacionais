@@ -1,5 +1,6 @@
 import { mv, bx, baseNormals, proj } from '../movekit.js';
 import { SYS } from '../system.js';
+import { DJABO_FACING_PACKS, DJABO_SPRITE_PROFILE } from '../djabo-art.js';
 
 /**
  * DJABO — chefe final (Capítulo 7, inferno). O político por trás de todos.
@@ -95,6 +96,7 @@ const demonMoves = {
 };
 
 const base = {
+  ...DJABO_SPRITE_PROFILE,
   id: 'djabo',
   name: 'DJABO',
   boss: true,
@@ -107,6 +109,8 @@ const base = {
 /** Forma de demônio: troca a ficha inteira (golpes, cores e chifres) e mantém a mesma mecânica. */
 export const demon = {
   ...base,
+  spriteFacingPacks: DJABO_FACING_PACKS.demonio,
+  spriteTurboMoves: ['5S'],
   style: 'Chefe final — o Demônio',
   mechName: 'O DEMÔNIO',
   mechDesc: 'Fogo, tridente e voo. No Inferno Nacional, procure o trecho do chão sem fogo.',
@@ -119,6 +123,7 @@ export const demon = {
 
 const djabo = {
   ...base,
+  spriteFacingPacks: DJABO_FACING_PACKS.politico,
   style: 'Chefe final — o Político',
   mechName: 'O POLÍTICO',
   mechDesc: 'Usa um golpe de cada chefe. Zerou a vida? Ainda não acabou.',

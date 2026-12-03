@@ -1,17 +1,25 @@
 import { SYS } from '../data/system.js';
+import { DJABO_CONTACT_DRAWINGS } from '../data/djabo-art.js';
 const clamp = p => Math.max(0, Math.min(.999, p));
-/** Art-only timeline: preparation 0–3, contact 4–8, recovery 9–11. */
+/** Art-only contact cues and follow-through; recovery occupies drawings 9–11. */
 export function twelveFrameProgress(f, animation) {
   const sf = Math.max(0, f.sf || 0);
   if (f.state === 'attack' && f.move) {
     const m = f.move;
     const first = m.hits[0]?.from ?? (m.spawn.length ? Math.min(...m.spawn.map(s => s.at)) : m.startup + 1);
-    const last = m.hits.at(-1)?.to ?? (m.spawn.length ? Math.max(...m.spawn.map(s => s.at)) : m.startup + m.active);
-    if (sf < first) return Math.min(1 / 3 - .001, sf / Math.max(1, first) / 3);
-    if (sf <= last) return 1 / 3 + (sf - first) / Math.max(1, last - first + 1) * (5 / 12);
+    const contactEnd = m.hits.at(-1)?.to ?? (m.spawn.length ? Math.max(...m.spawn.map(s => s.at)) : m.startup + m.active);
+    const djabo = f.ch?.id === 'djabo';
+    const contact = djabo ? DJABO_CONTACT_DRAWINGS[f.moveKey]?.[f.face < 0 ? 'left' : 'right'] ?? 4 : 4;
+    // Short active windows still show the authored contact drawings in follow-through.
+    // This changes no hitbox, projectile, cancel or simulation recovery counter.
+    const followThrough = !m.hits.length && m.spawn.length ? contactEnd + 8 : first + 8 - contact;
+    const last = djabo ? Math.max(contactEnd, Math.min(m.total - 4, Math.max(contactEnd, followThrough))) : contactEnd;
+    if (sf < first) return Math.min(contact / 12 - .001, (sf * contact / Math.max(1, first)) / 12);
+    if (sf <= last) return (contact + (sf - first) * (9 - contact) / Math.max(1, last - first + 1)) / 12;
     return clamp(.75 + (sf - last - 1) / Math.max(1, m.total - last - 2) * .25);
   }
-  const cycle = { parado: 80, andar: 28, 'andar-tras': 28, correr: 16 }[animation.name];
+  const cycle = (f.ch?.id === 'djabo' ? { andar: 36, 'andar-tras': 36, correr: 24 }[animation.name] : null)
+    ?? { parado: 80, andar: 28, 'andar-tras': 28, correr: 16 }[animation.name];
   if (animation.loop && cycle) return (sf % cycle) / cycle;
   if (f.state === 'prejump') return clamp(sf / SYS.JUMP.pre / 3);
   if (f.state === 'land') return clamp(.75 + sf / Math.max(1, f.landFrames || SYS.JUMP.land) * .25);

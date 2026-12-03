@@ -16,7 +16,9 @@
     "test:pavanassi": "npm run build && node tools/smoke-pavanassi.mjs",
     "test:fujao": "npm run build && node tools/smoke-fujao.mjs",
     "art:laranjao": "node tools/import-laranjao.mjs && node tools/laranjao-preview.mjs",
-    "test:laranjao": "npm run build && node tools/smoke-laranjao.mjs"
+    "test:laranjao": "npm run build && node tools/smoke-laranjao.mjs",
+    "art:djabo": "node tools/import-djabo.mjs",
+    "test:djabo": "npm run build && node tools/smoke-djabo.mjs"
   },
   "repository": {
     "type": "git",

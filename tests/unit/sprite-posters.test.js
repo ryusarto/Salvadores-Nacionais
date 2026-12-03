@@ -21,6 +21,22 @@ function imageFixture(t) {
 const options={lazy:true,trueAlpha:true,frames:12,cellSize:768,preload:[],prefetch:false,pinIdle:false,maxDecoded:1,material:false,warmAll:true};
 const context=()=>{const drawn=[];return {drawn,save(){},restore(){},translate(){},scale(){},drawImage(...args){drawn.push(args);}};};
 
+test('a dedicated turbo strip survives a one-strip cache without loading a competing base',async t=>{
+ const images=imageFixture(t);
+ for(const dedicated of [true,false]){
+  const id=dedicated?'dedicated-turbo-cache':'legacy-turbo-cache';
+  const sheets={'golpe-5S':'normal'},posters={'golpe-5S':'normal-first'};
+  if(dedicated){sheets['golpe-5S-turbo']='turbo';posters['golpe-5S-turbo']='turbo-first';}
+  await registerSprites(id,sheets,{...options,posters});await prepareSprites([id],[]);
+  const f={ch:{...franco,id,spriteProfile:'twelve-frame',spriteTurboMoves:['5S']},state:'attack',move:{...franco.moves['5S'],isTurbo:true},moveKey:'5S',sf:5,face:1,vx:0,vy:0,y:0};
+  const c=context();images.hold();drawSprite(c,f,0);
+  assert.deepEqual(images.pending.map(img=>img.url),[dedicated?'turbo':'normal']);
+  images.release();await Promise.resolve();drawSprite(c,f,0);
+  assert.equal(c.drawn.at(-1)[0].url,dedicated?'turbo':'normal');
+  assert.deepEqual(decodedSpriteNames(id),[dedicated?'golpe-5S-turbo':'golpe-5S']);
+ }
+});
+
 test('the exact full-resolution first drawing replaces the previous action while its strip decodes',async t=>{
   const images=imageFixture(t),id='dense-poster-test';
   await registerSprites(id,{parado:'idle',andar:'walk','golpe-5L':'attack'},{...options,posters:{parado:'idle-first',andar:'walk-first','golpe-5L':'attack-first'}});
