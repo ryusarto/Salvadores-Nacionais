@@ -38,7 +38,8 @@ test('Chapuh guard and damage play four local phases and hold the final pose', (
     assert.deepEqual([...phases],[0,1,2,3]);
     assert.equal(animFor({ch:chapuh,state,sf:100,y:0,comboHits:1},0).index,3);
   }
-  assert.equal(animFor({ch:franco,state:'guard',sf:15,y:0},0).index,0);
+  const legacy = {...franco, spriteProfile: undefined, spriteStatePhases: false};
+  assert.equal(animFor({ch:legacy,state:'guard',sf:15,y:0},0).index,0,'characters without phased art retain the static guard');
   assert.equal(animFor({ch:chapuh,state:'guard',sf:5,y:0,crouchBlock:true},0).name,'defesa-agachado');
   assert.equal(animFor({ch:chapuh,state:'blockstun',sf:5,y:10},0).name,'defesa-no-ar');
 });
