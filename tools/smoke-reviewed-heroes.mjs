@@ -13,7 +13,8 @@ try{
   const context=await browser.newContext({viewport:{width:1280,height:720}}),p=await context.newPage();p.setDefaultTimeout(90000);
   p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('/favicon.ico'))errors.push(r.status()+' '+r.url());});
   const tap=action=>p.locator('[data-action="'+action+'"]').click();
-  await p.goto(base+'/?auto=1');await p.waitForFunction(()=>window.__app?.frame>10&&!document.getElementById('loading'));
+  await p.goto(base+(id==='majis'?'/dist/salvadores-nacionais.html?auto=1':'/?auto=1'));await p.waitForFunction(()=>window.__app?.frame>10&&!document.getElementById('loading'));
+  if(id==='majis'){assert.equal(new URL(p.url()).pathname.endsWith('/index.html'),true);assert.equal(new URL(p.url()).search,'?auto=1');}
   await tap('training');await tap('pick-'+HEROES.findIndex(ch=>ch.id===id));await tap('confirm-selection');await p.waitForFunction(()=>__app.screen==='selectFoe');
   await tap('pick-0');await tap('confirm-selection');await p.waitForFunction(()=>__app.screen==='selectStage');await tap('stage-belem');await tap('confirm-stage');
   await p.waitForFunction(()=>__app.screen==='fight'&&__app.st.phase==='fight');

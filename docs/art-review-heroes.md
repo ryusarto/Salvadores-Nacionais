@@ -26,6 +26,8 @@ Todos os estados e golpes básicos definidos nas fichas têm arquivos. Isso não
 
 **Dney:** é a maior divergência estética. O rosto e a roupa estão reconhecíveis, mas o desenho atual é pixel art de menor definição, enquanto o retrato e Franco seguem ilustração de HQ. O corpo parado mede aproximadamente 310–317 pixels nativos. `caido`, `dano-alto`, `dano-baixo`, as três defesas e `golpe-click` contêm somente um desenho; `dano-no-ar` contém três células, com dois desenhos distintos. Essas limitações exigem nova arte, não uma troca de número de frames no código.
 
+O SA1 de Dney também precisa de recuperação sem clarão: as três últimas células atuais já têm o flash impresso na arma. Os efeitos de recarga devem distinguir o carregador da cápsula ejetada. Majis mantém a linguagem ciano/violeta dos efeitos sonoros; Chapuh mantém a tinta e o pinscher caramelo. Todos esses FX ainda têm quatro desenhos por tira.
+
 Para alcançar o mesmo contrato de doze quadros com esquerda própria e variantes turbo separadas, o inventário de produção é de 44 ações por direção para Majis, 44 para Chapuh e 45 para Dney, além dos efeitos de cada personagem. Poses baixas e deitadas devem conservar a mesma escala corporal, sem serem ampliadas para ocupar a célula.
 
 ## Critérios para a próxima produção
@@ -33,3 +35,5 @@ Para alcançar o mesmo contrato de doze quadros com esquerda própria e variante
 Usar células 768×768, apoio (384,700), alpha real e ao menos doze desenhos independentes por ação; corpo em pé com mais de 500 pixels de detalhe nativo. Rosto e figurino devem seguir os retratos aprovados. Mãos, braços, arma/instrumento e acessórios precisam permanecer coerentes entre os desenhos. Dney conserva afro, barba curta, branco/lilás e ausência de óculos; o laser vermelho sai dos olhos.
 
 As tiras atuais continuam identificadas pela quantidade real de desenhos. Não foram esticadas, duplicadas nem anunciadas como pacotes novos de doze quadros.
+
+Na entrega compacta, o navegador percorreu as 122 sequências corporais atuais, verificando a quantidade real de células e a escala de destino fixa. As 21 páginas de contato do corpo e as três páginas de efeitos foram inspecionadas; as capturas de combate e os retratos foram conferidos. Isso não equivale a um playtest humano nem conclui a produção das novas animações.

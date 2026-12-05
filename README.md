@@ -127,11 +127,15 @@ Ideias e problemas também podem ser enviados pela aba **Issues**.
 
 [MIT](LICENSE): use, copie, altere e distribua à vontade, mantendo o aviso de licença.
 
-## Chapuh completo
+## Entrega compacta e revisão dos heróis
+
+A distribuição do site mantém a resolução e o alpha das matrizes, com erro RGB máximo de 2/255 e aproximadamente 804 MB de entrega. [Processo de compactação e publicação](docs/compact-site.md). A [revisão de Majis, Chapuh e Dney](docs/art-review-heroes.md) registra as correções de apresentação e os desenhos que ainda precisam ser produzidos para alcançar doze quadros por ação.
+
+## Chapuh — kit atual de quatro poses
 
 40 animações alinhadas em células de 768 × 768 com origem dos pés (384,700), além de oito camadas do pinscher caramelo e da tinta. Revisão: [production/qa/chapuh-sprites.html](production/qa/chapuh-sprites.html). Fontes e prompts: [production/sprites/source/chapuh-v2](production/sprites/source/chapuh-v2).
 
-### Majis — sprites completos
+### Majis — kit atual de quatro poses
 
 40 animações e 8 FX próprios, alinhados em células de 768×768 com apoio em (384,700). Figurino e rosto conforme referências, cabelo preto, Flying V e silhueta magra. [Revisão das animações e efeitos](production/qa/majis-sprites.html). Fontes e prompts em `production/sprites/source/majis-v2/`.
 

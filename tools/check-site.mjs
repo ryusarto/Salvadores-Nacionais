@@ -4,11 +4,13 @@ import path from 'node:path';
 import sharp from 'sharp';
 import assert from 'node:assert/strict';
 import {hash,compareRGBA,cellHashes,ENCODING_VERSION} from './lib/asset-encoding.mjs';
+import {legacyRedirect} from './lib/site-redirect.mjs';
 const option=n=>process.argv.find(a=>a.startsWith('--'+n+'='))?.slice(n.length+3);
 const root=path.resolve(option('root')||'_site'),report=option('report');
 sharp.concurrency(1);sharp.cache({memory:8,items:8,files:0});
 const manifest=JSON.parse(await fs.readFile(path.join(root,'asset-manifest.json'),'utf8'));
 assert.equal(manifest.version,ENCODING_VERSION);
+assert.equal(await fs.readFile(path.join(root,'dist/salvadores-nacionais.html'),'utf8'),legacyRedirect,'previously shared game URL remains available');
 const html=await fs.readFile(path.join(root,'index.html'),'utf8'),names=['SPRITES','SPRITEPOSTERS','STAGES','STAGEPACKS','COMIC_UI'],globals={};
 for(let i=0;i<names.length;i++){
  const marker='window.__'+names[i]+'=',start=html.indexOf(marker)+marker.length;

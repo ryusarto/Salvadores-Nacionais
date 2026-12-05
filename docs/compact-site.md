@@ -12,6 +12,8 @@ A montagem usa somente as imagens, fontes e áudios efetivamente referenciados p
 
 Isso reduz transferência e armazenamento do site. A memória de uma imagem decodificada continua dependendo da resolução; a compactação não reduz o tamanho das texturas em RAM.
 
+Na montagem de 5 de dezembro de 2026, os arquivos referenciados passaram de 1.141.513.978 para 813.741.574 bytes (28,7% de redução). A deduplicação e o empacotamento produziram um site de aproximadamente 804 MB, com 1.687 assets únicos. Os PNGs aprovados não foram modificados.
+
 ## Gerar e verificar
 
 ```sh
@@ -30,6 +32,8 @@ Os relatórios `summary.json` e `quality.json` ficam na pasta irmã `<entrega>-b
 `compact-site.yml` monta e valida a entrega em cada PR. O PR exercita o site compacto real, sem publicar. Em `main`, após build, auditoria e testes de navegador aprovados, somente a pasta de entrega é enviada ao GitHub Pages.
 
 O Pages precisa usar a origem **GitHub Actions**, em vez de publicar a raiz do repositório. O fluxo legado inclui matrizes e arquivos de produção, ultrapassando o orçamento mesmo quando o jogo não os baixa. O servidor local de edição e `npm run build` continuam usando as matrizes sem quantização.
+
+Links antigos para `dist/salvadores-nacionais.html` são redirecionados ao jogo novo, preservando query string e fragmento.
 
 ## Revisão de Majis, Chapuh e Dney
 
