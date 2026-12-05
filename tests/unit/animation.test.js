@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { animFor } from '../../src/render/anim.js';
+import { animFor, moveArtWindow } from '../../src/render/anim.js';
 import { SYS } from '../../src/data/system.js';
 import dney from '../../src/data/characters/dney.js';
 import { readFileSync } from 'node:fs';
@@ -37,11 +37,10 @@ test('throw escape keeps its held pose instead of using backdash timing', () => 
   assert.equal(animFor({ state: 'run' }, 0).name, 'correr');
 });
 
-test('Dney physical strikes display contact throughout their real hit windows', () => {
+test('Dney strikes and shots display contact throughout their real hit or release windows', () => {
   for (const moveKey of dney.spritePhasedMoves) {
     const move = dney.moves[moveKey];
-    const first = move.hits[0].from;
-    const last = move.hits.at(-1).to;
+    const [first,last] = moveArtWindow(move);
     const pose = sf => animFor({ ch: dney, state: 'attack', move, moveKey, sf }, 0);
     assert.equal(pose(0).index, 0, moveKey);
     for (let sf = first; sf <= last; sf++) assert.equal(pose(sf).index, 2, moveKey);
@@ -69,7 +68,7 @@ test('Dney new actions have distinct image files and no obsolete aliases', () =>
     assert.ok(!dney.spriteAlias[name], name + ' must use its own art');
     hashes.add(createHash('sha256').update(b).digest('hex'));
   }
-  assert.equal(hashes.size, 15, 'no repeated placeholders');
+  assert.equal(hashes.size, names.length, 'no repeated placeholders');
   const airHeavy = readFileSync(new URL('../../production/sprites/final/dney/golpe-jH.webp', import.meta.url));
   const airShot = readFileSync(new URL('../../production/sprites/final/dney/golpe-jS.webp', import.meta.url));
   assert.notDeepEqual(airHeavy, airShot);

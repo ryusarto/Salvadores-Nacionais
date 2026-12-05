@@ -49,6 +49,8 @@ export default {
   spriteAlias: {},
   spriteRecovery: true,
   spriteStatePhases: true,
+  spriteHurtByPosture: true,
+  spriteLocalCycles: true,
   spritePhasedMoves: Object.keys(moves),
   mech: {
     init(f) {

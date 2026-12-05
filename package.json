@@ -8,6 +8,7 @@
   "scripts": {
     "test": "node --test tests/unit/*.test.js",
     "build": "node tools/build.mjs --external-assets --min",
+    "build:site": "node tools/build-site.mjs",
     "dev": "node tools/build.mjs --serve",
     "test:browser": "npm run build && node tools/smoke-browser.mjs",
     "check:campaign": "node tools/campaign-check.mjs",

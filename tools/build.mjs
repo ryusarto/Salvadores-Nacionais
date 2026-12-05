@@ -10,8 +10,23 @@ const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').
 const spritesDir = arg('sprites', 'production/sprites/final');
 const outFile = arg('out', 'dist/salvadores-nacionais.html');
 const externalAssets = process.argv.includes('--external-assets') || process.argv.includes('--serve');
-const assetURL = p => relative(dirname(outFile), p).split(sep).map(encodeURIComponent).join('/')
-  + '?v=' + createHash('sha256').update(readFileSync(p)).digest('hex').slice(0, 12);
+const assetList=new Set(),siteAssets=arg('site-assets',''),mapFile=arg('asset-map','');
+const assetMap=mapFile?JSON.parse(readFileSync(mapFile)).assets:{};
+const assetURL = p => {
+  assetList.add(p.split(sep).join('/'));
+  const original=readFileSync(p),originalHash=createHash('sha256').update(original).digest('hex');
+  const record=assetMap[p.split(sep).join('/')];
+  if(record&&record.originalSha256!==originalHash)throw Error('Stale optimized source: '+p);
+  const bytes=record?.changed?readFileSync(record.cacheFile):original;
+  const sha=createHash('sha256').update(bytes).digest('hex');
+  if(record&&sha!==record.sha256)throw Error('Corrupt optimized asset: '+p);
+  if(siteAssets){
+    const ext=p.slice(p.lastIndexOf('.')),dest=join(siteAssets,sha+ext);
+    mkdirSync(siteAssets,{recursive:true});if(!existsSync(dest))writeFileSync(dest,bytes);
+    return relative(dirname(outFile),dest).split(sep).map(encodeURIComponent).join('/');
+  }
+  return relative(dirname(outFile),p).split(sep).map(encodeURIComponent).join('/')+'?v='+sha.slice(0,12);
+};
 
 const sprites = {};
 const spritePosters = {};
@@ -76,6 +91,7 @@ const js = `window.__SPRITES=${JSON.stringify(sprites)};window.__SPRITEPOSTERS=$
 const html = readFileSync('src/index.html', 'utf8').replace('/*__BUNDLE__*/', () => js);
 mkdirSync(dirname(outFile), { recursive: true });
 writeFileSync(outFile, html);
+if(arg('asset-list',''))writeFileSync(arg('asset-list',''),JSON.stringify([...assetList].sort(),null,2)+'\n');
 const n = Object.entries(sprites).map(([id, s]) => `${id}: ${Object.keys(s).length} tiras`).join(', ');
 console.log(`${outFile} — ${(html.length / 1024).toFixed(0)} KB${n ? ` — sprites: ${n}` : ' — sem sprites (manequim)'}${Object.keys(stages).length ? ` — cenários: ${Object.keys(stages).join(', ')}` : ''}`);
 

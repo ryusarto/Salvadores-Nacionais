@@ -1,0 +1,51 @@
+import {chromium} from 'playwright-core';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import sharp from 'sharp';
+import {HEROES} from '../src/data/characters/index.js';
+const option=n=>process.argv.find(a=>a.startsWith('--'+n+'='))?.slice(n.length+3);
+const base=option('base'),out=option('output');if(!base||!out)throw Error('Use --base=http://localhost:port --output=evidence-directory');
+await fs.mkdir(out,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true}),errors=[],scenes=[];
+try{
+ for(const id of ['majis','chapuh','dney']){
+  const context=await browser.newContext({viewport:{width:1280,height:720}}),p=await context.newPage();p.setDefaultTimeout(90000);
+  p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('/favicon.ico'))errors.push(r.status()+' '+r.url());});
+  const tap=action=>p.locator('[data-action="'+action+'"]').click();
+  await p.goto(base+'/?auto=1');await p.waitForFunction(()=>window.__app?.frame>10&&!document.getElementById('loading'));
+  await tap('training');await tap('pick-'+HEROES.findIndex(ch=>ch.id===id));await tap('confirm-selection');await p.waitForFunction(()=>__app.screen==='selectFoe');
+  await tap('pick-0');await tap('confirm-selection');await p.waitForFunction(()=>__app.screen==='selectStage');await tap('stage-belem');await tap('confirm-stage');
+  await p.waitForFunction(()=>__app.screen==='fight'&&__app.st.phase==='fight');
+  await p.evaluate(()=>{const a=__app;cancelAnimationFrame(a.raf);a.dummy=0;const c=document.getElementById('game').getContext('2d'),original=c.drawImage;window.__heroDraws=[];c.drawImage=function(...args){if(args.length===9&&args[7]===768)window.__heroDraws.push({index:args[1]/args[3],cell:args[3],width:args[7],height:args[8],sourceWidth:args[0].width||args[0].naturalWidth});return original.apply(this,args);};});
+  const files=(await fs.readdir('production/sprites/final/'+id)).filter(f=>f.endsWith('.webp')&&!f.startsWith('__first-')).sort();
+  for(const file of files){
+   const action=file.slice(0,-5),meta=await sharp('production/sprites/final/'+id+'/'+file).metadata(),frames=meta.width/meta.height;
+   await p.evaluate(action=>{
+    const a=__app,f=a.st.f[0],o=a.st.f[1],key=action.replace('golpe-',''),move=f.ch.moves[key];
+    const states={parado:'idle',andar:'walk','andar-tras':'walk',correr:'run',agachar:'crouch',pulo:'air',recuo:'backdash','escape-agarrao':'tech','recuperacao-rolamento':'techroll','defesa-em-pe':'guard','defesa-agachado':'guard','defesa-no-ar':'blockstun','dano-alto':'hitstun','dano-baixo':'hitstun','dano-no-ar':'air_hit',caido:'knockdown',levantar:'wakeup',tonto:'crumple',vitoria:'win'};
+    a.st.phase='fight';a.st.freeze=0;a.st.ents=[];a.fx.parts=[];a.fx.pops=[];a.fx.big=null;a.fx.banner=null;a.fx.shake=0;a.fx.flash=0;
+    Object.assign(o,{x:1900,y:0,state:'idle',sf:0,move:null,moveKey:null});
+    Object.assign(f,{x:1000,y:['pulo','defesa-no-ar','dano-no-ar'].includes(action)?260:0,vy:0,vx:action==='andar-tras'?-5:5,face:1,alt:false,state:move?'attack':states[action],sf:0,stun:24,move:move||null,moveKey:move?key:null,hitstop:0,crouchBlock:['dano-baixo','defesa-agachado'].includes(action),airGuard:false,comboHits:2});
+    a.render();
+   },action);
+   await p.waitForFunction(({id,action})=>{__app.render();return __spriteLoadStatus(id)[action]==='decoded';},{id,action});
+   const seen=await p.evaluate(({action,cell,width})=>{
+    const a=__app,f=a.st.f[0],indices=new Set(),sizes=new Set(),duration=f.move?.total||80;
+    for(let sf=0;sf<duration;sf++){
+     f.sf=sf;f.stun=Math.max(0,24-sf);if(action==='pulo'||action==='dano-no-ar')f.vy=36-sf*72/(duration-1);
+     window.__heroDraws=[];a.render();
+     for(const d of __heroDraws)if(d.cell===cell&&d.sourceWidth===width){indices.add(d.index);sizes.add(d.width+','+d.height);}
+    }
+    return {indices:[...indices].sort((a,b)=>a-b),sizes:[...sizes]};
+   },{action,cell:meta.height,width:meta.width});
+   const expected=Array.from({length:frames},(_,i)=>i).filter(i=>!(id==='dney'&&action==='agachar'&&i===3));
+   assert.deepEqual(seen.indices,expected,id+'/'+action);assert.deepEqual(seen.sizes,['768,768'],id+'/'+action+' fixed destination scale');scenes.push({id,action,frames,...seen});
+   if(['agachar','parado','golpe-5S','golpe-SA3','vitoria'].includes(action))await p.screenshot({path:path.join(out,id+'-'+action+'.png')});
+  }
+  await p.evaluate(()=>{const a=__app;a.startFight();a.dummy=2;a.run();});await p.waitForTimeout(8000);await p.screenshot({path:path.join(out,id+'-combate.png')});await context.close();
+ }
+ assert.deepEqual(errors,[]);assert.equal(scenes.length,122);
+ await fs.writeFile(path.join(out,'resultado.json'),JSON.stringify({passed:true,sequences:scenes.length,errors,scenes},null,2)+'\n');
+ console.log('PASS: 122 Majis/Chapuh/Dney sequences use their real source drawings at fixed scale.');
+}finally{await browser.close();}

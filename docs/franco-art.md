@@ -8,7 +8,7 @@ O Franco usa 44 sequências corporais para cada direção, desenhadas separadame
 - Apoio do corpo em `(384, 700)`, sem ampliar poses agachadas ou caídas.
 - Escala única de exportação `.86` e escala única de apresentação `.768`; desenhos em pé conservam pelo menos 500 pixels de detalhe nativo.
 - Packs `franco`, `franco-esquerda` e `fx-franco`. Não há espelhamento dos desenhos corporais.
-- PNGs e matrizes permanecem na entrega de produção; o jogo recebe WebP sem perda e primeiros quadros exatos para o carregamento.
+- PNGs e matrizes permanecem na entrega de produção; a build de edição usa WebP sem perda e primeiros quadros exatos. A [distribuição compacta](compact-site.md) preserva resolução e alpha, com erro RGB limitado a 2/255 e primeiros quadros coerentes com a tira.
 - Manifesto auditável: `production/sprites/manifests/franco.json`.
 
 ## Movimento
