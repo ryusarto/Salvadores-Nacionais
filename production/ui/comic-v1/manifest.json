@@ -30,16 +30,16 @@
       "width": 768,
       "height": 1024,
       "alpha": true,
-      "sha256": "35d58cb4f501381e99d4a11a933cb1bb21c14e1f14e375d5eee8a810e7e8704b",
-      "bytes": 187906
+      "sha256": "503b47463a5b7328852c667cc3847626d2899f4b25e3cd997d67ddf69abe2e0e",
+      "bytes": 766444
     },
     "icon-franco": {
       "path": "icons/franco.webp",
       "width": 256,
       "height": 256,
       "alpha": true,
-      "sha256": "ec866b6b9193293a8d0fd5bf54ab527459cb169797ffbd37bf3ccd1b9b6ff1fe",
-      "bytes": 27840
+      "sha256": "f9142e7ee6f1fc75f44c9499e8f0f957248945b5d711875a3f5f9fe66f191e3c",
+      "bytes": 65810
     },
     "portrait-belga": {
       "path": "portraits/belga.webp",

@@ -13,12 +13,14 @@ export function twelveFrameProgress(f, animation) {
     // Short active windows still show the authored contact drawings in follow-through.
     // This changes no hitbox, projectile, cancel or simulation recovery counter.
     const followThrough = !m.hits.length && m.spawn.length ? contactEnd + 8 : first + 8 - contact;
-    const last = djabo ? Math.max(contactEnd, Math.min(m.total - 4, Math.max(contactEnd, followThrough))) : contactEnd;
+    const denseFollowThrough = djabo || f.ch?.id === 'franco';
+    const last = denseFollowThrough ? Math.max(contactEnd, Math.min(m.total - 4, Math.max(contactEnd, followThrough))) : contactEnd;
     if (sf < first) return Math.min(contact / 12 - .001, (sf * contact / Math.max(1, first)) / 12);
     if (sf <= last) return (contact + (sf - first) * (9 - contact) / Math.max(1, last - first + 1)) / 12;
     return clamp(.75 + (sf - last - 1) / Math.max(1, m.total - last - 2) * .25);
   }
-  const cycle = (f.ch?.id === 'djabo' ? { andar: 36, 'andar-tras': 36, correr: 24 }[animation.name] : null)
+  const cycle = f.ch?.spriteCycleFrames?.[animation.name]
+    ?? (f.ch?.id === 'djabo' ? { andar: 36, 'andar-tras': 36, correr: 24 }[animation.name] : null)
     ?? { parado: 80, andar: 28, 'andar-tras': 28, correr: 16 }[animation.name];
   if (animation.loop && cycle) return (sf % cycle) / cycle;
   if (f.state === 'prejump') return clamp(sf / SYS.JUMP.pre / 3);

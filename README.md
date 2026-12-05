@@ -127,11 +127,15 @@ Ideias e problemas também podem ser enviados pela aba **Issues**.
 
 [MIT](LICENSE): use, copie, altere e distribua à vontade, mantendo o aviso de licença.
 
-## Chapuh completo
+## Entrega compacta e revisão dos heróis
+
+A distribuição do site mantém a resolução e o alpha das matrizes, com erro RGB máximo de 2/255 e aproximadamente 804 MB de entrega. [Processo de compactação e publicação](docs/compact-site.md). A [revisão de Majis, Chapuh e Dney](docs/art-review-heroes.md) registra as correções de apresentação e os desenhos que ainda precisam ser produzidos para alcançar doze quadros por ação.
+
+## Chapuh — kit atual de quatro poses
 
 40 animações alinhadas em células de 768 × 768 com origem dos pés (384,700), além de oito camadas do pinscher caramelo e da tinta. Revisão: [production/qa/chapuh-sprites.html](production/qa/chapuh-sprites.html). Fontes e prompts: [production/sprites/source/chapuh-v2](production/sprites/source/chapuh-v2).
 
-### Majis — sprites completos
+### Majis — kit atual de quatro poses
 
 40 animações e 8 FX próprios, alinhados em células de 768×768 com apoio em (384,700). Figurino e rosto conforme referências, cabelo preto, Flying V e silhueta magra. [Revisão das animações e efeitos](production/qa/majis-sprites.html). Fontes e prompts em `production/sprites/source/majis-v2/`.
 
@@ -139,9 +143,9 @@ Ideias e problemas também podem ser enviados pela aba **Issues**.
 
 49 tiras PNG com alpha: 19 estados, 22 golpes e 8 efeitos separados. Cada tira tem dez células de 768×768, sem ampliar poses dobradas para simular definição. Moletom vermelho, lenço branco/vermelho, cargo preta e botas grandes, sem óculos. [Prévia interativa](production/qa/mdep-sprites.html) e [manifesto e prompts](production/sprites/source/mdep-v3/). SA1 e SA3 compartilham a sequência compatível do fuzil; os quatro e dez disparos seguem o combate real.
 
-### Franco — integração do fork francothesir
+### Franco — doze quadros nos dois sentidos
 
-44 tiras próprias e 18 efeitos separados, incluindo especiais turbinados, flashes, tinta e Obra-Prima. A mesma integração acrescenta sete efeitos do Dney e o laser dos olhos. [Registro da contribuição](production/qa/FRANCO-DNEY.md). As contribuições de Majis e Chapuh foram preservadas.
+44 animações desenhadas separadamente para cada direção e 18 efeitos: **106 tiras e 1.272 quadros**, em células de 768×768 com alpha real. Rosto aprovado e roupa bege, escala fixa e carregamento sob demanda. [Contrato, importação e testes](docs/franco-art.md), [prévia animada dos dois sentidos](docs/art/franco-v6/andar-dois-lados.webp) e [manifesto auditável](production/sprites/manifests/franco.json). A contribuição original do fork francothesir está registrada em [FRANCO-DNEY.md](production/qa/FRANCO-DNEY.md).
 
 ### Trunks — seis frames de 500px por animação
 

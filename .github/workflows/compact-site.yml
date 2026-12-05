@@ -1,0 +1,70 @@
+name: Compact site validation and publication
+
+on:
+  pull_request:
+    paths: ['src/**', 'tools/**', 'production/**', 'tests/**', 'package*.json', '.github/workflows/compact-site.yml']
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compact-site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/unit/asset-encoding.test.js tests/unit/runtime-inputs.test.js
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/site-cache
+          key: runtime-grid4-v1-${{ hashFiles('production/sprites/final/**/*.webp', 'tools/lib/asset-encoding.mjs') }}
+          restore-keys: runtime-grid4-v1-
+      - name: Build and verify the complete compact delivery under 900 MB
+        run: npm run build:site -- --out="$RUNNER_TEMP/site" --cache="$RUNNER_TEMP/site-cache" --jobs=2
+      - run: npx playwright-core install --with-deps chromium
+      - name: Exercise the actual compact site
+        run: CHROMIUM_PATH=$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' | head -1) node tools/smoke-compact-site.mjs --root="$RUNNER_TEMP/site" --output="$RUNNER_TEMP/compact-evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compact-site-evidence
+          path: |
+            ${{ runner.temp }}/site-build/summary.json
+            ${{ runner.temp }}/site-build/quality.json
+            ${{ runner.temp }}/compact-evidence/
+          retention-days: 7
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: ${{ runner.temp }}/site
+          retention-days: 1
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v5
+        id: deployment

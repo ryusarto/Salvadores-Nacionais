@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import franco from '../../src/data/characters/franco.js';
 import { animFor, STATE_ANIMS } from '../../src/render/anim.js';
+import { spriteProgress } from '../../src/render/sprite-timing.js';
 import { createFx, fxEvents } from '../../src/render/fx.js';
 import majis from '../../src/data/characters/majis.js';
 import chapuh from '../../src/data/characters/chapuh.js';
@@ -22,7 +23,9 @@ test('Franco has dedicated art for every move, state and turbo', () => {
   }
   for (const [key, m] of Object.entries(franco.moves)) {
     for (const sf of [m.hits[0]?.from ?? m.startup + 1, m.hits.at(-1)?.to ?? m.startup + m.active]) {
-      assert.equal(animFor({ ch:franco, state:'attack', move:m, moveKey:key, sf },0).index,2,key);
+      const f={ch:franco,state:'attack',move:m,moveKey:key,sf};
+      const index=Math.floor(spriteProgress(f,animFor(f,0))*12);
+      assert.ok(index>=4&&index<9,key+': contact drawing '+index);
     }
     if (m.turbo) assert.equal(animFor({ ch:franco,state:'attack',move:m.turbo,moveKey:key,sf:1 },0).name,'golpe-'+key+'-turbo');
   }

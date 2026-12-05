@@ -4,7 +4,18 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 const base = process.env.STAGE_MENU_BASE_URL || 'http://127.0.0.1:8792';
-const output = 'artifacts/stage-selection', errors = [], requests = [], checks = [];
+const output = process.env.STAGE_MENU_ARTIFACT_DIR || 'artifacts/stage-selection', errors = [], requests = [], checks = [];
+async function assertOnlyLoadedArenas(p,allowed){
+  const forbidden=await p.evaluate(allowed=>{
+    const url=a=>new URL(a.url,location.href).href;
+    const permitted=new Set(Object.values(window.__COMIC_UI?.assets||{}).map(url));
+    for(const id of allowed)for(const a of Object.values(window.__STAGEPACKS[id]?.assets||{}))permitted.add(url(a));
+    return [...new Set(Object.entries(window.__STAGEPACKS).filter(([id])=>!allowed.includes(id)).flatMap(([,pack])=>Object.values(pack.assets).map(url)))].filter(u=>!permitted.has(u));
+  },allowed);
+  assert.ok(forbidden.length>0,'lazy-loading assertion must have actual arena URLs to check');
+  const leaked=requests.filter(url=>forbidden.includes(url));
+  assert.deepEqual(leaked,[],'unselected full arena packs must stay unloaded');
+}
 await mkdir(output, { recursive: true });
 let browser, server, currentPage;
 const screen = (p, name) => p.waitForFunction(name => __app.screen === name, name);
@@ -62,13 +73,13 @@ try {
     await click(p, `stage-${id}`);
     await p.locator(`[data-action="stage-${id}"][aria-pressed="true"]`).waitFor();
   }
-  assert.ok(!requests.some(url => /\/stages\/(palco|banheiros|aeroporto|mansao|washington|inferno)\//.test(url)), 'browsing must not download full arena packs');
+  await assertOnlyLoadedArenas(p,['belem']);
   await click(p, 'stage-washington'); await p.screenshot({ path: `${output}/desktop-maps.png` });
   await click(p, 'back'); await screen(p, 'selectFoe'); await rivals(p, 9);
   await click(p, 'confirm-selection'); await screen(p, 'selectStage');
   await fightOn(p, 'washington'); assert.equal(await p.evaluate(() => __app.foe.id), 'belga');
   await p.waitForFunction(() => __stageArtStatus('washington').ready);
-  assert.ok(!requests.some(url => /\/stages\/(palco|banheiros|aeroporto|mansao|inferno)\//.test(url)));
+  await assertOnlyLoadedArenas(p,['belem','washington']);
   await exitFight(p); checks.push('fresh save hides all bosses; seven maps/random and lazy preview; selected arena/audio independent of rival');
   await chooseRival(p, 'training'); await fightOn(p, 'inferno');
   await p.keyboard.press('Enter'); await p.waitForFunction(() => __app.paused);

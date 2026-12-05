@@ -80,8 +80,9 @@ export function animFor(f, frame) {
   const A = STATE_ANIMS;
   // p: progresso de 0 a 1 dentro da tira, para tiras com outro número de quadros
   const cyc = (name) => {
-    const t = frame / (A[name].cycle * A[name].frames.length);
-    return { name, index: Math.floor(frame / A[name].cycle) % A[name].frames.length, p: t - Math.floor(t), loop: true };
+    const clock = f.ch?.spriteLocalCycles ? Math.max(0,f.sf||0) : frame;
+    const t = clock / (A[name].cycle * A[name].frames.length);
+    return { name, index: Math.floor(clock / A[name].cycle) % A[name].frames.length, p: t - Math.floor(t), loop: true };
   };
   const one = (name, index = 0) => {
     const len = A[name] ? A[name].frames.length : 1;
@@ -99,7 +100,7 @@ export function animFor(f, frame) {
     if (f.state === 'guard' || f.state === 'blockstun') return timed(guard, 12);
     if (f.state === 'air' && f.airGuard) return timed('defesa-no-ar', 12);
     if (['hitstun', 'frozen', 'thrown', 'slip'].includes(f.state)) {
-      const low = f.crouchBlock || (f.ch.spriteProfile !== 'twelve-frame' && !(f.comboHits % 2));
+      const low = f.crouchBlock || (!f.ch.spriteHurtByPosture && f.ch.spriteProfile !== 'twelve-frame' && !(f.comboHits % 2));
       return timed(low ? 'dano-baixo' : 'dano-alto', 18);
     }
     if (f.state === 'air_hit' || (f.state === 'ko' && f.y > 0)) {
@@ -113,7 +114,7 @@ export function animFor(f, frame) {
     case 'idle': return cyc('parado');
     case 'walk': return cyc(f.vx * f.face < 0 ? 'andar-tras' : 'andar');
     case 'dash': case 'run': case 'rush': case 'runstop': return cyc('correr');
-    case 'crouch': return one('agachar', bySf(A.agachar.frames, f.sf));
+    case 'crouch': return one('agachar', Math.min(f.ch?.spriteCrouchHoldFrame ?? 3,bySf(A.agachar.frames, f.sf)));
     case 'prejump': case 'land': return one('agachar', 1);
     case 'air': return f.airGuard ? one('defesa-no-ar') : one('pulo', byVy(A.pulo.vy, f.vy));
     case 'backdash': return timed('recuo', SYS.BACKDASH.frames);
