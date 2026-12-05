@@ -28,7 +28,7 @@ test('a dedicated turbo strip survives a one-strip cache without loading a compe
   const sheets={'golpe-5S':'normal'},posters={'golpe-5S':'normal-first'};
   if(dedicated){sheets['golpe-5S-turbo']='turbo';posters['golpe-5S-turbo']='turbo-first';}
   await registerSprites(id,sheets,{...options,posters});await prepareSprites([id],[]);
-  const f={ch:{...franco,id,spriteProfile:'twelve-frame',spriteTurboMoves:['5S']},state:'attack',move:{...franco.moves['5S'],isTurbo:true},moveKey:'5S',sf:5,face:1,vx:0,vy:0,y:0};
+  const f={ch:{...franco,id,spriteFacingPacks:undefined,spriteProfile:'twelve-frame',spriteTurboMoves:['5S']},state:'attack',move:{...franco.moves['5S'],isTurbo:true},moveKey:'5S',sf:5,face:1,vx:0,vy:0,y:0};
   const c=context();images.hold();drawSprite(c,f,0);
   assert.deepEqual(images.pending.map(img=>img.url),[dedicated?'turbo':'normal']);
   images.release();await Promise.resolve();drawSprite(c,f,0);
@@ -42,7 +42,7 @@ test('the exact full-resolution first drawing replaces the previous action while
   await registerSprites(id,{parado:'idle',andar:'walk','golpe-5L':'attack'},{...options,posters:{parado:'idle-first',andar:'walk-first','golpe-5L':'attack-first'}});
   await prepareSprites([id]);
   assert.deepEqual(decodedSpriteNames(id),['golpe-5L']);
-  const f={ch:{...franco,id,spriteProfile:'twelve-frame'},state:'attack',move:franco.moves['5L'],moveKey:'5L',sf:5,face:1,vx:0,vy:0,y:0};
+  const f={ch:{...franco,id,spriteFacingPacks:undefined,spriteProfile:'twelve-frame'},state:'attack',move:franco.moves['5L'],moveKey:'5L',sf:5,face:1,vx:0,vy:0,y:0};
   const c=context();
   assert.equal(drawSprite(c,f,0),true);
   assert.equal(c.drawn.at(-1)[0].url,'attack');
@@ -85,7 +85,7 @@ test('alternate dense sprites recolor only the visible 768px cell and reuse it',
  globalThis.document={createElement(){const cv={width:0,height:0,getContext(){return {drawImage(...a){if(a.length===9)cuts.push(a);},getImageData(){return {data:new Uint8ClampedArray(cv.width*cv.height*4)};},putImageData(){}};}};canvases.push(cv);return cv;}};
  const id='dense-palette-test';
  await registerSprites(id,{parado:'dense-idle'},{...options,preload:['parado']});
- const f={ch:{...franco,id,spriteProfile:'twelve-frame'},state:'idle',sf:35,face:1,alt:true};
+ const f={ch:{...franco,id,spriteFacingPacks:undefined,spriteProfile:'twelve-frame'},state:'idle',sf:35,face:1,alt:true};
  const c=context();
  drawSprite(c,f,0);
  assert.equal(cuts.length,1);

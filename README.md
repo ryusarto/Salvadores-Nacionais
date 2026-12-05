@@ -139,9 +139,9 @@ Ideias e problemas também podem ser enviados pela aba **Issues**.
 
 49 tiras PNG com alpha: 19 estados, 22 golpes e 8 efeitos separados. Cada tira tem dez células de 768×768, sem ampliar poses dobradas para simular definição. Moletom vermelho, lenço branco/vermelho, cargo preta e botas grandes, sem óculos. [Prévia interativa](production/qa/mdep-sprites.html) e [manifesto e prompts](production/sprites/source/mdep-v3/). SA1 e SA3 compartilham a sequência compatível do fuzil; os quatro e dez disparos seguem o combate real.
 
-### Franco — integração do fork francothesir
+### Franco — doze quadros nos dois sentidos
 
-44 tiras próprias e 18 efeitos separados, incluindo especiais turbinados, flashes, tinta e Obra-Prima. A mesma integração acrescenta sete efeitos do Dney e o laser dos olhos. [Registro da contribuição](production/qa/FRANCO-DNEY.md). As contribuições de Majis e Chapuh foram preservadas.
+44 animações desenhadas separadamente para cada direção e 18 efeitos: **106 tiras e 1.272 quadros**, em células de 768×768 com alpha real. Rosto aprovado e roupa bege, escala fixa e carregamento sob demanda. [Contrato, importação e testes](docs/franco-art.md), [prévia animada dos dois sentidos](docs/art/franco-v6/andar-dois-lados.webp) e [manifesto auditável](production/sprites/manifests/franco.json). A contribuição original do fork francothesir está registrada em [FRANCO-DNEY.md](production/qa/FRANCO-DNEY.md).
 
 ### Trunks — seis frames de 500px por animação
 

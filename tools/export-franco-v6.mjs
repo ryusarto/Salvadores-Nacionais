@@ -35,7 +35,7 @@ for(const item of inventory.inventory){
  try{
   const inputs=paths.map(path=>readFileSync(path));
   const review=reviews[direction+'/'+action]||{};
-  const sourceHash=createHash('sha256').update('franco-export-v4').update(JSON.stringify({order:review.frameOrder||[],offsets:review.offsets||{}}));
+  const sourceHash=createHash('sha256').update('franco-export-v5-raw-strip').update(JSON.stringify({order:review.frameOrder||[],offsets:review.offsets||{}}));
   for(const input of inputs)sourceHash.update(input);
   const sourceSha256=sourceHash.digest('hex'),old=previous.find(p=>p.action===action&&p.direction===direction);
   if(old?.sourceSha256===sourceSha256&&old.status==='candidate-needs-visual-review'&&cachedFilesValid(join(out,direction),action,old)){results.push(old);continue;}
@@ -69,7 +69,16 @@ for(const item of inventory.inventory){
    frames.splice(0,12,...orderedFrames);metadata.splice(0,12,...orderedMetadata);
   }
   const dir=join(out,direction);mkdirSync(dir,{recursive:true});
-  const strip=await sharp({create:{width:9216,height:768,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite(frames.map((input,i)=>({input,left:i*768,top:0}))).png().toBuffer();
+  // Concatenate exact RGBA cells. Alpha compositing a second time can round
+  // translucent edge colours and make the loading poster differ from frame zero.
+  const stripPixels=Buffer.alloc(9216*768*4);
+  for(let i=0;i<12;i++){
+   const raw=await sharp(frames[i]).ensureAlpha().raw().toBuffer();
+   for(let p=0;p<raw.length;p+=4)if(!raw[p+3])raw.fill(0,p,p+3);
+   if(sha(raw)!==metadata[i].sha256)throw Error('frame changed before packing: '+i);
+   for(let y=0;y<768;y++)raw.copy(stripPixels,(y*9216+i*768)*4,y*768*4,(y+1)*768*4);
+  }
+  const strip=await sharp(stripPixels,{raw:{width:9216,height:768,channels:4}}).png().toBuffer();
   const first=await sharp(frames[0]).webp({lossless:true,effort:5}).toBuffer();
   const encoded=await sharp(strip).webp({lossless:true,effort:5}).toBuffer();
   requireSpace(source,1024**3);
