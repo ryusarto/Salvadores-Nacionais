@@ -3,17 +3,14 @@ import path from 'node:path';
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 import sharp from 'sharp';
 import {ENCODING_VERSION,encodeAsset,hash} from './lib/asset-encoding.mjs';
+import {cacheBase,readEncodingCache} from './lib/encoding-cache.mjs';
 
 sharp.concurrency(1);sharp.cache({memory:8,items:8,files:0});
 const option=n=>process.argv.find(a=>a.startsWith('--'+n+'='))?.slice(n.length+3);
 
 async function encode(file,cache,force=false){
- const input=await fs.readFile(file),sha=hash(input),base=path.join(cache,sha+'-'+ENCODING_VERSION+(force?'-poster':''));
- try{
-  const record=JSON.parse(await fs.readFile(base+'.json','utf8'));
-  const bytes=record.changed?await fs.readFile(base+'.webp'):input;
-  if(record.originalSha256===sha&&hash(bytes)===record.sha256)return {...record,cacheFile:record.changed?base+'.webp':null};
- }catch(error){if(error.code!=='ENOENT'&&!(error instanceof SyntaxError))throw error;}
+ const input=await fs.readFile(file),sha=hash(input),base=cacheBase(cache,sha,force);
+ const cached=await readEncodingCache(cache,sha,force);if(cached)return cached;
  const {bytes,record}=await encodeAsset(input,{force});
  if(record.changed)await fs.writeFile(base+'.webp',bytes);
  await fs.writeFile(base+'.json',JSON.stringify(record));
@@ -27,10 +24,13 @@ if(!isMainThread){
  const list=option('list'),cache=option('cache'),output=option('manifest');
  if(!list||!cache||!output)throw Error('Required: --list=file --cache=directory --manifest=file');
  await fs.mkdir(cache,{recursive:true});
- const files=JSON.parse(await fs.readFile(list,'utf8')),records={},jobs=[];
+ const files=JSON.parse(await fs.readFile(list,'utf8')),records={},jobs=[];let cacheHits=0;
  for(const file of files){
   const b=await fs.readFile(file);
-  if(file.startsWith('production/sprites/final/')&&file.endsWith('.webp')&&!path.basename(file).startsWith('__first-')&&b.length>=200000)jobs.push(file);
+  if(file.startsWith('production/sprites/final/')&&file.endsWith('.webp')&&!path.basename(file).startsWith('__first-')&&b.length>=200000){
+   const cached=await readEncodingCache(cache,hash(b));
+   if(cached){records[file]=cached;cacheHits++;}else jobs.push(file);
+  }
   else records[file]={changed:false,originalSha256:hash(b),sha256:hash(b),originalBytes:b.length,bytes:b.length,reason:'already-small-or-other-media',cacheFile:null};
  }
  let done=0;
@@ -47,12 +47,13 @@ if(!isMainThread){
  for(const file of files.filter(f=>path.basename(f).startsWith('__first-'))){
   const strip=path.join(path.dirname(file),path.basename(file).replace('__first-','')).split(path.sep).join('/');
   if(records[strip]?.changed){
-   records[file]=await run(file,true);
+   const sha=records[file].originalSha256,cached=await readEncodingCache(cache,sha,true);
+   records[file]=cached||await run(file,true);if(cached)cacheHits++;
    const pair=[records[strip],records[file]],before=pair.reduce((s,r)=>s+r.originalBytes,0),after=pair.reduce((s,r)=>s+r.bytes,0);
    if(after>=before*.95)for(const r of pair)Object.assign(r,{changed:false,reason:'pair-saving-below-five-percent',bytes:r.originalBytes,sha256:r.originalSha256,cacheFile:null,maxRGBError:0,alphaChanges:0,encodedCells:r.originalCells,psnr:null});
   }
  }
  const originalBytes=Object.values(records).reduce((s,r)=>s+r.originalBytes,0),bytes=Object.values(records).reduce((s,r)=>s+r.bytes,0);
  await fs.writeFile(output,JSON.stringify({version:ENCODING_VERSION,originalBytes,bytes,assets:records},null,2)+'\n');
- console.log(JSON.stringify({files:files.length,encoded:jobs.length,originalBytes,bytes,savedPercent:((1-bytes/originalBytes)*100).toFixed(1)}));
+ console.log(JSON.stringify({files:files.length,encoded:jobs.length,cacheHits,originalBytes,bytes,savedPercent:((1-bytes/originalBytes)*100).toFixed(1)}));
 }
