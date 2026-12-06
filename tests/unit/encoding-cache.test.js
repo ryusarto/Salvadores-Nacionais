@@ -20,4 +20,8 @@ test('warm encoding cache is bound to the original bytes and validates the deliv
  await fs.writeFile(base+'.webp',bytes);await fs.writeFile(base+'.json',JSON.stringify({...record,originalSha256:'wrong'}));
  assert.equal(await readEncodingCache(cache,record.originalSha256,true),null);
  await fs.writeFile(base+'.json','{');assert.equal(await readEncodingCache(cache,record.originalSha256,true),null);
+ for(const invalid of [null,[],{}, {...record,changed:'true'}, {...record,bytes:-1}]){
+  await fs.writeFile(base+'.json',JSON.stringify(invalid));
+  assert.equal(await readEncodingCache(cache,record.originalSha256,true),null,'invalid cache structure must be a miss');
+ }
 });
