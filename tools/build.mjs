@@ -2,6 +2,7 @@
 // Uso: node tools/build.mjs [--min] [--sprites=pasta] [--out=arquivo.html]
 // Os sprites em production/sprites/final/<personagem>/<tira>.png entram embutidos.
 import { build } from 'esbuild';
+import sharp from 'sharp';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { join, relative, dirname, sep } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -32,7 +33,7 @@ if (existsSync(spritesDir)) {
   }
 }
 // Cenários pintados: production/stages/<fase>.(jpg|webp|png)
-const stages = {};
+const stagePosters = {};
 let uiPack=null;
 if(existsSync('production/ui/comic-v1/manifest.json')){
   uiPack=JSON.parse(readFileSync('production/ui/comic-v1/manifest.json'));
@@ -62,21 +63,22 @@ if (existsSync('production/stages')) for (const id of readdirSync('production/st
   }
   stagePacks[id] = pack;
 }
-if (existsSync('production/stages')) {
-  for (const f of readdirSync('production/stages')) {
-    const m = f.match(/^(.+)\.(jpg|jpeg|webp|png)$/);
-    if (!m) continue;
-    const mime = m[2] === 'png' ? 'image/png' : m[2] === 'webp' ? 'image/webp' : 'image/jpeg';
-    stages[m[1]] = externalAssets ? assetURL(join('production/stages', f))
-      : `data:${mime};base64,${readFileSync(join('production/stages', f)).toString('base64')}`;
-  }
+// Tiny current-art posters are embedded even in external builds: menus never
+// wait on seven full arena packs and never show a procedural prototype.
+for (const [id, pack] of Object.entries(stagePacks)) {
+  const preview = pack.assets?.miniatura;
+  if (!preview?.path) throw Error('Missing current arena preview: ' + id);
+  const bytes = await sharp(join('production/stages', id, preview.path))
+    .resize(640, 360, { fit: 'cover', withoutEnlargement: true }).webp({ quality: 86 }).toBuffer();
+  stagePosters[id] = 'data:image/webp;base64,' + bytes.toString('base64');
 }
+
 const out = await build({ entryPoints: ['src/main.js'], bundle: true, format: 'iife', minify: process.argv.includes('--min'), write: false, target: 'es2020' });
-const js = `window.__SPRITES=${JSON.stringify(sprites)};window.__SPRITEPOSTERS=${JSON.stringify(spritePosters)};window.__STAGES=${JSON.stringify(stages)};window.__STAGEPACKS=${JSON.stringify(stagePacks)};window.__COMIC_UI=${JSON.stringify(uiPack)};\n${out.outputFiles[0].text}`.replace(/<\/script>/g, '<\\/script>');
+const js = `window.__SPRITES=${JSON.stringify(sprites)};window.__SPRITEPOSTERS=${JSON.stringify(spritePosters)};window.__STAGEPOSTERS=${JSON.stringify(stagePosters)};window.__STAGEPACKS=${JSON.stringify(stagePacks)};window.__COMIC_UI=${JSON.stringify(uiPack)};\n${out.outputFiles[0].text}`.replace(/<\/script>/g, '<\\/script>');
 const html = readFileSync('src/index.html', 'utf8').replace('/*__BUNDLE__*/', () => js);
 mkdirSync(dirname(outFile), { recursive: true });
 writeFileSync(outFile, html);
 const n = Object.entries(sprites).map(([id, s]) => `${id}: ${Object.keys(s).length} tiras`).join(', ');
-console.log(`${outFile} — ${(html.length / 1024).toFixed(0)} KB${n ? ` — sprites: ${n}` : ' — sem sprites (manequim)'}${Object.keys(stages).length ? ` — cenários: ${Object.keys(stages).join(', ')}` : ''}`);
+console.log(`${outFile} — ${(html.length / 1024).toFixed(0)} KB${n ? ` — sprites: ${n}` : ' — sem sprites (manequim)'}${Object.keys(stagePosters).length ? ` — cenários: ${Object.keys(stagePosters).join(', ')}` : ''}`);
 
 if (process.argv.includes('--serve')) await import('./dev-server.mjs');

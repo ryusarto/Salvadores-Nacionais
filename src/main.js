@@ -1,7 +1,7 @@
 import { createApp } from './ui/app.js';
 import { createDevices } from './ui/devices.js';
 import { registerSprites, spriteLoadStatus } from './render/sprites.js';
-import { setStageImage } from './render/stage.js';
+import { loadStagePosters, stagePosterStatus } from './render/stage-posters.js';
 import { loadBelemStage, belemStageStatus } from './render/belem-stage.js';
 import { configureStageAudio, stageAudioStatus, sfx } from './ui/audio.js';
 import { createTouch } from './ui/touch.js';
@@ -35,6 +35,8 @@ app.onRender = () => touch.sync();
 window.__app = app; // acesso para testes automáticos
 window.__comicUiStatus=comicUiStatus;
 window.__spriteWorkerStatus=spriteWorkerStatus;
+const stagePostersReady = loadStagePosters(window.__STAGEPOSTERS || {});
+window.__stagePosterStatus = stagePosterStatus;
 const uiReady=window.__COMIC_UI?loadComicUi(window.__COMIC_UI):Promise.resolve();
 
 // Sprites embutidos pelo empacotador (production/sprites/final). ?sprites=off força o manequim.
@@ -52,17 +54,11 @@ if (belemPack && q.get('stage') !== 'off') {
 for (const [id, pack] of Object.entries(window.__STAGEPACKS || {})) configureStageAudio(pack, id);
 // Arenas pintadas só registram metadados; cada uma baixa quando aparece.
 registerStageArt(window.__STAGEPACKS || {});
-const belem = (window.__STAGES || {}).belem;
-if (!belemPack && belem && q.get('stage') !== 'off') {
-  const img = new Image();
-  img.onload = () => setStageImage(img);
-  img.src = belem;
-}
 const soundButton=document.getElementById('sound');
 soundButton?.addEventListener('click',()=>{const muted=sfx.toggleMute();soundButton.textContent=muted?'SOM: DESLIGADO':'SOM: LIGADO';soundButton.setAttribute('aria-pressed',String(muted));});
 Promise.all(Object.entries(packs).map(([id, sheets]) => {
   return registerSprites(id, sheets, { ...spriteOptions(id, [...HEROES, ...BOSSES]), posters: (window.__SPRITEPOSTERS || {})[id] });
-})).then(()=>uiReady).then(() => {
+})).then(()=>Promise.all([uiReady, stagePostersReady])).then(() => {
   document.getElementById('loading')?.remove();
   app.run();
 });

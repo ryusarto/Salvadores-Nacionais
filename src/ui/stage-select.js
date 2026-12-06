@@ -1,18 +1,14 @@
 import { STAGES, stageName } from '../data/stages.js';
 import { RETRO as R, ptext, pwrap, pixelBox, navyBackground } from '../render/retro-ui.js';
-import { belemStageStatus, drawBelemPresentation } from '../render/belem-stage.js';
-import { buildStage, drawStage } from '../render/stage.js';
-import { stageArtStatus } from '../render/stage-packs.js';
-import { drawStageThumb } from './story-screens.js';
+import { stagePosterStatus, drawStageBackdrop } from '../render/stage-posters.js';
 import { controlsHint } from './retro-screens.js';
 
 // Shared PC hit targets. Mobile reflows these same choices as native buttons.
 export const stageCard = i => ({ x: 65 + i % 2 * 430, y: 195 + Math.floor(i / 2) * 175, w: 410, h: 150 });
 export const stageConfirm = { x: 980, y: 890, w: 850, h: 76 };
 const previews = new Map();
-let fallback;
 export function stagePreviewKey(id) {
-  return `${id || 'random'}:${id === 'belem' ? belemStageStatus().ready : stageArtStatus(id).ready}`;
+  return `${id || 'random'}:${stagePosterStatus(id).ready}`;
 }
 /** Cached, static preview; browsing maps never requests a complete arena pack. */
 export function drawStagePreview(c, id, x, y, w, h) {
@@ -26,10 +22,8 @@ export function drawStagePreview(c, id, x, y, w, h) {
     if (!id) {
       ptext(g, '?', 320, 150, 12, 'gold');
       ptext(g, 'QUALQUER MAPA', 320, 285, 3, 'cream');
-    } else if (!drawStageThumb(g, { stage: id }, 0, 0, 640, 360, { request: false })
-      && !drawBelemPresentation(g, 'miniatura', 0, 0, 640, 360)) {
-      g.save(); g.scale(640 / 1920, 360 / 1080);
-      drawStage(g, fallback ??= buildStage(), 340, 0); g.restore();
+    } else {
+      drawStageBackdrop(g, id, 0, 0, 640, 360);
     }
     previews.set(key, image);
   }

@@ -1,9 +1,9 @@
+import { drawStageBackdrop } from '../render/stage-posters.js';
 import { encounterStage, STAGES, stageName, canChooseStage } from '../data/stages.js';
 import { stageCard, stageConfirm } from './stage-select.js';
 import { availableRivals } from './rivals.js';
-import { drawEventStage } from '../render/event-stage.js';
 import { drawStageArt, requestStageArt } from '../render/stage-packs.js';
-import { warmBelemStage } from '../render/belem-stage.js';
+import { drawBelemStage, warmBelemStage } from '../render/belem-stage.js';
 import { createMenuAccess } from './menu-access.js';
 import { loadPreferences, savePreferences } from './preferences.js';
 import { LESSONS, createLesson, advanceLesson, skipLesson } from './lessons.js';
@@ -13,7 +13,6 @@ import { HEROES, BOSSES, ALL } from '../data/characters/index.js';
 import { createMatch, step, resetTraining, BAN_LABEL } from '../core/match.js';
 import { createBrain, aiInput } from '../core/ai.js';
 import { EMPTY_INPUT } from '../core/input.js';
-import { buildStage, drawStage } from '../render/stage.js';
 import { drawEffect, prepareSprites, spritePacksFor, hasSprites, spriteSetId } from '../render/sprites.js';
 import { laranjaoClone, drawLaranjaoStatus, drawLaranjaoHeadline, drawLaranjaoBanish } from '../render/laranjao-art.js';
 import { drawFighter, drawBoxes } from '../render/mannequin.js';
@@ -21,11 +20,7 @@ import { drawLivePhone, drawBanStamp, drawAnkleZone, drawFired, drawWings } from
 import { drawPavanassiStatus } from '../render/pavanassi-art.js';
 import { drawFujaoStatus } from '../render/fujao-art.js';
 import { drawPaiStatus } from '../render/pai-fujao-art.js';
-import { drawInfernoStage } from '../render/inferno-stage.js';
-import { drawWashingtonStage } from '../render/washington-stage.js';
-import { drawMansionStage } from '../render/mansion-stage.js';
 import { PAI } from '../data/characters/pai-fujao.js';
-import { drawAirportStage } from '../render/airport-stage.js';
 
 import { createFx, fxEvents, fxUpdate, fxDrawBack, fxDrawFront, fxDrawScreen, drawEntities } from '../render/fx.js';
 import { createHud, drawHud } from '../render/hud.js';
@@ -83,7 +78,7 @@ export function createApp(canvas, devices, opts = {}) {
   const app = {
     preferences, progress, foes, lesson: null, systemPaused: false, screen: 'title', cur: 0, mode: 'story', hero: 0, foe: null, foeCur: foes.length - 1,
     stageId: null, stageCur: 0, stageFrom: 'selectFoe',
-    st: null, brain: null, fx: createFx(), hud: createHud(), layers: buildStage(),
+    st: null, brain: null, fx: createFx(), hud: createHud(),
     cam: (SYS.STAGE_W - W) / 2, frame: 0, paused: false, pcur: 0, sub: null, ccur: 0, kcur: 0, remap: 0, trial: null, demo: null, demoT: 0, inputLog: [], lastIn: null,
     boxes: !!opts.boxes, dummy: 0, level: SYS.DIFFICULTY[loadDiff()].level, diff: loadDiff(), stats: null, overT: 0, vsT: 0,
     autoplay: opts.autoplay || null,
@@ -621,13 +616,9 @@ export function createApp(canvas, devices, opts = {}) {
     const sx = fx.shake ? (Math.random() - 0.5) * fx.shake * 2 : 0;
     const sy = fx.shake ? (Math.random() - 0.5) * fx.shake * 2 : 0;
     const stage = encounterStage(app);
-    if (drawStageArt(c, stage, app.cam, st.frame, { reducedEffects: preferences.reducedEffects })) { /* complete pack replaces temporary scenery */ }
-    else if (stage === 'palco' || stage === 'banheiros') drawEventStage(c, app.layers, app.cam, app.frame, stage);
-    else if (stage === 'aeroporto') drawAirportStage(c, app.cam, app.frame);
-    else if (stage === 'mansao') drawMansionStage(c, app.cam, app.frame);
-    else if (stage === 'washington') drawWashingtonStage(c, app.cam, app.frame);
-    else if (stage === 'inferno') drawInfernoStage(c, app.cam, app.frame);
-    else drawStage(c, app.layers, app.cam, app.frame);
+    const arenaReady = stage === 'belem' ? drawBelemStage(c, app.cam, st.frame)
+      : drawStageArt(c, stage, app.cam, st.frame, { reducedEffects: preferences.reducedEffects });
+    if (!arenaReady) drawStageBackdrop(c, stage);
     fxDrawScreen(c, fx, 'under');
     c.save();
     c.translate(-app.cam + sx, sy);
