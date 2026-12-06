@@ -17,6 +17,7 @@ Todos os estados e golpes básicos definidos nas fichas têm arquivos. Isso não
 - Dney segura o terceiro desenho de agachar enquanto o comando continua pressionado. O quarto desenho inicia a subida e não deve ser a pose mantida.
 - Os golpes de Dney passam a alinhar o desenho de contato à janela real de impacto ou disparo, incluindo as variantes turbo. Os dados da simulação permanecem iguais.
 - A imagem de reserva do Dney usa afro, manga curta e ausência de óculos, coerentes com o personagem aprovado.
+- A imagem de reserva do Chapuh usa o boné escuro do kit, em vez do cabelo espetado do modelo anterior.
 
 ## Pendências de arte comprovadas
 
