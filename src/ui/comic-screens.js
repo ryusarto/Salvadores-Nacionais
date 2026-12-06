@@ -6,6 +6,7 @@ import {encounterStage} from '../data/stages.js';
 import {HERO_ENDINGS,CHAPTERS} from '../data/story.js';
 import {loadProgress} from './story.js';
 import {drawStageSelect} from './stage-select.js';
+import {portraitId} from '../render/portrait-framing.js';
 import {drawRetroScreen,FOE_GRID,controlsHint,faceFlip} from './retro-screens.js';
 const W=1920,H=1080;
 export const TITLE_CAST=[['ryuchi',1100,150,330,440],['mdep',1390,165,330,440],['majis',1665,130,330,440],['franco',900,420,360,480],['chapuh',1240,410,360,480],['dney',1580,410,360,480],['belga',1080,660,390,520],['trunks',1500,650,420,560]];
@@ -52,7 +53,7 @@ export function drawComicPause(c,a,items){
 function result(c,a,keys){
  c.fillStyle='#000';c.fillRect(0,0,W,H);
  const winner=a.st.winner,win=winner===0,ch=a.st.f[winner??0].ch;
- c.save();c.beginPath();c.rect(0,0,780,H);c.clip();pixelPortrait(c,ch.id,40,168,680,907,faceFlip(ch.id,1));c.restore();
+ c.save();c.beginPath();c.rect(0,0,780,H);c.clip();pixelPortrait(c,portraitId(ch),40,168,680,907,faceFlip(ch.id,1));c.restore();
  const head=winner===null?'EMPATE':a.mode==='vs2'?`${winner+1}P VENCE!`:win?'VITÓRIA!':'DERROTA';
  ptext(c,head,1317,225,15,winner===null?'silver':a.mode==='vs2'||win?'gold':'red','center',990);
  pixelBox(c,820,339,995,286,'#000',R.yellow,6);

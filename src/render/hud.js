@@ -1,5 +1,6 @@
 import{SYS}from'../data/system.js';
 import{COMIC as P,comicIcon,comicPanel,comicText}from'./comic-ui.js';
+import {portraitId} from './portrait-framing.js';
 const W=SYS.VIEW_W,clamp=v=>Math.max(0,Math.min(1,v));
 export function createHud(){return{lag:[1,1],lastFrame:null,combo:[{n:0,t:0,dmg:0},{n:0,t:0,dmg:0}]};}
 export function hudValues(f){const meter=Math.max(0,Math.min(SYS.SUPER.max,f.super));return{hp:clamp(f.hp/f.maxHp),super:meter/SYS.SUPER.max,stocks:Math.floor(meter/SYS.SUPER.stock),ginga:Array.from({length:6},(_,k)=>clamp((f.ginga-k*SYS.GINGA.pip)/SYS.GINGA.pip))};}
@@ -36,7 +37,7 @@ function geometry(c,st,hud,i,v){
 }
 function side(c,st,hud,i){
  const f=st.f[i],v=hudValues(f),right=i===1,x=right?W-171:171,align=right?'right':'left';geometry(c,st,hud,i,v);
- c.save();if(right){c.translate(W,0);c.scale(-1,1);}portrait(c,f.ch.id);c.restore();
+ c.save();if(right){c.translate(W,0);c.scale(-1,1);}portrait(c,portraitId(f.ch));c.restore();
  comicText(c,f.ch.name,x,42,36,P.paper,align,652);
  comicText(c,f.burnout?'SEM FÔLEGO':'GINGA',x,120,18,f.burnout?P.muted:P.paper,align,84);
  const levelX=right?W-67:67;comicText(c,String(v.stocks),levelX,1008,78,v.stocks===3?P.yellow:P.paper,'center');comicText(c,'LEVEL',levelX,1052,17,P.paper,'center');
