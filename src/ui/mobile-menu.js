@@ -1,6 +1,7 @@
 import { ptext, ptextWidth, pwrap, pixelPortrait, pixelIcon, goldLogo, drawWorldMap } from '../render/retro-ui.js';
 import { comicAssetId, comicImageEl } from '../render/comic-ui.js';
 import { portraitId, portraitSourceAsset } from '../render/portrait-framing.js';
+import { faceFlip } from './retro-screens.js';
 import { drawStagePreview, stagePreviewKey } from './stage-select.js';
 
 // The touch menu uses the same pixel lettering, portraits and logo as the PC.
@@ -74,8 +75,8 @@ export function createMobileMenu(root, heading, summary, list, actions) {
         ptext(c, `CAPÍTULO ${(chapter ?? 0) + 1}`, 110, 180, 2, 'gold'); artKey = nextArt;
       } else if (preview) {
         if (opponent) {
-          const a = pixelPortrait(c, portraitId(preview), 0, 25, 105, 180);
-          const b = pixelPortrait(c, portraitId(opponent), 115, 25, 105, 180, true);
+          const a = pixelPortrait(c, portraitId(preview), 0, 25, 105, 180, faceFlip(preview.id, 1));
+          const b = pixelPortrait(c, portraitId(opponent), 115, 25, 105, 180, faceFlip(opponent.id, -1));
           ptext(c, 'VS', 110, 110, 3, 'gold'); if (a && b) artKey = nextArt;
         } else if (pixelPortrait(c, portraitId(preview), 0, 0, 220, 220)) artKey = nextArt;
       }
