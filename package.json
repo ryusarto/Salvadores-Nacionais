@@ -21,7 +21,8 @@
     "art:djabo": "node tools/import-djabo.mjs",
     "test:djabo": "npm run build && node tools/smoke-djabo.mjs",
     "art:franco": "node tools/import-franco-v6.mjs",
-    "test:franco": "npm run build && node tools/smoke-franco.mjs"
+    "test:franco": "npm run build && node tools/smoke-franco.mjs",
+    "test:perf": "npm run build && node tools/perf-fights.mjs"
   },
   "repository": {
     "type": "git",

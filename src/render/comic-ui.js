@@ -1,7 +1,9 @@
 import{halftone}from'./draw.js';
 import {drawFramedImage,portraitSourceAsset} from './portrait-framing.js';
 export const COMIC={ink:'#17131b',paper:'#f4e9c9',yellow:'#f3c426',red:'#dc3029',cyan:'#63d6d3',muted:'#a59c92'};
-const images=new Map(),errors=[];let loaded=false,paperCache=null;
+const images=new Map(),errors=[];let loaded=false,paperCache=null,completeReady=Promise.resolve();
+/** All portraits/icons are ready; title readiness remains independent. */
+export const comicUiLoaded=()=>completeReady;
 const assetIdsByUrl=new Map();
 export const comicAssetId=url=>assetIdsByUrl.get(url);
 export function comicUiStatus(){return{loaded,images:images.size,errors:[...errors],portraits:[...images.keys()].filter(k=>k.startsWith('portrait-')).length,icons:[...images.keys()].filter(k=>k.startsWith('icon-')).length};}
@@ -17,7 +19,7 @@ export function loadComicUi(pack){
  for(const [id,asset]of Object.entries(pack.assets))assetIdsByUrl.set(asset.url,id);
  const entries=Object.entries(pack.assets),first=entries.filter(([id,a])=>a.kind==='font'||CRITICAL.has(id));
  const critical=Promise.all(first.map(([id,a])=>loadAsset(id,a)));
- critical.then(()=>Promise.all(entries.filter(e=>!first.includes(e)).map(([id,a])=>loadAsset(id,a)))).then(()=>{loaded=true;paperCache=null;});
+ completeReady=critical.then(()=>Promise.all(entries.filter(e=>!first.includes(e)).map(([id,a])=>loadAsset(id,a)))).then(()=>{loaded=true;paperCache=null;});
  return critical.then(()=>comicUiStatus());
 }
 /** A imagem já carregada (ou undefined), para quem precisa redesenhá-la em outra escala. */
