@@ -8,6 +8,7 @@
   "scripts": {
     "test": "node --test tests/unit/*.test.js",
     "build": "node tools/build.mjs --external-assets --min",
+    "build:site": "node tools/build-site.mjs",
     "dev": "node tools/build.mjs --serve",
     "test:browser": "npm run build && node tools/smoke-browser.mjs",
     "check:campaign": "node tools/campaign-check.mjs",
@@ -18,7 +19,9 @@
     "art:laranjao": "node tools/import-laranjao.mjs && node tools/laranjao-preview.mjs",
     "test:laranjao": "npm run build && node tools/smoke-laranjao.mjs",
     "art:djabo": "node tools/import-djabo.mjs",
-    "test:djabo": "npm run build && node tools/smoke-djabo.mjs"
+    "test:djabo": "npm run build && node tools/smoke-djabo.mjs",
+    "art:franco": "node tools/import-franco-v6.mjs",
+    "test:franco": "npm run build && node tools/smoke-franco.mjs"
   },
   "repository": {
     "type": "git",

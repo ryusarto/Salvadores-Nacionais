@@ -56,15 +56,19 @@ export default {
   style: 'Atirador',
   mechName: 'MUNIÇÃO',
   mechDesc: '6 balas, que voltam devagar sozinhas. A última é o Tiro Certeiro: mais dano e derruba. ↓+Especial recarrega na hora.',
-  colors: { skin: '#d2a074', top: '#4a4658', bottom: '#26262c', accent: '#f7dd83', hair: '#1a1418', hat: '#d42a2a', shoe: '#e0e0e0' },
-  look: { hair: 'cap', weapon: 'gun', sleeves: 'long', glasses: true },
+  colors: { skin: '#d2a074', top: '#f3eee8', bottom: '#26262c', accent: '#b68cd9', hair: '#1a1418', shoe: '#e0e0e0' },
+  look: { hair: 'afro', weapon: 'gun', sleeves: 'short', glasses: false },
   walkF: 6.5, walkB: 5.1, jumpScale: 1, hpScale: 0.86,
   moves,
   // Qual tira do kit de sprites cada animação usa (production/sprites/final/dney)
   spriteAlias: {},
   // Kit próprio para escape, recuperação e fases do agarrão.
   spriteRecovery: true,
-  spritePhasedMoves: ['5L', '2L', '2M', '2H', '3H', '6M', 'jL', 'jM', 'jH', 'throw', 'blindado'],
+  spriteStatePhases: true,
+  spriteHurtByPosture: true,
+  spriteLocalCycles: true,
+  spriteCrouchHoldFrame: 2,
+  spritePhasedMoves: Object.keys(moves),
   mech: {
     init(f) {
       f.res = { ammo: AMMO, auto: 0 };

@@ -3,8 +3,8 @@ import franco from '../../src/data/characters/franco.js';import{spriteProgress}f
 const ch={...franco,spriteProfile:'twelve-frame'};
 test('dense timelines remain monotonic and put real attack contacts in the contact drawings',()=>{for(const m of Object.values(ch.moves).flatMap(m=>[m,m.turbo].filter(Boolean))){let prev=-1;for(let sf=0;sf<m.total;sf++){const p=spriteProgress({ch,state:'attack',move:m,sf},{p:0});assert.ok(Number.isFinite(p)&&p>=prev&&p>=0&&p<1);prev=p;}const first=m.hits[0]?.from??m.startup+1,last=m.hits.at(-1)?.to??m.startup+m.active;assert.ok(spriteProgress({ch,state:'attack',move:m,sf:first},{p:0})>=1/3);assert.ok(spriteProgress({ch,state:'attack',move:m,sf:last},{p:0})<.75);}});
 test('held crouch finishes its twelve drawings and stays low',()=>assert.equal(Math.floor(spriteProgress({ch,state:'crouch',sf:100},{p:0})*12),11));
-test('walking enters the first drawing and plays all twelve using local state time',()=>{assert.equal(spriteProgress({ch,state:'walk',sf:0},{name:'andar',loop:true,p:.8}),0);const seen=new Set(Array.from({length:28},(_,sf)=>Math.floor(spriteProgress({ch,state:'walk',sf},{name:'andar',loop:true,p:0})*12)));assert.equal(seen.size,12);});
-test('profile-driven reader preserves legacy, ten-frame and independent six-frame packs',()=>{assert.equal(spriteLoadOptions('franco').frames,4);assert.equal(spriteLoadOptions('fx-franco').frames,4);assert.equal(spriteLoadOptions('mdep').frames,10);assert.equal(spriteLoadOptions('ryuchi-esquerda-fx').frames,6);assert.equal(spriteLoadOptions('ryuchi-esquerda').cellSize,500);});
+test('walking enters the first drawing and plays all twelve using local state time',()=>{assert.equal(spriteProgress({ch,state:'walk',sf:0},{name:'andar',loop:true,p:.8}),0);for(const [name,duration]of Object.entries(ch.spriteCycleFrames)){const seen=new Set(Array.from({length:duration},(_,sf)=>Math.floor(spriteProgress({ch,state:'walk',sf},{name,loop:true,p:0})*12)));assert.equal(seen.size,12);assert.equal(Math.floor(spriteProgress({ch,state:'walk',sf:duration},{name,loop:true,p:0})*12),0);}});
+test('profile-driven reader preserves legacy, ten-frame and independent six-frame packs',()=>{assert.equal(spriteLoadOptions('majis').frames,4);assert.equal(spriteLoadOptions('majis-fx').frames,4);assert.equal(spriteLoadOptions('mdep').frames,10);assert.equal(spriteLoadOptions('ryuchi-esquerda-fx').frames,6);assert.equal(spriteLoadOptions('ryuchi-esquerda').cellSize,500);});
 
 test('jump drawings follow takeoff, airborne motion and forward landing recovery',async()=>{
  const {animFor}=await import('../../src/render/anim.js');
@@ -32,9 +32,9 @@ test('standing reactions never switch to a crouching drawing just because the co
  }
 });
 
-test('every current Franco move displays at least ten real drawings without extending combat duration',()=>{
+test('every current Franco move displays all twelve drawings without extending combat duration',()=>{
  for(const m of Object.values(ch.moves).flatMap(base=>[base,base.turbo].filter(Boolean))){
   const seen=new Set(Array.from({length:m.total},(_,sf)=>Math.floor(spriteProgress({ch,state:'attack',move:m,sf},{p:0})*12)));
-  assert.ok(seen.size>=10,m.name+': '+seen.size+' drawings');
+  assert.equal(seen.size,12,m.name+': '+seen.size+' drawings');
  }
 });
