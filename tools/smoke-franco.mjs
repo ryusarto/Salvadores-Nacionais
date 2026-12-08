@@ -3,6 +3,7 @@ import {chromium} from 'playwright-core';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import {installSpriteDrawCapture} from './lib/sprite-draw-capture.mjs';
 const out=process.env.FRANCO_ARTIFACT_DIR;
 if(!out)throw Error('Set FRANCO_ARTIFACT_DIR to the temporary art/evidence directory.');
 await mkdir(out,{recursive:true});
@@ -18,21 +19,8 @@ try{
   for(let i=0;i<200&&!log.includes('Servidor de desenvolvimento');i++){if(server.exitCode!==null)throw Error(log);await new Promise(r=>setTimeout(r,50));}assert.ok(log.includes('Servidor de desenvolvimento'),log);
  }
  const desktop=await browser.newContext({viewport:{width:1280,height:720}}),p=await open(desktop);await enter(p);
- await p.evaluate(()=>{
-  const a=window.__app;cancelAnimationFrame(a.raf);a.dummy=0;
-  const c=document.getElementById('game').getContext('2d');
-  window.__francoDraws=[];window.__francoCompositedLayers=new Set();
-  // Armor renders the body into a shared glow layer before the game canvas.
-  // Observe both contexts, then prove that each observed layer reaches the screen.
-  for(const prototype of new Set([CanvasRenderingContext2D.prototype,globalThis.OffscreenCanvasRenderingContext2D?.prototype].filter(Boolean))){
-   const draw=prototype.drawImage;
-   prototype.drawImage=function(...args){
-    if(this===c)window.__francoCompositedLayers.add(args[0]);
-    if(args.length===9&&args[3]===768&&args[4]===768&&Math.abs(args[7]-768*.768)<.001)window.__francoDraws.push({index:args[1]/768,sourceWidth:args[0].width||args[0].naturalWidth,width:args[7],height:args[8],layer:this===c?null:this.canvas});
-    return draw.apply(this,args);
-   };
-  }
- });
+ await p.evaluate(()=>{const a=window.__app;cancelAnimationFrame(a.raf);a.dummy=0;});
+ await p.evaluate(installSpriteDrawCapture,{drawsKey:'__francoDraws',compositesKey:'__francoCompositedLayers',renderWidth:768*.768,cellSize:768});
  const actions=await p.evaluate(()=>Object.keys(window.__SPRITES.franco));assert.equal(actions.length,44);
  for(const face of [1,-1])for(const action of actions){
   const pack=face>0?'franco':'franco-esquerda';
