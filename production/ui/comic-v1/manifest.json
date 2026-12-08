@@ -284,18 +284,36 @@
       "width": 768,
       "height": 1024,
       "alpha": true,
-      "sha256": "0c4e3c7ec43b240921111ffb55d00b713cf95c52ebe48f08d87b7812b5745340",
-      "bytes": 15900,
-      "provisional": true
+      "sha256": "40c71d722f13c37bbf8573294f4e262570228b46aad6a76031d77a71994d38e6",
+      "bytes": 151644,
+      "provisional": false
     },
     "icon-djabo": {
       "path": "icons/djabo.webp",
       "width": 256,
       "height": 256,
       "alpha": true,
-      "sha256": "6cf1b2ac1f84e130970ff1f1f4d8cc3c4f01d3a68a1215488d24cd8feb221686",
-      "bytes": 3856,
-      "provisional": true
+      "sha256": "279d23bfb0896bcbe405cade8efed7407149318dfbb61d16f418a168f3b3f4f3",
+      "bytes": 18378,
+      "provisional": false
+    },
+    "portrait-djabo-demonio": {
+      "path": "portraits/djabo-demonio.webp",
+      "width": 768,
+      "height": 1024,
+      "alpha": true,
+      "sha256": "00c4d1508c141f27358122dc30186bd561fc05569836bb9d4da2b0a0afc406e8",
+      "bytes": 171372,
+      "provisional": false
+    },
+    "icon-djabo-demonio": {
+      "path": "icons/djabo-demonio.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "sha256": "a674153563ff62245fd478c721568e06f1878ddb07611bcd08c81b28568c8773",
+      "bytes": 22388,
+      "provisional": false
     }
   }
 }

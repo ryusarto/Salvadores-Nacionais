@@ -9,6 +9,7 @@
  */
 import { comicImageEl } from './comic-ui.js';
 import { ALL } from '../data/characters/index.js';
+import { drawFramedImage, drawCoverImage, portraitSourceAsset } from './portrait-framing.js';
 
 const makeCanvas = (w, h) => typeof OffscreenCanvas !== 'undefined'
   ? new OffscreenCanvas(Math.max(1, Math.ceil(w)), Math.max(1, Math.ceil(h)))
@@ -195,17 +196,17 @@ const pixCache = new Map();
  * Versão pixelada de uma arte do pacote comic-v1 (reduzida para `cols` colunas
  * e com cores limitadas), como os retratos de cartucho da referência.
  */
-function pixelated(id, cols) {
-  const key = `${id}|${cols}`;
+function pixelated(id, cols, kind = id.startsWith('icon-') ? 'icon' : 'portrait') {
+  const key = `${id}|${cols}|${kind}`;
   if (pixCache.has(key)) return pixCache.get(key);
-  const img = comicImageEl(id);
+  const img = comicImageEl(portraitSourceAsset(id));
   if (!img) return null; // ainda carregando: não guarda, tenta de novo no próximo quadro
-  const rows = Math.round(cols * img.height / img.width);
+  const rows = kind === 'icon' ? cols : Math.round(cols * 4 / 3);
   const cv = makeCanvas(cols, rows);
   const g = cv.getContext('2d');
   g.imageSmoothingEnabled = true;
   g.imageSmoothingQuality = 'high';
-  g.drawImage(img, 0, 0, cols, rows);
+  drawFramedImage(g, img, id, 0, 0, cols, rows, false, kind);
   try {
     // Posteriza (5 níveis por canal) e corta o alfa: borda dura de sprite.
     const d = g.getImageData(0, 0, cols, rows);
@@ -220,17 +221,12 @@ function pixelated(id, cols) {
   return cv;
 }
 
-/** Ícone pixelado (rosto) recortado para caber em w×h, ancorado embaixo. */
+/** Ícone pixelado (rosto) recortado sem deformar para caber em w×h. */
 export function pixelIcon(c, id, x, y, w, h, flip = false) {
-  const cv = pixelated('icon-' + id, 64) || pixelated('portrait-' + id, 96);
+  const cv = pixelated('icon-' + id, 64) || pixelated('portrait-' + id, 96, 'icon');
   if (!cv) return false;
-  const s = Math.max(w / cv.width, h / cv.height);
-  const dw = cv.width * s, dh = cv.height * s;
-  c.save();
-  c.beginPath(); c.rect(x, y, w, h); c.clip();
-  if (flip) { c.translate(x * 2 + w, 0); c.scale(-1, 1); }
-  blit(c, cv, x + (w - dw) / 2, y + h - dh, dw, dh);
-  c.restore();
+  const smoothing = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false;
+  drawCoverImage(c, cv, x, y, w, h, flip); c.imageSmoothingEnabled = smoothing;
   return true;
 }
 
@@ -238,10 +234,8 @@ export function pixelIcon(c, id, x, y, w, h, flip = false) {
 export function pixelPortrait(c, id, x, y, w, h, flip = false) {
   const cv = pixelated('portrait-' + id, 112);
   if (!cv) return false;
-  c.save();
-  if (flip) { c.translate(x * 2 + w, 0); c.scale(-1, 1); }
-  blit(c, cv, x, y, w, h);
-  c.restore();
+  const smoothing = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false;
+  drawCoverImage(c, cv, x, y, w, h, flip); c.imageSmoothingEnabled = smoothing;
   return true;
 }
 
