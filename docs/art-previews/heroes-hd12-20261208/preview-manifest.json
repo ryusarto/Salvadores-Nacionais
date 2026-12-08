@@ -1,0 +1,32 @@
+{
+  "kind": "native-cell-art-comparison-not-integrated-gameplay",
+  "order": [
+    "majis",
+    "chapuh",
+    "dney"
+  ],
+  "cell": [
+    768,
+    768
+  ],
+  "nativeFramesEach": 12,
+  "delayMs": 33,
+  "resized": false,
+  "proof": [
+    {
+      "character": "majis",
+      "pngSha256": "834eb4bc8068e0ee8c36912b5810a71ca9641b15b4b98a2c62ff42890b9844d0",
+      "fixedScale": 0.88
+    },
+    {
+      "character": "chapuh",
+      "pngSha256": "7a885be07af49aab144af3f5d32ebb6e86558383b5a597a24443ee40eda3cb8e",
+      "fixedScale": 0.88
+    },
+    {
+      "character": "dney",
+      "pngSha256": "298247fc8d8cd8789e8b58c5875f433e1f0d24d1b4f739cfce2059eef2efca4c",
+      "fixedScale": 0.88
+    }
+  ]
+}

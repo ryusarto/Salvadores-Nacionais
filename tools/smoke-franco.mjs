@@ -3,6 +3,7 @@ import {chromium} from 'playwright-core';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import {installSpriteDrawCapture} from './lib/sprite-draw-capture.mjs';
 const out=process.env.FRANCO_ARTIFACT_DIR;
 if(!out)throw Error('Set FRANCO_ARTIFACT_DIR to the temporary art/evidence directory.');
 await mkdir(out,{recursive:true});
@@ -18,12 +19,8 @@ try{
   for(let i=0;i<200&&!log.includes('Servidor de desenvolvimento');i++){if(server.exitCode!==null)throw Error(log);await new Promise(r=>setTimeout(r,50));}assert.ok(log.includes('Servidor de desenvolvimento'),log);
  }
  const desktop=await browser.newContext({viewport:{width:1280,height:720}}),p=await open(desktop);await enter(p);
- await p.evaluate(()=>{
-  const a=window.__app;cancelAnimationFrame(a.raf);a.dummy=0;
-  const c=document.getElementById('game').getContext('2d'),draw=c.drawImage;
-  window.__francoDraws=[];
-  c.drawImage=function(...args){if(args.length===9&&args[3]===768&&args[4]===768&&Math.abs(args[7]-768*.768)<.001)window.__francoDraws.push({index:args[1]/768,sourceWidth:args[0].width||args[0].naturalWidth,width:args[7],height:args[8]});return draw.apply(this,args);};
- });
+ await p.evaluate(()=>{const a=window.__app;cancelAnimationFrame(a.raf);a.dummy=0;});
+ await p.evaluate(installSpriteDrawCapture,{drawsKey:'__francoDraws',compositesKey:'__francoCompositedLayers',renderWidth:768*.768,cellSize:768});
  const actions=await p.evaluate(()=>Object.keys(window.__SPRITES.franco));assert.equal(actions.length,44);
  for(const face of [1,-1])for(const action of actions){
   const pack=face>0?'franco':'franco-esquerda';
@@ -37,18 +34,22 @@ try{
   },{face,action});
   await p.waitForFunction(({pack,action})=>{window.__app.render();return window.__spriteLoadStatus(pack)[action]==='decoded';},{pack,action});
   const sample=await p.evaluate(action=>{
-   const a=window.__app,f=a.st.f[0],baseState=f.state,seen=new Set(),size=new Set();let draws=0;
+   const a=window.__app,f=a.st.f[0],baseState=f.state,seen=new Set(),size=new Set();let draws=0,layerDraws=0;
    const duration=f.move?.total||({parado:80,andar:36,'andar-tras':36,correr:24,agachar:13,pulo:60,recuo:22,'escape-agarrao':21,'recuperacao-rolamento':25,'defesa-em-pe':13,'defesa-agachado':13,'defesa-no-ar':13,'dano-alto':25,'dano-baixo':25,'dano-no-ar':49,caido:19,levantar:15,tonto:63,vitoria:37}[action]);
    for(let sf=0;sf<duration;sf++){
     f.sf=sf;f.state=baseState;f.stun=Math.max(0,24-sf);
     if(action==='dano-no-ar')f.vy=24-sf;
     if(action==='pulo'){if(sf<4){f.state='prejump';f.y=0;}else if(sf<57){f.state='air';f.y=260;f.vy=36-(sf-4)*72/52;}else{f.state='land';f.y=0;f.sf=sf-57;f.landFrames=3;}}
-    window.__francoDraws=[];a.render();
-    for(const d of window.__francoDraws){if(d.sourceWidth===9216){seen.add(d.index);draws++;}size.add(d.width+','+d.height);}
+    window.__francoDraws=[];window.__francoCompositedLayers.clear();a.render();
+    for(const d of window.__francoDraws){
+     if(d.layer&&!window.__francoCompositedLayers.has(d.layer))throw Error(action+' body layer never reached the game canvas');
+     if(d.sourceWidth===9216){seen.add(d.index);draws++;if(d.layer)layerDraws++;}size.add(d.width+','+d.height);
+    }
    }
-   return{indices:[...seen].sort((a,b)=>a-b),sizes:[...size],draws};
+   return{indices:[...seen].sort((a,b)=>a-b),sizes:[...size],draws,layerDraws};
   },action);
   assert.deepEqual(sample.indices,Array.from({length:12},(_,i)=>i),pack+'/'+action+' uses every authored drawing');assert.equal(sample.sizes.length,1,action+' fixed size');assert.ok(sample.draws>0);
+  if(action==='golpe-blindado')assert.ok(sample.layerDraws>0,pack+' armored drawings were observed and composited');
   scenes.push({pack,action,...sample});
   if(['parado','andar','correr','agachar','pulo','golpe-5H','golpe-SA3','vitoria'].includes(action))await p.screenshot({path:`${out}/${pack}-${action}.png`});
  }

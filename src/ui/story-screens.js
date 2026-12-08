@@ -1,20 +1,14 @@
-import {drawEventStage} from '../render/event-stage.js';
-import {buildStage} from '../render/stage.js';
-import {drawStageArt} from '../render/stage-packs.js';
+import { drawStageBackdrop } from '../render/stage-posters.js';
+import { STAGES } from '../data/stages.js';
 import {encounterStage} from '../data/stages.js';
 import { ALL, HEROES } from '../data/characters/index.js';
 import { COMIC as P } from '../render/comic-ui.js';
 import { RETRO as R, ptext, pwrap, pixelPortrait, navyBackground, pixelBox, playerTag, headerBar } from '../render/retro-ui.js';
 import { controlsHint, faceFlip } from './retro-screens.js';
 import { drawBelemPresentation } from '../render/belem-stage.js';
-import { drawAirportStage } from '../render/airport-stage.js';
-import { drawMansionStage } from '../render/mansion-stage.js';
-import { drawWashingtonStage } from '../render/washington-stage.js';
-import { drawInfernoStage } from '../render/inferno-stage.js';
 
-/** Cenários próprios de chefes, desenhados em código: nome e função de desenho. */
-let eventLayers;
-export const BOSS_STAGES = { palco: ['BELÉM — FRENTE DO PALCO', (c, cam, f) => drawEventStage(c, eventLayers ??= buildStage(), cam, f, 'palco')], banheiros: ['BELÉM — BANHEIROS QUÍMICOS', (c, cam, f) => drawEventStage(c, eventLayers ??= buildStage(), cam, f, 'banheiros')], aeroporto: ['AEROPORTO', drawAirportStage], mansao: ['MANSÃO', drawMansionStage], washington: ['WASHINGTON, D.C.', drawWashingtonStage], inferno: ['INFERNO', drawInfernoStage] };
+/** Arena names share the campaign catalog; prototypes never render in menus. */
+export const BOSS_STAGES = Object.fromEntries(STAGES.map(stage => [stage.id, [stage.name]]));
 import { currentChapter, currentFight, talkLines } from './story.js';
 
 /** Telas de texto do Modo História, no mesmo visual clássico do menu e do mapa. */
@@ -265,18 +259,10 @@ function lose(c, a, keys) {
   controlsHint(c, 1045, keys, 'CONFIRMAR', null);
 }
 
-/** Miniatura do cenário próprio de um chefe (aeroporto). Retorna false para usar a de Belém. */
-export function drawStageThumb(c, ch, x, y, w, h, options = {}) {
-  const stage = BOSS_STAGES[ch?.stage];
-  if (!stage) return false;
-  c.save();
-  c.beginPath();
-  c.rect(x, y, w, h);
-  c.clip();
-  c.translate(x, y);
-  c.scale(w / 1920, h / 1080);
-  if (!drawStageArt(c, ch.stage, 680, 0, options)) stage[1](c, 680, 0);
-  c.restore();
+/** Preview of the current painted arena, independent of its full pack download. */
+export function drawStageThumb(c, ch, x, y, w, h) {
+  if (!BOSS_STAGES[ch?.stage]) return false;
+  drawStageBackdrop(c, ch.stage, x, y, w, h);
   return true;
 }
 

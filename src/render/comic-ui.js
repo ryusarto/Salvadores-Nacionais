@@ -1,6 +1,11 @@
 import{halftone}from'./draw.js';
+import {drawFramedImage,portraitSourceAsset} from './portrait-framing.js';
 export const COMIC={ink:'#17131b',paper:'#f4e9c9',yellow:'#f3c426',red:'#dc3029',cyan:'#63d6d3',muted:'#a59c92'};
-const images=new Map(),errors=[];let loaded=false,paperCache=null;
+const images=new Map(),errors=[];let loaded=false,paperCache=null,completeReady=Promise.resolve();
+/** All portraits/icons are ready; title readiness remains independent. */
+export const comicUiLoaded=()=>completeReady;
+const assetIdsByUrl=new Map();
+export const comicAssetId=url=>assetIdsByUrl.get(url);
 export function comicUiStatus(){return{loaded,images:images.size,errors:[...errors],portraits:[...images.keys()].filter(k=>k.startsWith('portrait-')).length,icons:[...images.keys()].filter(k=>k.startsWith('icon-')).length};}
 // O título só precisa da fonte, do logo e do papel; retratos e ícones chegam depois,
 // sem disputar banda com o que aparece primeiro (cada tela já tem um desenho reserva).
@@ -11,16 +16,17 @@ async function loadAsset(id,a){
 }
 /** Resolve quando o essencial do título está pronto; o restante segue em segundo plano. */
 export function loadComicUi(pack){
+ for(const [id,asset]of Object.entries(pack.assets))assetIdsByUrl.set(asset.url,id);
  const entries=Object.entries(pack.assets),first=entries.filter(([id,a])=>a.kind==='font'||CRITICAL.has(id));
  const critical=Promise.all(first.map(([id,a])=>loadAsset(id,a)));
- critical.then(()=>Promise.all(entries.filter(e=>!first.includes(e)).map(([id,a])=>loadAsset(id,a)))).then(()=>{loaded=true;paperCache=null;});
+ completeReady=critical.then(()=>Promise.all(entries.filter(e=>!first.includes(e)).map(([id,a])=>loadAsset(id,a)))).then(()=>{loaded=true;paperCache=null;});
  return critical.then(()=>comicUiStatus());
 }
 /** A imagem já carregada (ou undefined), para quem precisa redesenhá-la em outra escala. */
 export const comicImageEl=id=>images.get(id);
 export function comicImage(c,id,x,y,w,h,flip=false){const img=images.get(id);if(!img)return false;c.save();if(flip){c.translate(x+w,y);c.scale(-1,1);c.drawImage(img,0,0,w,h);}else c.drawImage(img,x,y,w,h);c.restore();return true;}
-export function comicPortrait(c,id,x,y,w,h,flip=false){return comicImage(c,'portrait-'+id,x,y,w,h,flip);}
-export function comicIcon(c,id,x,y,w,h){return comicImage(c,'icon-'+id,x,y,w,h);}
+export function comicPortrait(c,id,x,y,w,h,flip=false){const key='portrait-'+id,img=images.get(key);if(!img)return false;drawFramedImage(c,img,key,x,y,w,h,flip);return true;}
+export function comicIcon(c,id,x,y,w,h){const key='icon-'+id,img=images.get(portraitSourceAsset(key));if(!img)return false;drawFramedImage(c,img,key,x,y,w,h);return true;}
 export function comicText(c,str,x,y,size,color=COMIC.ink,align='left',maxWidth){
  c.font=`${size}px SNComic, Impact, sans-serif`;c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;
  if(maxWidth&&c.measureText(str).width>maxWidth){c.save();c.translate(x,y);c.scale(maxWidth/c.measureText(str).width,1);c.fillText(str,0,0);c.restore();}else c.fillText(str,x,y);

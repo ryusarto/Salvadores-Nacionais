@@ -1,9 +1,9 @@
+import { drawStageBackdrop } from '../render/stage-posters.js';
 import { encounterStage, STAGES, stageName, canChooseStage } from '../data/stages.js';
 import { stageCard, stageConfirm } from './stage-select.js';
 import { availableRivals } from './rivals.js';
-import { drawEventStage } from '../render/event-stage.js';
 import { drawStageArt, requestStageArt } from '../render/stage-packs.js';
-import { warmBelemStage } from '../render/belem-stage.js';
+import { belemStageLoading, drawBelemStage } from '../render/belem-stage.js';
 import { createMenuAccess } from './menu-access.js';
 import { loadPreferences, savePreferences } from './preferences.js';
 import { LESSONS, createLesson, advanceLesson, skipLesson } from './lessons.js';
@@ -13,19 +13,14 @@ import { HEROES, BOSSES, ALL } from '../data/characters/index.js';
 import { createMatch, step, resetTraining, BAN_LABEL } from '../core/match.js';
 import { createBrain, aiInput } from '../core/ai.js';
 import { EMPTY_INPUT } from '../core/input.js';
-import { buildStage, drawStage } from '../render/stage.js';
-import { drawEffect, prepareSprites, spritePacksFor, hasSprites, spriteSetId } from '../render/sprites.js';
+import { drawEffect, prepareSprites, spritePacksFor, hasSprites, spriteSetId, warmSprites } from '../render/sprites.js';
 import { laranjaoClone, drawLaranjaoStatus, drawLaranjaoHeadline, drawLaranjaoBanish } from '../render/laranjao-art.js';
 import { drawFighter, drawBoxes } from '../render/mannequin.js';
 import { drawLivePhone, drawBanStamp, drawAnkleZone, drawFired, drawWings } from '../render/boss-art.js';
 import { drawPavanassiStatus } from '../render/pavanassi-art.js';
 import { drawFujaoStatus } from '../render/fujao-art.js';
 import { drawPaiStatus } from '../render/pai-fujao-art.js';
-import { drawInfernoStage } from '../render/inferno-stage.js';
-import { drawWashingtonStage } from '../render/washington-stage.js';
-import { drawMansionStage } from '../render/mansion-stage.js';
 import { PAI } from '../data/characters/pai-fujao.js';
-import { drawAirportStage } from '../render/airport-stage.js';
 
 import { createFx, fxEvents, fxUpdate, fxDrawBack, fxDrawFront, fxDrawScreen, drawEntities } from '../render/fx.js';
 import { createHud, drawHud } from '../render/hud.js';
@@ -33,7 +28,7 @@ import { text, slab, halftone } from '../render/draw.js';
 import { readInput, takePressed, pollPad, glyphs, rumble, remapPad, resetPad, PS_NAMES, readInputFrom, takePressedFrom, clearPressed, rumbleOn, padLabel } from './devices.js';
 import { COMBOS } from '../data/combos.js';
 import { createTracker, trackCombo, createRunner, runnerInput, runnerDone, stepLabel } from '../core/combos.js';
-import { audioEvents, sfx, setStageAudioActive, selectStageAudio } from './audio.js';
+import { audioEvents, sfx, setStageAudioActive, selectStageAudio, warmAudio } from './audio.js';
 import { banterEvents } from './banter.js';
 import {drawComicScreen,drawComicPause,FOE_COLS} from './comic-screens.js';
 import {comicBackground} from '../render/comic-ui.js';
@@ -83,7 +78,7 @@ export function createApp(canvas, devices, opts = {}) {
   const app = {
     preferences, progress, foes, lesson: null, systemPaused: false, screen: 'title', cur: 0, mode: 'story', hero: 0, foe: null, foeCur: foes.length - 1,
     stageId: null, stageCur: 0, stageFrom: 'selectFoe',
-    st: null, brain: null, fx: createFx(), hud: createHud(), layers: buildStage(),
+    st: null, brain: null, fx: createFx(), hud: createHud(),
     cam: (SYS.STAGE_W - W) / 2, frame: 0, paused: false, pcur: 0, sub: null, ccur: 0, kcur: 0, remap: 0, trial: null, demo: null, demoT: 0, inputLog: [], lastIn: null,
     boxes: !!opts.boxes, dummy: 0, level: SYS.DIFFICULTY[loadDiff()].level, diff: loadDiff(), stats: null, overT: 0, vsT: 0,
     autoplay: opts.autoplay || null,
@@ -152,9 +147,12 @@ export function createApp(canvas, devices, opts = {}) {
     const ids = [HEROES[app.hero], app.foe].flatMap(spritePacksFor);
     const token = app.vsToken = (app.vsToken || 0) + 1;
     // A arena pintada baixa e é pré-montada durante a tela de versus, não no meio da luta.
-    void requestStageArt(encounterStage(app));
-    if (encounterStage(app) === 'belem') setTimeout(() => warmBelemStage(app.cam), 0);
-    prepareSprites(ids).then(() => prepareSprites(ids.filter(id => id.startsWith('zanata') && id.endsWith('-fx')), ['fx-estalo','fx-impacto','fx-defesa'], { activate: false })).then(() => { if (app.vsToken === token) app.vsReady = true; });
+    setTimeout(warmAudio, 0);
+    app.vsPacks = ids;
+    app.arenaWarm = false;
+    const stageId = encounterStage(app), loadingArena = stageId === 'belem' ? belemStageLoading() : requestStageArt(stageId);
+    const arena = Promise.race([Promise.resolve(loadingArena), new Promise(resolve => setTimeout(resolve, 5000))]);
+    Promise.all([arena, prepareSprites(ids).then(() => prepareSprites(ids.filter(id => id.startsWith('zanata') && id.endsWith('-fx')), ['fx-estalo','fx-impacto','fx-defesa'], { activate: false }))]).then(() => { if (app.vsToken === token) app.vsReady = true; });
   }
 
   function pickFoe() {
@@ -611,6 +609,27 @@ export function createApp(canvas, devices, opts = {}) {
     text(c, line.trim(), x, yy, size, color, 'left', '#12080c', 5);
   }
 
+  // Use current arena art; the embedded current poster covers loading failures.
+  function drawArena(stage, frame, warm = false) {
+    const ready = stage === 'belem' ? drawBelemStage(c, app.cam, frame, warm)
+      : drawStageArt(c, stage, app.cam, frame, { reducedEffects: preferences.reducedEffects, warm });
+    if (!ready) drawStageBackdrop(c, stage);
+    return ready;
+  }
+
+  // Primeiro desenho de cada imagem sobe a textura para a GPU (60-250 ms). Faz isso
+  // na tela de versus, por baixo dela, para o primeiro quadro da luta sair liso.
+  function warmArena() {
+    if (app.arenaWarm || !app.vsReady) return;
+    c.save();
+    const stage = encounterStage(app);
+    // Sem descartar o que está fora da câmera: tudo sobe para a GPU agora.
+    drawArena(stage, 0, true);
+    warmSprites(c, app.vsPacks || []);
+    c.restore();
+    app.arenaWarm = true;
+  }
+
   function drawFight() {
     const st = app.st;
     const [a, b] = st.f;
@@ -620,14 +639,7 @@ export function createApp(canvas, devices, opts = {}) {
     if (preferences.reducedEffects) { fx.shake = 0; fx.flash = 0; }
     const sx = fx.shake ? (Math.random() - 0.5) * fx.shake * 2 : 0;
     const sy = fx.shake ? (Math.random() - 0.5) * fx.shake * 2 : 0;
-    const stage = encounterStage(app);
-    if (drawStageArt(c, stage, app.cam, st.frame, { reducedEffects: preferences.reducedEffects })) { /* complete pack replaces temporary scenery */ }
-    else if (stage === 'palco' || stage === 'banheiros') drawEventStage(c, app.layers, app.cam, app.frame, stage);
-    else if (stage === 'aeroporto') drawAirportStage(c, app.cam, app.frame);
-    else if (stage === 'mansao') drawMansionStage(c, app.cam, app.frame);
-    else if (stage === 'washington') drawWashingtonStage(c, app.cam, app.frame);
-    else if (stage === 'inferno') drawInfernoStage(c, app.cam, app.frame);
-    else drawStage(c, app.layers, app.cam, app.frame);
+    drawArena(encounterStage(app), st.frame);
     fxDrawScreen(c, fx, 'under');
     c.save();
     c.translate(-app.cam + sx, sy);
@@ -973,6 +985,7 @@ export function createApp(canvas, devices, opts = {}) {
     app.onRender?.();
     const touchMenu = syncAccessibleMenus();
     document.body.dataset.paused = String(app.paused || app.systemPaused);
+    if (app.screen === 'vs') warmArena();
     // The responsive native menu fully covers the canvas; avoid rendering the
     // same PC menu underneath it on every frame.
     if (touchMenu) return;
@@ -1007,6 +1020,7 @@ export function createApp(canvas, devices, opts = {}) {
   app.tick = tick;
   app.render = render;
   app.startFight = startFight;
+  app.enterVs = enterVs; // testes automáticos de desempenho
   app.pickFoe = pickFoe;
   app.startStory = startStory;
   app.run = () => {

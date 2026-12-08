@@ -2,7 +2,7 @@ name: Compact site validation and publication
 
 on:
   pull_request:
-    paths: ['src/**', 'tools/**', 'production/**', 'tests/**', 'package*.json', '.github/workflows/compact-site.yml']
+    paths: ['src/**', 'tools/**', 'production/**', 'tests/**', 'dist/**', 'package*.json', '.github/workflows/compact-site.yml']
   push:
     branches: [main]
   workflow_dispatch:
@@ -27,6 +27,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Verify the committed game was rebuilt from current sources
+        run: |
+          npm run build
+          git diff --exit-code -- dist/salvadores-nacionais.html
       - uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/site-cache

@@ -1,4 +1,7 @@
-import { ptext, ptextWidth, pwrap, pixelPortrait, goldLogo, drawWorldMap } from '../render/retro-ui.js';
+import { ptext, ptextWidth, pwrap, pixelPortrait, pixelIcon, goldLogo, drawWorldMap } from '../render/retro-ui.js';
+import { comicAssetId, comicImageEl } from '../render/comic-ui.js';
+import { portraitId, portraitSourceAsset } from '../render/portrait-framing.js';
+import { faceFlip } from './retro-screens.js';
 import { drawStagePreview, stagePreviewKey } from './stage-select.js';
 
 // The touch menu uses the same pixel lettering, portraits and logo as the PC.
@@ -60,7 +63,7 @@ export function createMobileMenu(root, heading, summary, list, actions) {
     const showMap = screen === 'storyMap';
     art.hidden = !preview && !showMap && !stagePreview;
     const stageId = stagePreview === 'random' ? null : stagePreview;
-    const nextArt = stagePreview ? stagePreviewKey(stageId) : `${screen}|${preview?.id}|${opponent?.id}|${chapter ?? ''}`;
+    const nextArt = stagePreview ? stagePreviewKey(stageId) : `${screen}|${portraitId(preview)}|${portraitId(opponent)}|${chapter ?? ''}`;
     if (!art.hidden && artKey !== nextArt) {
       const width = stagePreview ? 640 : 220, height = stagePreview ? 360 : 220;
       if (portrait.width !== width || portrait.height !== height) { portrait.width = width; portrait.height = height; }
@@ -72,10 +75,10 @@ export function createMobileMenu(root, heading, summary, list, actions) {
         ptext(c, `CAPÍTULO ${(chapter ?? 0) + 1}`, 110, 180, 2, 'gold'); artKey = nextArt;
       } else if (preview) {
         if (opponent) {
-          const a = pixelPortrait(c, preview.id, 0, 25, 105, 180);
-          const b = pixelPortrait(c, opponent.id, 115, 25, 105, 180, true);
+          const a = pixelPortrait(c, portraitId(preview), 0, 25, 105, 180, faceFlip(preview.id, 1));
+          const b = pixelPortrait(c, portraitId(opponent), 115, 25, 105, 180, faceFlip(opponent.id, -1));
           ptext(c, 'VS', 110, 110, 3, 'gold'); if (a && b) artKey = nextArt;
-        } else if (pixelPortrait(c, preview.id, 0, 0, 220, 220)) artKey = nextArt;
+        } else if (pixelPortrait(c, portraitId(preview), 0, 0, 220, 220)) artKey = nextArt;
       }
     }
     const rows = meta.details || [], nextDetails = JSON.stringify(rows);
@@ -88,6 +91,22 @@ export function createMobileMenu(root, heading, summary, list, actions) {
     details.hidden = !rows.length;
     for (const button of root.querySelectorAll('button[data-action]')) {
       const item = items.find(item => item.id === button.dataset.action);
+      if (!item) continue;
+      const image = button.querySelector('img'), id = comicAssetId(item.icon)?.replace(/^icon-/, '');
+      if (image && id) {
+        let icon = button.querySelector('.mobile-fighter-icon');
+        if (!icon) {
+          icon = document.createElement('canvas'); icon.className = 'mobile-fighter-icon'; icon.width = icon.height = 64;
+          icon.hidden = true;
+          icon.setAttribute('aria-hidden', 'true');
+          Object.assign(icon.style, { width: '52px', height: '52px', flexShrink: '0', imageRendering: 'pixelated', background: 'transparent' });
+          image.after(icon);
+        }
+        const paint = `${id}|${comicImageEl(portraitSourceAsset('icon-' + id)) ? 'icon' : 'portrait'}`;
+        if (icon.dataset.paint !== paint && pixelIcon(icon.getContext('2d'), id, 0, 0, 64, 64)) {
+          icon.dataset.paint = paint; image.hidden = true; icon.hidden = false;
+        }
+      }
       const width = item.id.startsWith('pick-') ? 96 : item.id.startsWith('stage-') ? 140 : 260;
       pixelLabel(button.querySelector('.mobile-button-label'), item.label, item.selected ? 'gold' : 'cream', width);
     }

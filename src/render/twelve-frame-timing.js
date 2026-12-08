@@ -1,8 +1,11 @@
 import { SYS } from '../data/system.js';
 import { DJABO_CONTACT_DRAWINGS } from '../data/djabo-art.js';
+import { authoredTwelveProgress } from './authored-twelve-timing.js';
 const clamp = p => Math.max(0, Math.min(.999, p));
 /** Art-only contact cues and follow-through; recovery occupies drawings 9–11. */
 export function twelveFrameProgress(f, animation) {
+  const authored = authoredTwelveProgress(f, animation);
+  if (authored !== null) return authored;
   const sf = Math.max(0, f.sf || 0);
   if (f.state === 'attack' && f.move) {
     const m = f.move;

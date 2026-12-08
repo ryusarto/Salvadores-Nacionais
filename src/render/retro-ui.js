@@ -9,6 +9,8 @@
  */
 import { comicImageEl } from './comic-ui.js';
 import { ALL } from '../data/characters/index.js';
+import { drawFramedImage, drawCoverImage, portraitSourceAsset, portraitGeometry } from './portrait-framing.js';
+import { PORTRAIT_FRAMING } from '../data/portrait-framing.js';
 
 const makeCanvas = (w, h) => typeof OffscreenCanvas !== 'undefined'
   ? new OffscreenCanvas(Math.max(1, Math.ceil(w)), Math.max(1, Math.ceil(h)))
@@ -195,42 +197,73 @@ const pixCache = new Map();
  * Versão pixelada de uma arte do pacote comic-v1 (reduzida para `cols` colunas
  * e com cores limitadas), como os retratos de cartucho da referência.
  */
-function pixelated(id, cols) {
-  const key = `${id}|${cols}`;
-  if (pixCache.has(key)) return pixCache.get(key);
-  const img = comicImageEl(id);
-  if (!img) return null; // ainda carregando: não guarda, tenta de novo no próximo quadro
-  const rows = Math.round(cols * img.height / img.width);
-  const cv = makeCanvas(cols, rows);
-  const g = cv.getContext('2d');
+function pixelateFrom(image, id, cols, rows, kind) {
+  const cv = makeCanvas(cols, rows), g = cv.getContext('2d', { willReadFrequently: true });
   g.imageSmoothingEnabled = true;
   g.imageSmoothingQuality = 'high';
-  g.drawImage(img, 0, 0, cols, rows);
+  drawFramedImage(g, image, id, 0, 0, cols, rows, false, kind);
   try {
-    // Posteriza (5 níveis por canal) e corta o alfa: borda dura de sprite.
-    const d = g.getImageData(0, 0, cols, rows);
-    const q = (v) => Math.round(v / 51) * 51;
+    const d = g.getImageData(0, 0, cols, rows), q = v => Math.round(v / 51) * 51;
     for (let i = 0; i < d.data.length; i += 4) {
       d.data[i] = q(d.data[i]); d.data[i + 1] = q(d.data[i + 1]); d.data[i + 2] = q(d.data[i + 2]);
       d.data[i + 3] = d.data[i + 3] > 110 ? 255 : 0;
     }
     g.putImageData(d, 0, 0);
-  } catch { /* canvas contaminado: fica só reduzido */ }
+  } catch { /* A tainted source remains framed and reduced. */ }
+  return cv;
+}
+
+function pixelated(id, cols, kind = id.startsWith('icon-') ? 'icon' : 'portrait') {
+  const key = `${id}|${cols}|${kind}`;
+  if (pixCache.has(key)) return pixCache.get(key);
+  const image = comicImageEl(portraitSourceAsset(id));
+  if (!image) return null;
+  const cv = pixelateFrom(image, id, cols, kind === 'icon' ? cols : Math.round(cols * 4 / 3), kind);
   pixCache.set(key, cv);
   return cv;
 }
 
-/** Ícone pixelado (rosto) recortado para caber em w×h, ancorado embaixo. */
+/** Warm the same framed portraits used on demand, one background job at a time. */
+export function prewarmPixelArt(ids) {
+  const variants = [...new Set(ids.flatMap(id => id === 'djabo' ? [id, 'djabo-demonio'] : [id]))];
+  const jobs = variants.flatMap(id => [
+    ['portrait-' + id, 112, 'portrait'], ['icon-' + id, 64, 'icon'], ['portrait-' + id, 96, 'icon'],
+  ]);
+  return new Promise(resolve => {
+    const next = async () => {
+      const job = jobs.shift();
+      if (!job) { resolve(); return; }
+      const [id, cols, kind] = job, key = `${id}|${cols}|${kind}`;
+      const image = comicImageEl(portraitSourceAsset(id));
+      if (image && !pixCache.has(key)) {
+        const rows = kind === 'icon' ? cols : Math.round(cols * 4 / 3);
+        let small = null;
+        try {
+          if (typeof createImageBitmap === 'function') {
+            const box = portraitGeometry(image.width, image.height, cols, rows, PORTRAIT_FRAMING[id], kind);
+            const width = Math.max(1, Math.min(image.width, Math.ceil(box.width)));
+            const response = await fetch(image.currentSrc || image.src, { cache: 'force-cache' });
+            if (!response.ok) throw Error('Portrait source unavailable');
+            small = await createImageBitmap(await response.blob(), {
+              resizeWidth: width, resizeHeight: Math.max(1, Math.round(image.height * width / image.width)), resizeQuality: 'high',
+            });
+          }
+          if (!pixCache.has(key)) pixCache.set(key, pixelateFrom(small || image, id, cols, rows, kind));
+        } catch { /* The on-demand path uses identical framing. */ }
+        finally { small?.close(); }
+      }
+      setTimeout(next, 30);
+    };
+    setTimeout(next, 0);
+  });
+}
+
+/** Face icon with the same crop and aspect ratio on both rendering paths. */
 export function pixelIcon(c, id, x, y, w, h, flip = false) {
-  const cv = pixelated('icon-' + id, 64) || pixelated('portrait-' + id, 96);
+  const cv = pixelated('icon-' + id, 64) || pixelated('portrait-' + id, 96, 'icon');
   if (!cv) return false;
-  const s = Math.max(w / cv.width, h / cv.height);
-  const dw = cv.width * s, dh = cv.height * s;
-  c.save();
-  c.beginPath(); c.rect(x, y, w, h); c.clip();
-  if (flip) { c.translate(x * 2 + w, 0); c.scale(-1, 1); }
-  blit(c, cv, x + (w - dw) / 2, y + h - dh, dw, dh);
-  c.restore();
+  const smoothing = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false;
+  drawCoverImage(c, cv, x, y, w, h, flip); c.imageSmoothingEnabled = smoothing;
   return true;
 }
 
@@ -238,10 +271,8 @@ export function pixelIcon(c, id, x, y, w, h, flip = false) {
 export function pixelPortrait(c, id, x, y, w, h, flip = false) {
   const cv = pixelated('portrait-' + id, 112);
   if (!cv) return false;
-  c.save();
-  if (flip) { c.translate(x * 2 + w, 0); c.scale(-1, 1); }
-  blit(c, cv, x, y, w, h);
-  c.restore();
+  const smoothing = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false;
+  drawCoverImage(c, cv, x, y, w, h, flip); c.imageSmoothingEnabled = smoothing;
   return true;
 }
 
@@ -548,7 +579,7 @@ export function goldLogo() {
   if (!img) return null;
   const w = 330, h = Math.round((w * img.height) / img.width);
   const cv = makeCanvas(w, h);
-  const g = cv.getContext('2d');
+  const g = cv.getContext('2d', { willReadFrequently: true });
   g.imageSmoothingEnabled = true;
   g.drawImage(img, 0, 0, w, h);
   g.globalCompositeOperation = 'multiply';
@@ -572,7 +603,7 @@ let swooshCache = null;
 export function fireSwoosh() {
   if (swooshCache) return swooshCache;
   const cv = makeCanvas(300, 60);
-  const g = cv.getContext('2d');
+  const g = cv.getContext('2d', { willReadFrequently: true });
   const arc = (y0, y1, wdt, col) => { g.strokeStyle = col; g.lineWidth = wdt; g.beginPath(); g.moveTo(10, y0); g.quadraticCurveTo(150, y1, 292, y0 - 14); g.stroke(); };
   arc(40, 64, 9, '#e04010'); arc(38, 60, 6, '#ff9020'); arc(36, 56, 3, '#ffe060');
   arc(22, 0, 5, '#e04010'); arc(21, 2, 3, '#ffb030');
