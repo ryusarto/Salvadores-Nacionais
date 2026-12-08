@@ -20,9 +20,18 @@ try{
  const desktop=await browser.newContext({viewport:{width:1280,height:720}}),p=await open(desktop);await enter(p);
  await p.evaluate(()=>{
   const a=window.__app;cancelAnimationFrame(a.raf);a.dummy=0;
-  const c=document.getElementById('game').getContext('2d'),draw=c.drawImage;
-  window.__francoDraws=[];
-  c.drawImage=function(...args){if(args.length===9&&args[3]===768&&args[4]===768&&Math.abs(args[7]-768*.768)<.001)window.__francoDraws.push({index:args[1]/768,sourceWidth:args[0].width||args[0].naturalWidth,width:args[7],height:args[8]});return draw.apply(this,args);};
+  const c=document.getElementById('game').getContext('2d');
+  window.__francoDraws=[];window.__francoCompositedLayers=new Set();
+  // Armor renders the body into a shared glow layer before the game canvas.
+  // Observe both contexts, then prove that each observed layer reaches the screen.
+  for(const prototype of new Set([CanvasRenderingContext2D.prototype,globalThis.OffscreenCanvasRenderingContext2D?.prototype].filter(Boolean))){
+   const draw=prototype.drawImage;
+   prototype.drawImage=function(...args){
+    if(this===c)window.__francoCompositedLayers.add(args[0]);
+    if(args.length===9&&args[3]===768&&args[4]===768&&Math.abs(args[7]-768*.768)<.001)window.__francoDraws.push({index:args[1]/768,sourceWidth:args[0].width||args[0].naturalWidth,width:args[7],height:args[8],layer:this===c?null:this.canvas});
+    return draw.apply(this,args);
+   };
+  }
  });
  const actions=await p.evaluate(()=>Object.keys(window.__SPRITES.franco));assert.equal(actions.length,44);
  for(const face of [1,-1])for(const action of actions){
@@ -37,18 +46,22 @@ try{
   },{face,action});
   await p.waitForFunction(({pack,action})=>{window.__app.render();return window.__spriteLoadStatus(pack)[action]==='decoded';},{pack,action});
   const sample=await p.evaluate(action=>{
-   const a=window.__app,f=a.st.f[0],baseState=f.state,seen=new Set(),size=new Set();let draws=0;
+   const a=window.__app,f=a.st.f[0],baseState=f.state,seen=new Set(),size=new Set();let draws=0,layerDraws=0;
    const duration=f.move?.total||({parado:80,andar:36,'andar-tras':36,correr:24,agachar:13,pulo:60,recuo:22,'escape-agarrao':21,'recuperacao-rolamento':25,'defesa-em-pe':13,'defesa-agachado':13,'defesa-no-ar':13,'dano-alto':25,'dano-baixo':25,'dano-no-ar':49,caido:19,levantar:15,tonto:63,vitoria:37}[action]);
    for(let sf=0;sf<duration;sf++){
     f.sf=sf;f.state=baseState;f.stun=Math.max(0,24-sf);
     if(action==='dano-no-ar')f.vy=24-sf;
     if(action==='pulo'){if(sf<4){f.state='prejump';f.y=0;}else if(sf<57){f.state='air';f.y=260;f.vy=36-(sf-4)*72/52;}else{f.state='land';f.y=0;f.sf=sf-57;f.landFrames=3;}}
-    window.__francoDraws=[];a.render();
-    for(const d of window.__francoDraws){if(d.sourceWidth===9216){seen.add(d.index);draws++;}size.add(d.width+','+d.height);}
+    window.__francoDraws=[];window.__francoCompositedLayers.clear();a.render();
+    for(const d of window.__francoDraws){
+     if(d.layer&&!window.__francoCompositedLayers.has(d.layer))throw Error(action+' body layer never reached the game canvas');
+     if(d.sourceWidth===9216){seen.add(d.index);draws++;if(d.layer)layerDraws++;}size.add(d.width+','+d.height);
+    }
    }
-   return{indices:[...seen].sort((a,b)=>a-b),sizes:[...size],draws};
+   return{indices:[...seen].sort((a,b)=>a-b),sizes:[...size],draws,layerDraws};
   },action);
   assert.deepEqual(sample.indices,Array.from({length:12},(_,i)=>i),pack+'/'+action+' uses every authored drawing');assert.equal(sample.sizes.length,1,action+' fixed size');assert.ok(sample.draws>0);
+  if(action==='golpe-blindado')assert.ok(sample.layerDraws>0,pack+' armored drawings were observed and composited');
   scenes.push({pack,action,...sample});
   if(['parado','andar','correr','agachar','pulo','golpe-5H','golpe-SA3','vitoria'].includes(action))await p.screenshot({path:`${out}/${pack}-${action}.png`});
  }
