@@ -33,7 +33,7 @@ try{
     Object.assign(f,{x:1000,y:['pulo','defesa-no-ar','dano-no-ar'].includes(action)?260:0,vy:0,vx:action==='andar-tras'?-5:5,face:1,alt:false,state:move?'attack':states[action],sf:0,stun:24,move:move||null,moveKey:move?key:null,hitstop:0,crouchBlock:['dano-baixo','defesa-agachado'].includes(action),airGuard:false,comboHits:2});
     a.render();
    },action);
-   await p.waitForFunction(({id,action})=>{__app.render();return __spriteLoadStatus(pack)[action]==='decoded';},{pack,action});
+   await p.waitForFunction(({pack,action})=>{__app.render();return __spriteLoadStatus(pack)[action]==='decoded';},{pack,action});
    const seen=await p.evaluate(({action,cell,width})=>{
     const a=__app,f=a.st.f[0],indices=new Set(),sizes=new Set(),duration=f.move?.total||80;let layerDraws=0;
     for(let sf=0;sf<duration;sf++){
