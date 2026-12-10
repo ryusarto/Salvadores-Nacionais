@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, rmSync, statfsSync } from 'node:fs';
 import { resolve, join, relative, isAbsolute } from 'node:path';
 import { createHash } from 'node:crypto';
+import { validateSourceEdges } from './lib/source-edge-review.mjs';
 import { projectSpriteAttachments } from './lib/sprite-attachments.mjs';
 import { splitPosesGrid, extractPose } from './lib/sprite-components.mjs';
 
@@ -87,9 +88,7 @@ for (const item of inventory.inventory) {
       let transparent = 0;
       for (let i = 3; i < data.length; i += 4) if (!data[i]) transparent++;
       if (transparent < info.width * info.height * .05) throw Error('Opaque source background: ' + g.file);
-      const edgeAlpha = (x, y) => data[(y * info.width + x) * 4 + 3];
-      if (Array.from({ length: info.width }, (_, x) => Math.max(edgeAlpha(x, 0), edgeAlpha(x, info.height - 1))).some(a => a > 8)
-        || Array.from({ length: info.height }, (_, y) => Math.max(edgeAlpha(0, y), edgeAlpha(info.width - 1, y))).some(a => a > 8)) throw Error('Source ink touches outer edge; regenerate complete margin: ' + g.file);
+      validateSourceEdges(data, info.width, info.height, g.edgeReview, sha(inputs[group]));
       const split = splitPosesGrid(data, info.width, info.height, columns, rows);
       for (let k = 0; k < columns * rows; k++) {
         const box = split.boxes[k], anchor = g.anchors[k], index = frames.length;

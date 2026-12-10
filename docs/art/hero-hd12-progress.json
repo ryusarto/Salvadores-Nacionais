@@ -1,26 +1,26 @@
 {
-  "snapshot": "2026-12-10T17:00:17.501Z",
+  "snapshot": "2026-12-10T17:37:00.371Z",
   "scope": "Todos os movimentos, ambos os lados nativos, variantes físicas e FX;12 desenhos por sequência.",
   "delivery": "Integração por ação revisada; legado preservado nas lacunas.",
   "integratedActions": 6,
   "integratedDrawings": 72,
-  "sourceCandidates": 150,
-  "candidateStripsExported": 49,
+  "sourceCandidates": 175,
+  "candidateStripsExported": 51,
   "characters": {
     "majis": {
       "requiredBodyActions": 92,
-      "completeSourceCandidates": 42,
-      "selectedNativeBodyDrawings": 534,
+      "completeSourceCandidates": 46,
+      "selectedNativeBodyDrawings": 564,
       "effects": [
         {
           "definition": {
             "action": "fx-feedback",
             "kind": "effect",
             "sourcePack": "majis-fx",
-            "status": "pending"
+            "status": "source_incomplete"
           },
-          "sourceStatus": "missing",
-          "selectedNativeDrawings": 0,
+          "sourceStatus": "incomplete",
+          "selectedNativeDrawings": 9,
           "runtimeApproved": false
         },
         {
@@ -31,7 +31,7 @@
             "status": "source_incomplete"
           },
           "sourceStatus": "incomplete",
-          "selectedNativeDrawings": 3,
+          "selectedNativeDrawings": 9,
           "runtimeApproved": false
         },
         {
@@ -39,10 +39,10 @@
             "action": "fx-onda-grave",
             "kind": "effect",
             "sourcePack": "majis-fx",
-            "status": "pending"
+            "status": "source_incomplete"
           },
-          "sourceStatus": "missing",
-          "selectedNativeDrawings": 0,
+          "sourceStatus": "incomplete",
+          "selectedNativeDrawings": 9,
           "runtimeApproved": false
         },
         {
@@ -50,10 +50,10 @@
             "action": "fx-power-chord",
             "kind": "effect",
             "sourcePack": "majis-fx",
-            "status": "pending"
+            "status": "source_incomplete"
           },
-          "sourceStatus": "missing",
-          "selectedNativeDrawings": 0,
+          "sourceStatus": "incomplete",
+          "selectedNativeDrawings": 9,
           "runtimeApproved": false
         },
         {
@@ -61,10 +61,10 @@
             "action": "fx-slide-palco",
             "kind": "effect",
             "sourcePack": "majis-fx",
-            "status": "pending"
+            "status": "source_incomplete"
           },
-          "sourceStatus": "missing",
-          "selectedNativeDrawings": 0,
+          "sourceStatus": "incomplete",
+          "selectedNativeDrawings": 9,
           "runtimeApproved": false
         },
         {
@@ -72,10 +72,10 @@
             "action": "fx-solo-ascendente",
             "kind": "effect",
             "sourcePack": "majis-fx",
-            "status": "pending"
+            "status": "source_incomplete"
           },
-          "sourceStatus": "missing",
-          "selectedNativeDrawings": 0,
+          "sourceStatus": "incomplete",
+          "selectedNativeDrawings": 9,
           "runtimeApproved": false
         },
         {
@@ -83,10 +83,10 @@
             "action": "fx-terremoto",
             "kind": "effect",
             "sourcePack": "majis-fx",
-            "status": "pending"
+            "status": "source_incomplete"
           },
-          "sourceStatus": "missing",
-          "selectedNativeDrawings": 0,
+          "sourceStatus": "incomplete",
+          "selectedNativeDrawings": 9,
           "runtimeApproved": false
         },
         {
@@ -94,10 +94,10 @@
             "action": "fx-tremor",
             "kind": "effect",
             "sourcePack": "majis-fx",
-            "status": "pending"
+            "status": "source_incomplete"
           },
-          "sourceStatus": "missing",
-          "selectedNativeDrawings": 0,
+          "sourceStatus": "incomplete",
+          "selectedNativeDrawings": 9,
           "runtimeApproved": false
         }
       ],
@@ -160,8 +160,8 @@
         },
         {
           "action": "right/recuperacao-rolamento",
-          "sourceStatus": "incomplete",
-          "nativeDrawings": 6,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
@@ -468,8 +468,8 @@
         },
         {
           "action": "left/recuperacao-rolamento",
-          "sourceStatus": "incomplete",
-          "nativeDrawings": 6,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
@@ -720,29 +720,29 @@
         },
         {
           "action": "right/tonto-colapso",
-          "sourceStatus": "incomplete",
-          "nativeDrawings": 9,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
         {
           "action": "right/recuperacao-rolamento-tras",
-          "sourceStatus": "pending",
-          "nativeDrawings": 0,
+          "sourceStatus": "incomplete",
+          "nativeDrawings": 6,
           "exportStatus": "pending",
           "integrated": false
         },
         {
           "action": "left/tonto-colapso",
-          "sourceStatus": "incomplete",
-          "nativeDrawings": 9,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
         {
           "action": "left/recuperacao-rolamento-tras",
-          "sourceStatus": "pending",
-          "nativeDrawings": 0,
+          "sourceStatus": "incomplete",
+          "nativeDrawings": 6,
           "exportStatus": "pending",
           "integrated": false
         }
@@ -750,8 +750,8 @@
     },
     "chapuh": {
       "requiredBodyActions": 92,
-      "completeSourceCandidates": 64,
-      "selectedNativeBodyDrawings": 776,
+      "completeSourceCandidates": 72,
+      "selectedNativeBodyDrawings": 880,
       "effects": [
         {
           "definition": {
@@ -1129,8 +1129,8 @@
         },
         {
           "action": "right/golpe-5S",
-          "sourceStatus": "missing",
-          "nativeDrawings": 0,
+          "sourceStatus": "incomplete",
+          "nativeDrawings": 8,
           "exportStatus": "pending",
           "integrated": false
         },
@@ -1157,15 +1157,15 @@
         },
         {
           "action": "right/golpe-6S",
-          "sourceStatus": "missing",
-          "nativeDrawings": 0,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
         {
           "action": "right/golpe-6S-turbo",
-          "sourceStatus": "missing",
-          "nativeDrawings": 0,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
@@ -1178,8 +1178,8 @@
         },
         {
           "action": "right/golpe-4S-turbo",
-          "sourceStatus": "missing",
-          "nativeDrawings": 0,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
@@ -1437,15 +1437,15 @@
         },
         {
           "action": "left/golpe-5S",
-          "sourceStatus": "missing",
-          "nativeDrawings": 0,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
         {
           "action": "left/golpe-5S-turbo",
-          "sourceStatus": "missing",
-          "nativeDrawings": 0,
+          "sourceStatus": "incomplete",
+          "nativeDrawings": 8,
           "exportStatus": "pending",
           "integrated": false
         },
@@ -1465,29 +1465,29 @@
         },
         {
           "action": "left/golpe-6S",
-          "sourceStatus": "missing",
-          "nativeDrawings": 0,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
         {
           "action": "left/golpe-6S-turbo",
-          "sourceStatus": "missing",
-          "nativeDrawings": 0,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
         {
           "action": "left/golpe-4S",
-          "sourceStatus": "incomplete",
-          "nativeDrawings": 8,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
         {
           "action": "left/golpe-4S-turbo",
-          "sourceStatus": "missing",
-          "nativeDrawings": 0,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
@@ -1551,8 +1551,8 @@
     },
     "dney": {
       "requiredBodyActions": 94,
-      "completeSourceCandidates": 44,
-      "selectedNativeBodyDrawings": 600,
+      "completeSourceCandidates": 57,
+      "selectedNativeBodyDrawings": 726,
       "effects": [
         {
           "definition": {
@@ -1561,7 +1561,7 @@
             "sourcePack": "fx-dney",
             "status": "pending"
           },
-          "sourceStatus": "missing",
+          "sourceStatus": "pending",
           "selectedNativeDrawings": 0,
           "runtimeApproved": false
         },
@@ -1572,7 +1572,7 @@
             "sourcePack": "fx-dney",
             "status": "pending"
           },
-          "sourceStatus": "missing",
+          "sourceStatus": "pending",
           "selectedNativeDrawings": 0,
           "runtimeApproved": false
         },
@@ -1650,8 +1650,8 @@
             "runtimeApproved": false,
             "pivotMeaning": "Optical center for attachment; no feet, not a body root. Parent owns final registration."
           },
-          "sourceStatus": "missing",
-          "selectedNativeDrawings": 0,
+          "sourceStatus": "source-candidate",
+          "selectedNativeDrawings": 12,
           "runtimeApproved": false
         },
         {
@@ -1661,7 +1661,7 @@
             "sourcePack": "fx-dney",
             "status": "pending"
           },
-          "sourceStatus": "missing",
+          "sourceStatus": "pending",
           "selectedNativeDrawings": 0,
           "runtimeApproved": false
         },
@@ -1672,7 +1672,7 @@
             "sourcePack": "fx-dney",
             "status": "pending"
           },
-          "sourceStatus": "missing",
+          "sourceStatus": "pending",
           "selectedNativeDrawings": 0,
           "runtimeApproved": false
         },
@@ -1683,7 +1683,7 @@
             "sourcePack": "fx-dney",
             "status": "pending"
           },
-          "sourceStatus": "missing",
+          "sourceStatus": "pending",
           "selectedNativeDrawings": 0,
           "runtimeApproved": false
         },
@@ -1694,7 +1694,7 @@
             "sourcePack": "fx-dney",
             "status": "pending"
           },
-          "sourceStatus": "missing",
+          "sourceStatus": "pending",
           "selectedNativeDrawings": 0,
           "runtimeApproved": false
         }
@@ -1807,15 +1807,15 @@
         },
         {
           "action": "right/caido",
-          "sourceStatus": "incomplete",
-          "nativeDrawings": 9,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
         {
           "action": "right/levantar",
-          "sourceStatus": "incomplete",
-          "nativeDrawings": 9,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
@@ -1906,14 +1906,14 @@
         {
           "action": "right/golpe-jH",
           "sourceStatus": "incomplete",
-          "nativeDrawings": 6,
+          "nativeDrawings": 9,
           "exportStatus": "pending",
           "integrated": false
         },
         {
           "action": "right/golpe-throw",
-          "sourceStatus": "missing",
-          "nativeDrawings": 0,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
@@ -1975,8 +1975,8 @@
         },
         {
           "action": "right/golpe-2S",
-          "sourceStatus": "missing",
-          "nativeDrawings": 0,
+          "sourceStatus": "incomplete",
+          "nativeDrawings": 3,
           "exportStatus": "pending",
           "integrated": false
         },
@@ -2003,15 +2003,15 @@
         },
         {
           "action": "right/golpe-SA1",
-          "sourceStatus": "missing",
-          "nativeDrawings": 0,
+          "sourceStatus": "incomplete",
+          "nativeDrawings": 6,
           "exportStatus": "pending",
           "integrated": false
         },
         {
           "action": "right/golpe-SA3",
-          "sourceStatus": "missing",
-          "nativeDrawings": 0,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
@@ -2066,8 +2066,8 @@
         },
         {
           "action": "left/escape-agarrao",
-          "sourceStatus": "incomplete",
-          "nativeDrawings": 9,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
@@ -2129,8 +2129,8 @@
         },
         {
           "action": "left/levantar",
-          "sourceStatus": "incomplete",
-          "nativeDrawings": 9,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
@@ -2206,8 +2206,8 @@
         },
         {
           "action": "left/golpe-jL",
-          "sourceStatus": "incomplete",
-          "nativeDrawings": 9,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
@@ -2220,15 +2220,15 @@
         },
         {
           "action": "left/golpe-jH",
-          "sourceStatus": "incomplete",
-          "nativeDrawings": 3,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
         {
           "action": "left/golpe-throw",
-          "sourceStatus": "missing",
-          "nativeDrawings": 0,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
@@ -2318,36 +2318,36 @@
         },
         {
           "action": "left/golpe-SA1",
-          "sourceStatus": "missing",
-          "nativeDrawings": 0,
+          "sourceStatus": "incomplete",
+          "nativeDrawings": 6,
           "exportStatus": "pending",
           "integrated": false
         },
         {
           "action": "left/golpe-SA3",
-          "sourceStatus": "missing",
-          "nativeDrawings": 0,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
         {
           "action": "right/tonto-colapso",
-          "sourceStatus": "missing",
-          "nativeDrawings": 0,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
         {
           "action": "right/recuperacao-rolamento-tras",
-          "sourceStatus": "missing",
-          "nativeDrawings": 0,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },
         {
           "action": "left/tonto-colapso",
-          "sourceStatus": "missing",
-          "nativeDrawings": 0,
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
           "exportStatus": "pending",
           "integrated": false
         },

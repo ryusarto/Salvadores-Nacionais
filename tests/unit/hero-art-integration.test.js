@@ -14,7 +14,7 @@ test('approved native idles and legacy attacks render with their own scale and f
   await registerSprites('majis', { parado: 'old-idle', 'golpe-5L': 'old-attack' }, { lazy: true, trueAlpha: true, material: false, preload: [], prefetch: false });
   for (const [id, url] of [['majis-hd12','new-right'],['majis-hd12-esquerda','new-left']]) {
     const options = spriteOptions(id, [majis]);
-    assert.equal(options.warmAll, false); assert.equal(options.warmRest, false); assert.equal(options.maxDecoded, 3);
+    assert.equal(options.warmAll, false); assert.equal(options.warmRest, false); assert.equal(options.maxDecoded, 4);
     await registerSprites(id, { parado: url }, options);
   }
   await prepareSprites(spritePacksFor(majis));

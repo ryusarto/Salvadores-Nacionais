@@ -16,12 +16,13 @@ import { decodeStripOffThread, decodeAltStripOffThread, spriteWorkerAvailable } 
  */
 const REG = {}; // id do personagem → { nome da tira → { cv, n, size } }
 const LIMITS = {};
+const GROUPS = {};
 let access = 0;
 
 function trimDecoded(id, keep) {
-  const set = REG[id];
-  const loaded = Object.values(set).filter(s => s.lazy && s.cv);
-  const limit = LIMITS[id] || Infinity;
+  const group = GROUPS[id] || id;
+  const loaded = Object.entries(REG).filter(([pack]) => (GROUPS[pack] || pack) === group).flatMap(([, set]) => Object.values(set)).filter(s => s.lazy && s.cv);
+  const limit = LIMITS[group] || Infinity;
   const oldest = loaded.filter(s => s.pinIdle === false || (s !== keep && s.name !== 'parado')).sort((a, b) => a.used - b.used);
   while (loaded.length > limit && oldest.length) {
     releaseDecoded(oldest.shift());
@@ -250,10 +251,12 @@ function denseAltFrame(s, index) {
  */
 export function registerSprites(id, sheets, options = {}) {
   REG[id] ??= {};
-  LIMITS[id] = options.maxDecoded || Infinity;
+  const group = GROUPS[id] = options.cacheGroup || id;
+  const limit = options.maxDecoded || Infinity;
+  LIMITS[group] = options.cacheGroup ? Math.min(LIMITS[group] || Infinity, limit) : limit;
   const preload = new Set(options.preload || ['parado']);
   for (const [name, url] of Object.entries(sheets)) {
-    REG[id][name] = { id, name, url, n: options.frames || 1, size: options.cellSize || CELL, cv: null, lazy: !!options.lazy, trueAlpha: !!options.trueAlpha, used: 0, inactive: false, pinIdle: options.pinIdle !== false, material: options.material !== false, warmAll: !!options.warmAll, warmRest: options.warmRest !== false, posterUrl: options.posters?.[name] };
+    REG[id][name] = { id, name, url, n: options.frames || 1, size: options.cellSize || CELL, cv: null, lazy: !!options.lazy, trueAlpha: !!options.trueAlpha, used: 0, inactive: false, pinIdle: options.pinIdle !== false, material: options.material !== false, warmAll: !!options.warmAll, warmRest: options.warmRest !== false, preloadPoster: options.preloadPosters !== false, posterUrl: options.posters?.[name] };
   }
   if (options.lazy && options.prefetch !== false) {
     for (const s of Object.values(REG[id])) s.prefetched = true;
@@ -294,7 +297,7 @@ export function prepareSprites(ids, names = ['parado', 'andar', 'golpe-5L', 'def
     for (const s of first) s.prefetched = true;
     for (const s of Object.values(set)) {
       s.posterFailed = false;
-      if (s.posterUrl) jobs.push(loadPoster(s));
+      if (s.posterUrl && s.preloadPoster) jobs.push(loadPoster(s));
     }
     const warming = cacheFiles(first.map(s => s.url), id);
     if (warmAll) jobs.push(warming);

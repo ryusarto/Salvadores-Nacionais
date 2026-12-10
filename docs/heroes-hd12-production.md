@@ -25,6 +25,8 @@ node tools/export-heroes-hd12.mjs --source="/pasta/majis" --out="/pasta/candidat
 
 O exportador produz PNG de 9216×768, WebP sem perdas, poster exato e manifesto com hashes por desenho. Ele não escreve em `production/` automaticamente e recusa duplicatas visíveis, fontes opacas, cortes, figuras que se tocam, ampliações e repousos abaixo de 500 px. `pending`, `rejected` e `candidate-needs-visual-review` são estados diferentes de entrega.
 
+A margem externa continua sendo recusada por padrão se houver alpha acima de8. Uma exceção técnica manual pode reconhecer apenas franja de antialias de contorno completo: SHA256 exato da fonte, evidência da inspeção, lista exata de coordenadas/RGBA, no máximo16 pixels, alpha até32 e opaco a até4 pixels. `source-edge-review.mjs` não altera pixels, não acrescenta margem e não aceita contorno opaco cortado ou ruído distante. A decisão é registrada em `edgeReview` do grupo e segue na proveniência; não aprova anatomia, escala ou runtime da ação.
+
 Doze hashes não provam fluidez. A revisão verifica troca anatômica das pernas, cruzamentos/oclusões, continuidade entre grupos e último→primeiro, estabilidade dos apoios e ausência de variação de volume. A caminhada original de Majis/Chapuh precisou de redesenho por repetir uma meia passada; as versões rejeitadas permanecem fora da seleção.
 
 ## Sincronismo antes de ativar
@@ -43,8 +45,16 @@ Para hold e fases de agarrão, a validação exige o objeto real do golpe: só c
 
 O renderer escolhe somente a ação/direção aprovada, com escala e timeline próprias. Uma imagem que chega tarde aguarda a próxima execução; ciclos podem trocar na próxima volta. Perder o bitmap durante a ação trava o legado até o próximo episódio, evitando voltar ao novo modelo no meio do golpe. O lado esquerdo nativo cancela somente o espelhamento de apresentação. Nenhum dado de combate é alterado.
 
-Cada pacote novo mantém no máximo3 tiras decodificadas, sem baixar antecipadamente todas as ações futuras no versus. Permanecem os posters exatos e o aquecimento das ações básicas. As paletas usam a identidade do personagem, inclusive nos pacotes novos.
+Os dois lados de cada herói novo compartilham um limite de4 tiras decodificadas, em vez de manter duas cotas independentes. O versus aquece as ações básicas sem baixar todas as futuras nem decodificar antecipadamente toda a biblioteca de posters. Os posters exatos continuam na entrega; durante carregamento, o caminho legado permanece até uma execução compatível da ação. As paletas usam a identidade do personagem, inclusive nos pacotes novos.
 
 Primeiro incremento: seis sequências de postura,12 desenhos em cada direção de Majis/Chapuh/Dney, escala de exportação0.88 e runtime0.768. Houve inspeção dos12 desenhos, junções e amostragem do renderer em SF0/20/40/60/79/80. Isso não aprova automaticamente ataques, transições entre kits, efeitos ou o restante das fontes.
 
 Para cada incremento: conferir hashes/aprovação visual, exportar somente as fontes selecionadas, testar P1/P2/troca de lado/hold/multihits pertinentes, medir memória e carregamento e reconstruir a distribuição compacta. Completar corpos e FX continua sendo o escopo de produção. Nenhum pacote incompleto deve ser anunciado como final.
+
+## Efeitos em doze desenhos
+
+`tools/export-hero-fx-hd12.mjs --source=/pasta/chapuh --out=/pasta/candidatos-fx --effect=fx-bomba-tinta` lê `registration-fx.json` e exporta somente candidatos. Cada efeito declara uma escala fixa sem ampliação, seu pivô óptico/de chão e doze desenhos em grupos com SHA e âncoras observadas. Todas as ações do Antônio compartilham `pinscherFixedScale`.
+
+Efeitos desconectados podem usar retângulos explícitos disjuntos com bordas transparentes; efeitos atravessando divisórias podem usar extração de componentes inteiros. Em ambos os casos, a ferramenta exige que **cada pixel de glow/partícula com alpha acima de8 seja atribuído exatamente uma vez**. Recortar apenas o núcleo opaco não é prova de cobertura. Alpha1–8 não atribuído fica quantificado para revisão. A fonte permanece intacta; toda saída dentro da pasta de origem é recusada. O manifesto tem checkpoint atômico por efeito e preserva os outros candidatos na exportação incremental.
+
+Cada efeito ainda precisa de revisão visual, escala física, fase e integração de doze índices no renderer; os descritores legados de quatro índices permanecem até esse aceite. Exportar não os ativa.

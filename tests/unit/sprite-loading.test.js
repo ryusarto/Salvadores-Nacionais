@@ -95,3 +95,19 @@ test('authored action packs do not download their entire future action library a
   await Promise.resolve();
   assert.equal(hasSpriteStrip('bounded-authored-test', 'golpe-SA3-turbo'), true);
 });
+
+test('native directions share one decoded budget and do not preload every future poster', async t => {
+  const previous = { Image: globalThis.Image, fetch: globalThis.fetch };
+  t.after(() => Object.assign(globalThis, previous));
+  const requests=[];
+  globalThis.fetch=async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(0)});
+  globalThis.Image=class{naturalWidth=9216;naturalHeight=768;set src(url){requests.push(url);queueMicrotask(()=>this.onload());}};
+  const options={lazy:true,trueAlpha:true,material:false,preload:[],prefetch:false,warmRest:false,preloadPosters:false,maxDecoded:2,cacheGroup:'native-budget-test',pinIdle:false};
+  await registerSprites('native-budget-right',{parado:'r-idle',andar:'r-walk'},{...options,posters:{parado:'r-poster',andar:'r-walk-poster'}});
+  await registerSprites('native-budget-left',{parado:'l-idle',andar:'l-walk'},{...options,posters:{parado:'l-poster',andar:'l-walk-poster'}});
+  await prepareSprites(['native-budget-right','native-budget-left'],['parado']);
+  assert.deepEqual(requests.sort(),['l-idle','r-idle']);
+  assert.equal(hasSpriteStrip('native-budget-right','andar'),false);await Promise.resolve();
+  assert.equal(decodedSpriteNames('native-budget-right').length+decodedSpriteNames('native-budget-left').length,2);
+  assert.ok(!requests.some(url=>url.includes('poster')));
+});

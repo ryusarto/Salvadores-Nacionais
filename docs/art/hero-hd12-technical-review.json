@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-10",
+  "baseValidatedCommit": "951a6fe66cb11124fbbf4617c5a1837daef9ae75",
+  "baseFullCI": {
+    "passed": 329,
+    "failed": 0,
+    "runs": [
+      48601601929,
+      48601605204,
+      48601609462
+    ]
+  },
+  "currentLocalChecks": {
+    "targeted": {
+      "passed": 54,
+      "failed": 0
+    },
+    "fxExporter": {
+      "passed": 5,
+      "failed": 0
+    },
+    "sharedCacheAndLegacy": {
+      "passed": 16,
+      "failed": 0
+    }
+  },
+  "independentFindingsFixed": [
+    "Dizzy cycle no longer depends on having a collapse variant.",
+    "Held timeline coverage uses real hold bounds and excludes the overwritten ordinary SF.",
+    "An evicted approved action cannot upgrade again midway through the same episode.",
+    "Authored packs do not prefetch the entire future library or eagerly decode all posters.",
+    "Native facing packs share one four-strip registry budget.",
+    "Importer checks PNG/poster dimensions and refuses duplicate identities and invented state durations.",
+    "Effect export refuses source-descendant output paths.",
+    "Effect export proves complete unique ownership of glow and detached particles above alpha8.",
+    "Incremental FX checkpoints preserve other deliveries."
+  ],
+  "manualFringeScope": "Four exact Dney source byte sets accepted only for tiny antialias border fringes; no pixels edited and no whole-action/runtime approval.",
+  "limits": [
+    "Source completeness is separate from art and gameplay approval.",
+    "Registry cache limits do not prove an absolute browser RSS ceiling; LAST can retain the last HTMLImage sample per fighter in main-thread fallback.",
+    "New source/tool/runtime changes require complete-checkout CI on their final commit.",
+    "Current source production and per-action integration remain incomplete."
+  ],
+  "reviewedFiles": {
+    "tools/export-hero-fx-hd12.mjs": "24e12eabb13479147a1e817e3563ddce28185ef0aae46bbfaa1629300a5a921f",
+    "tools/lib/source-edge-review.mjs": "345c75c010362d5ca4ccbd27cf9cb4a00aba4d0ffc6c586ef5359d39c1050c51",
+    "src/render/sprites.js": "9b975e8a4ae1b67e87b03a25615f500fd5d497226ba4268a07f92d2dfa143f37",
+    "src/render/sprite-profiles.js": "dad9fac246f680877645ce2d879c79264dd9e4ba666acec394d2f2e64eeb3d74"
+  }
+}
