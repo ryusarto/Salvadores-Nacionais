@@ -1,3 +1,4 @@
+import {validateHeroAssetDelivery} from './lib/hero-asset-delivery.mjs';
 // Empacota o jogo inteiro em um único arquivo HTML.
 // Uso: node tools/build.mjs [--min] [--sprites=pasta] [--out=arquivo.html]
 // Os sprites em production/sprites/final/<personagem>/<tira>.png entram embutidos.
@@ -18,6 +19,8 @@ const assetURL = p => {
   const original=readFileSync(p),originalHash=createHash('sha256').update(original).digest('hex');
   const record=assetMap[p.split(sep).join('/')];
   if(record&&record.originalSha256!==originalHash)throw Error('Stale optimized source: '+p);
+  const delivery=record&&validateHeroAssetDelivery(p.split(sep).join('/'),record);
+  if(siteAssets&&delivery)return delivery;
   const bytes=record?.changed?readFileSync(record.cacheFile):original;
   const sha=createHash('sha256').update(bytes).digest('hex');
   if(record&&sha!==record.sha256)throw Error('Corrupt optimized asset: '+p);

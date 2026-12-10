@@ -111,3 +111,27 @@ test('native directions share one decoded budget and do not preload every future
   assert.equal(decodedSpriteNames('native-budget-right').length+decodedSpriteNames('native-budget-left').length,2);
   assert.ok(!requests.some(url=>url.includes('poster')));
 });
+
+test('a stalled supplemental HD request cannot hold the versus screen after the legacy kit is ready', async t => {
+  const previous = { Image: globalThis.Image, fetch: globalThis.fetch };
+  t.after(() => Object.assign(globalThis, previous));
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let finishHD;
+  globalThis.fetch = async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(0) });
+  globalThis.Image = class {
+    naturalWidth = 9216; naturalHeight = 768;
+    set src(url) { if (url === 'slow-hd') finishHD = () => this.onload(); else queueMicrotask(() => this.onload()); }
+  };
+  const opts = { lazy: true, trueAlpha: true, material: false, preload: [], prefetch: false, warmRest: false };
+  await registerSprites('deadline-legacy', { parado: 'ready-legacy' }, opts);
+  await registerSprites('deadline-hd', { parado: 'slow-hd' }, { ...opts, optionalWarmup: true });
+  let ready = false;
+  const preparing = prepareSprites(['deadline-legacy', 'deadline-hd'], ['parado']).then(() => { ready = true; });
+  await Promise.resolve(); await Promise.resolve();
+  assert.deepEqual(decodedSpriteNames('deadline-legacy'), ['parado']);
+  assert.equal(ready, false);
+  t.mock.timers.tick(8000); await preparing;
+  assert.equal(ready, true); assert.deepEqual(decodedSpriteNames('deadline-hd'), []);
+  finishHD(); await Promise.resolve();
+  assert.deepEqual(decodedSpriteNames('deadline-hd'), ['parado'], 'late native art remains usable in the next compatible episode');
+});

@@ -58,3 +58,15 @@ Para cada incremento: conferir hashes/aprovação visual, exportar somente as fo
 Efeitos desconectados podem usar retângulos explícitos disjuntos com bordas transparentes; efeitos atravessando divisórias podem usar extração de componentes inteiros. Em ambos os casos, a ferramenta exige que **cada pixel de glow/partícula com alpha acima de8 seja atribuído exatamente uma vez**. Recortar apenas o núcleo opaco não é prova de cobertura. Alpha1–8 não atribuído fica quantificado para revisão. A fonte permanece intacta; toda saída dentro da pasta de origem é recusada. O manifesto tem checkpoint atômico por efeito e preserva os outros candidatos na exportação incremental.
 
 Cada efeito ainda precisa de revisão visual, escala física, fase e integração de doze índices no renderer; os descritores legados de quatro índices permanecem até esse aceite. Exportar não os ativa.
+
+## Entrega HD sob demanda
+
+A distribuição compacta mantém posters e o restante do acervo em arquivos locais. As tiras grandes dos novos pacotes Majis/Chapuh/Dney HD12 podem usar o master WebP integral do próprio repositório, com URL raw fixada no SHA completo do commit publicado. O optimizer e o checker verificam caminho permitido, árvore/blob Git e identidade dos bytes. Referências móveis como `main`, arquivos não commitados e origens externas são recusados. Essa rota não reduz resolução nem altera os pixels do master.
+
+O manifesto contabiliza bytes remotos separadamente: o limite de900MB aplica ao pacote local do site, não à soma de tudo que pode ser transferido durante todas as partidas. O checker verifica as referências e os masters; disponibilidade HTTP/CORS exige smoke no navegador. Imagens usam CORS anônimo antes de `src` para permitir as paletas alternativas também no fallback sem worker.
+
+A preparação das imagens HD suplementares deixa de bloquear após8s; a preparação do kit legado continua obrigatória. Uma resposta HD tardia permanece disponível para o próximo episódio compatível. Esse prazo não encerra nem aprova a geração de artes pendentes.
+
+## Pontos ópticos do quadro desenhado
+
+O importador exige `attachmentReview: "pass"` para aceitar landmarks exportados. `getSpriteAttachment` lê somente a amostra que efetivamente chegou ao canvas, com seu índice, escala e direção; mudança de estado, SF, move ou lado invalida a amostra antiga. O lado esquerdo nativo cancela o espelho do chamador também nessa conversão. Isso fornece a coordenada para ligar olhos e boca da arma aos FX, mas não prova o alinhamento visual até o consumidor e as artes serem integrados e testados.

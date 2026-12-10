@@ -44,7 +44,10 @@ for (const accepted of review.actions) {
   const first = clean(await sharp(png).extract({ left: 0, top: 0, width: 768, height: 768 }).ensureAlpha().raw().toBuffer());
   if (!first.equals(clean(await sharp(poster).ensureAlpha().raw().toBuffer()))) throw Error('Poster differs from actual drawing zero.');
   const pack = character + '-hd12' + (direction === 'left' ? '-esquerda' : '');
-  const record = { ...accepted, pack, pngSha256: item.pngSha256, firstSha256: item.firstSha256, sourceInputs: item.sourceInputs, exportScale: manifest.fixedScale, frames: 12, cell: [768,768], foot: [384,700] };
+  const attachments = item.frames.some(frame => frame.attachments) ? item.frames.map(frame => frame.attachments || {}) : undefined;
+  if (attachments && attachments.some(points => Object.values(points).some(point => !Array.isArray(point) || point.length !== 2 || point.some(n => !Number.isFinite(n) || n < 0 || n >= 768)))) throw Error('Invalid exported optical landmark.');
+  if (attachments && accepted.attachmentReview !== 'pass') throw Error('Optical landmarks need an explicit reviewed calibration.');
+  const record = { ...accepted, attachments, pack, pngSha256: item.pngSha256, firstSha256: item.firstSha256, sourceInputs: item.sourceInputs, exportScale: manifest.fixedScale, frames: 12, cell: [768,768], foot: [384,700] };
   prepared.push({ record, webp, poster });
 }
 const actions = previous.filter(old => !prepared.some(({ record }) => record.character === old.character && record.direction === old.direction && record.action === old.action)).concat(prepared.map(item => item.record));
@@ -52,7 +55,7 @@ const library = {};
 for (const record of actions) {
   library[record.character] ??= {};
   library[record.character][record.action] ??= {};
-  library[record.character][record.action][record.direction] = { pack: record.pack, runtimeScale: record.runtimeScale, cycleFrames: record.cycleFrames, timeline: record.timeline, timingMode: record.timingMode };
+  library[record.character][record.action][record.direction] = { pack: record.pack, runtimeScale: record.runtimeScale, cycleFrames: record.cycleFrames, timeline: record.timeline, timingMode: record.timingMode, ...(record.attachments ? { attachments: record.attachments } : {}) };
 }
 // No runtime file is changed until the entire requested delivery has validated.
 for (const { record, webp, poster } of prepared) {

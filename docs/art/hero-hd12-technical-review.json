@@ -22,6 +22,30 @@
     "sharedCacheAndLegacy": {
       "passed": 16,
       "failed": 0
+    },
+    "opticalLoadingPalette": {
+      "passed": 10,
+      "failed": 0
+    },
+    "immutablePolicy": {
+      "passed": 2,
+      "failed": 0
+    },
+    "fullSuiteSparseCheckout": {
+      "testsReached": 348,
+      "passed": 334,
+      "failed": 14,
+      "reason": "Missing historical source manifests/PNG inputs excluded by sparse checkout; tracked JSON restored, complete source-image provenance suite requires CI checkout."
+    },
+    "immutableBrowser": {
+      "passed": true,
+      "dimensions": [
+        9216,
+        768
+      ],
+      "mainThreadCanvasReadable": true,
+      "fetchBitmapCanvasReadable": true,
+      "scope": "One actual own-repo WebP in headless Chrome with origin null; not every asset or physical mobile."
     }
   },
   "independentFindingsFixed": [
@@ -40,12 +64,49 @@
     "Source completeness is separate from art and gameplay approval.",
     "Registry cache limits do not prove an absolute browser RSS ceiling; LAST can retain the last HTMLImage sample per fighter in main-thread fallback.",
     "New source/tool/runtime changes require complete-checkout CI on their final commit.",
-    "Current source production and per-action integration remain incomplete."
+    "Current source production and per-action integration remain incomplete.",
+    "Immutable external asset bytes are reported separately from the local900MB Pages artifact budget.",
+    "The checker validates commit/tree/blob and source pixels; actual remote availability requires browser smoke.",
+    "The Dney optical helper has no production FX consumer yet; laser alignment is not approved by these code tests."
   ],
-  "reviewedFiles": {
+  "latestValidatedCommit": "16e65791c60d668f6cf66650ed3fe2ecd5f81d14",
+  "latestFullCI": {
+    "passed": 365,
+    "failed": 0,
+    "allSixWorkflowsSucceeded": true,
+    "compactRun": 48621523533,
+    "publishedBytes": 814149518,
+    "budget": 900000000,
+    "heroSmokeActions": 122,
+    "nativeLeftIdles": 3,
+    "francoSequences": 88,
+    "scope": "Committed pre-optical/pre-immutable-delivery version only; desktop/mobile emulation, not physical devices."
+  },
+  "currentIndependentReview": {
+    "evidence": "Dropbox/T&H/Salvadores-Nacionais/revisoes/2026-12-10-revisao-entrega-hd12/RELATORIO.md",
+    "blockingDefects": 0,
+    "renderExistingTests": 14,
+    "renderIndependentProbes": 3,
+    "policyExistingTests": 2,
+    "policyIndependentChecks": 23,
+    "importerIndependentScenarios": 10,
+    "scope": "Read-only technical review; no candidate art or final-site approval."
+  },
+  "previousReviewedFiles": {
     "tools/export-hero-fx-hd12.mjs": "24e12eabb13479147a1e817e3563ddce28185ef0aae46bbfaa1629300a5a921f",
     "tools/lib/source-edge-review.mjs": "345c75c010362d5ca4ccbd27cf9cb4a00aba4d0ffc6c586ef5359d39c1050c51",
     "src/render/sprites.js": "9b975e8a4ae1b67e87b03a25615f500fd5d497226ba4268a07f92d2dfa143f37",
     "src/render/sprite-profiles.js": "dad9fac246f680877645ce2d879c79264dd9e4ba666acec394d2f2e64eeb3d74"
+  },
+  "reviewedFiles": {
+    "src/render/sprites.js": "f9c958c0afd9f84d2caf53fbed670287439af0aeb2fcfa5a02fcbe8b0b589c59",
+    "src/render/sprite-profiles.js": "28fef7bc5fed43daf2d09d6af6742eca0ad70da85eea901e8eff7d0aa5781035",
+    "src/render/sprite-attachments.js": "fba519424725121db2760a8fe2024f6c3fd39ed30a275678cb2f13100a2205fe",
+    "tools/lib/hero-asset-delivery.mjs": "cff7f2e1ead5ab2a1ef89765367d977f562d3d618d794011f57380c28594e94a",
+    "tools/import-heroes-hd12.mjs": "72b37d9f5f31f2bdf6454423fe265e513b4d70d2d5826436b5810a263b064313",
+    "tools/build.mjs": "0b9b617ac8c048bdbf16cc01d17f5ee42f7e228d4d19c3bc1326abe768ab958d",
+    "tools/build-site.mjs": "11f3e85278db363556744287f9af57bccc0f3ac09bdd5cc926414a26df43697c",
+    "tools/check-site.mjs": "f0c021ce709fa29749f99213e0dbcdddd686afeb795b129682f974d511102a8d",
+    "tools/optimize-site-assets.mjs": "558fc0bb56f874d58d3a4cc12ca3c543548ad4ea0cee7e3d6596c6434f864018"
   }
 }

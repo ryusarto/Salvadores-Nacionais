@@ -1,3 +1,4 @@
+import { spriteAttachmentPoint } from './sprite-attachments.js';
 import { HERO_ART_ACTIONS } from '../data/hero-art-actions.js';
 import { authoredActionPacks, authoredActionView, createAuthoredActionSelector } from './authored-actions.js';
 import { ALTERNATE_PALETTES } from '../data/alternate-palettes.js';
@@ -69,6 +70,7 @@ function loadStripOffThread(s) {
 function loadStripOnMainThread(s) {
   return new Promise(resolve => {
     const img = new Image();
+    img.crossOrigin = 'anonymous';
     img.onload = () => {
       try {
         if (s.inactive) return;
@@ -129,6 +131,7 @@ function loadPoster(s) {
   if (s.posterLoading) return s.posterLoading;
   s.posterLoading = new Promise(resolve => {
     const img = new Image();
+    img.crossOrigin = 'anonymous';
     img.onload = () => {
       try {
         if (s.inactive) return;
@@ -256,7 +259,7 @@ export function registerSprites(id, sheets, options = {}) {
   LIMITS[group] = options.cacheGroup ? Math.min(LIMITS[group] || Infinity, limit) : limit;
   const preload = new Set(options.preload || ['parado']);
   for (const [name, url] of Object.entries(sheets)) {
-    REG[id][name] = { id, name, url, n: options.frames || 1, size: options.cellSize || CELL, cv: null, lazy: !!options.lazy, trueAlpha: !!options.trueAlpha, used: 0, inactive: false, pinIdle: options.pinIdle !== false, material: options.material !== false, warmAll: !!options.warmAll, warmRest: options.warmRest !== false, preloadPoster: options.preloadPosters !== false, posterUrl: options.posters?.[name] };
+    REG[id][name] = { id, name, url, n: options.frames || 1, size: options.cellSize || CELL, cv: null, lazy: !!options.lazy, trueAlpha: !!options.trueAlpha, used: 0, inactive: false, pinIdle: options.pinIdle !== false, material: options.material !== false, warmAll: !!options.warmAll, warmRest: options.warmRest !== false, optionalWarmup: !!options.optionalWarmup, preloadPoster: options.preloadPosters !== false, posterUrl: options.posters?.[name] };
   }
   if (options.lazy && options.prefetch !== false) {
     for (const s of Object.values(REG[id])) s.prefetched = true;
@@ -305,7 +308,7 @@ export function prepareSprites(ids, names = ['parado', 'andar', 'golpe-5L', 'def
     if (allowedRest.length && !saveData()) later.push([id, allowedRest]);
     // Uma nova preparação permite recuperar falhas temporárias, sem repetir a cada render.
     for (const s of Object.values(set)) if (s.failed) s.failed = false;
-    for (const name of names) if (set[name]) jobs.push(loadStrip(set[name]));
+    for (const name of names) if (set[name]) { const job = loadStrip(set[name]); jobs.push(set[name].optionalWarmup ? optionalWarmup(job) : job); }
   }
   for (const [id, rest] of later) {
     for (const s of rest) s.prefetched = true;
@@ -321,6 +324,15 @@ const WARM_FIRST = ['parado', 'transformacao', 'andar', 'golpe-5L', 'defesa-em-p
 const warmRank = name => { const i = WARM_FIRST.indexOf(name); return i < 0 ? WARM_FIRST.length : i; };
 // Modo de economia de dados: o restante é baixado só quando o golpe aparece.
 const saveData = () => !!globalThis.navigator?.connection?.saveData;
+
+// Supplemental HD art may finish in the background; the complete legacy kit
+// remains available if its network request has not settled by the versus screen.
+function optionalWarmup(job) {
+  return new Promise(resolve => {
+    const timer = setTimeout(resolve, 8000);
+    job.then(() => { clearTimeout(timer); resolve(); }, () => { clearTimeout(timer); resolve(); });
+  });
+}
 
 /** Pacotes de sprite de um personagem: arte, efeitos e arte própria de cada lado. */
 export function spritePacksFor(ch) {
@@ -470,8 +482,16 @@ export function spriteSetId(f) {
 
 const selectAuthoredAction = createAuthoredActionSelector();
 const LAST = new WeakMap(); // lutador → último quadro desenhado (só visual)
+const DRAWN = new WeakMap(); // landmarks of the exact sample that reached the canvas
+
+export function getSpriteAttachment(f, name, expectedAction) {
+  const sample = DRAWN.get(f.spriteSource || f);
+  if (!sample || sample.face !== f.face || sample.state !== f.state || sample.sf !== f.sf || sample.move !== f.move || sample.action !== expectedAction) return null;
+  return spriteAttachmentPoint(sample, name);
+}
 
 export function drawSprite(c, f, frame) {
+  DRAWN.delete(f.spriteSource || f);
   const candidate = authoredActionView(f, frame, HERO_ART_ACTIONS);
   const exact = candidate && REG[candidate.item.pack]?.[candidate.animation.name];
   // Request only the exact approved strip. Its loader never borrows another move.
@@ -499,7 +519,8 @@ export function drawSprite(c, f, frame) {
   }
   if (!source) return false;
   const { s, fx } = pick;
-  if (!pick.waiting && pick !== last) LAST.set(sampleOwner, { set, s, i, p: pick.p, fx, poster: pick.poster, source, denseAlt });
+  const authored = pick === last ? last.authored : selected?.item;
+  if (!pick.waiting && pick !== last) LAST.set(sampleOwner, { set, s, i, p: pick.p, fx, poster: pick.poster, source, denseAlt, authored });
   // correção por tira: algumas pranchas vieram desenhadas maiores ou menores
   const size = CELL * (f.ch.spriteScale || 1) * (f.ch.spriteStripScale?.[s.id]?.[s.name] || 1);
   c.save();
@@ -539,6 +560,12 @@ export function drawSprite(c, f, frame) {
     c.globalAlpha = 1;
   }
   c.restore();
+  // A delayed decode or alternate palette can retain an older frame; use its
+  // metadata rather than the frame requested by the current simulation clock.
+  if (!fx && authored?.attachments && s.id === authored.pack) {
+    DRAWN.set(sampleOwner, { action: s.name, face: f.face, state: f.state, sf: f.sf, move: f.move, index: i, size,
+      nativeLeft: f.face < 0 && !!f.ch.spriteFacingPacks?.left, attachments: authored.attachments });
+  }
   return true;
 }
 

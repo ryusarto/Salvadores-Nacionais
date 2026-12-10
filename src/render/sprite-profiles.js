@@ -4,7 +4,7 @@ import { characterSpriteBases } from './sprite-pack-ids.js';
 /** Character metadata, including FX and independent facing packs, drives registration. */
 export function spriteOptions(id, characters, metadata = {}) {
   const authored = Object.values(HERO_ART_ACTIONS).flatMap(actions => Object.values(actions).flatMap(facings => Object.values(facings))).some(item => item.pack === id);
-  if (authored) return { lazy: true, cacheGroup: id.replace(/-esquerda$/, ''), maxDecoded: 4, preloadPosters: false, trueAlpha: true, frames: 12, cellSize: 768, preload: [], prefetch: false, pinIdle: false, material: false, warmAll: false, warmRest: false };
+  if (authored) return { lazy: true, optionalWarmup: true, cacheGroup: id.replace(/-esquerda$/, ''), maxDecoded: 4, preloadPosters: false, trueAlpha: true, frames: 12, cellSize: 768, preload: [], prefetch: false, pinIdle: false, material: false, warmAll: false, warmRest: false };
   const ch = characters.find(ch => characterSpriteBases(ch).some(base => [base, `${base}-fx`, `fx-${base}`].includes(id)));
   const effects = id.startsWith('fx-') || id.endsWith('-fx');
   const profile = metadata[id]?.profile || (effects ? ch?.spriteFxProfile || (ch?.spriteProfile !== 'twelve-frame' ? ch?.spriteProfile : undefined) : ch?.spriteProfile);
