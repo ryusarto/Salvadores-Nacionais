@@ -15,9 +15,14 @@ const vinyl = (o = {}) => proj({ kind: 'vinyl', x: 100, y: 240, w: 96, h: 96, vx
 
 const moves = {
   ...baseNormals({ reach: 0.92, speed: -1 }),
-  // Chutes do boxeador de rua: → + Forte e ← + Forte
-  '6H': mv({ name: 'Chute Giratório', btn: 'H', startup: 14, active: 4, recovery: 20, box: bx(20, 230, 270, 150), dmg: 1050, hitstun: 24, push: [200, 120], anim: ['heavyWind', 'kickHigh'], motion: [{ from: 4, to: 12, vx: 8 }], cancel: ['special', 'super'], tags: ['mid', 'heavy', 'advance'] }),
-  '4H': mv({ name: 'Joelhada', btn: 'H', startup: 8, active: 5, recovery: 22, box: bx(10, 170, 175, 240), dmg: 850, launch: [3, 31], anim: ['riseWind', 'kickHigh'], motion: [{ from: 3, to: 8, vx: 6 }], cancel: ['special', 'super'], tags: ['close', 'launcher'] }),
+  // Três batidas no Leve: jab rápido, corpo e gancho com preparação visível.
+  // O fim é comprometido: não volta ao jab nem cancela em especial.
+  '5L': mv({ name: 'Jab', btn: 'L', startup: 3, active: 3, recovery: 8, box: bx(30, 290, 147, 80), dmg: 300, anim: ['punchWind', 'punchL'], flags: { string: { btn: 'L', key: '5LL' } }, tags: ['poke', 'close'] }),
+  '5LL': mv({ name: 'Golpe no Corpo', btn: 'L', startup: 7, active: 3, recovery: 16, box: bx(30, 140, 195, 150), dmg: 350, hitstun: 18, anim: ['heavyWind', 'overhead'], motion: [{ from: 3, to: 7, vx: 4 }], flags: { string: { btn: 'L', key: '5LLL' } }, tags: ['close', 'pressure'] }),
+  '5LLL': mv({ name: 'Gancho Final', btn: 'H', startup: 12, active: 5, recovery: 28, box: bx(10, 200, 175, 340), dmg: 550, launch: [4, 18], kd: 'hard', anim: ['riseWind', 'upper'], motion: [{ from: 4, to: 12, vx: 5 }], cancel: ['super'], tags: ['close', 'heavy', 'knockdown'] }),
+  // Comandos fortes com as poses de soco reais do kit: alcance e lançamento curto.
+  '6H': mv({ name: 'Cruzado de Alcance', btn: 'H', startup: 17, active: 4, recovery: 24, box: bx(20, 230, 300, 150), dmg: 1050, hitstun: 24, push: [200, 120], anim: ['heavyWind', 'punchH'], motion: [{ from: 4, to: 8, vx: 6 }], cancel: ['special', 'super'], tags: ['far', 'poke', 'heavy'] }),
+  '4H': mv({ name: 'Gancho Curto', btn: 'H', startup: 8, active: 5, recovery: 22, box: bx(10, 170, 175, 240), dmg: 850, launch: [3, 31], anim: ['riseWind', 'upper'], motion: [{ from: 3, to: 8, vx: 6 }], cancel: ['special', 'super'], tags: ['close', 'launcher'] }),
   '5S': mv({ name: 'Vinil', startup: 14, active: 1, recovery: 26, anim: ['castWind', 'cast'], spawn: [{ at: 14, ...vinyl() }], tags: ['zone'],
     turbo: { spawn: [{ at: 12, ...vinyl({ vx: 11, hits: 2, dmg: 450 }) }], recovery: 22 } }),
   '6S': mv({ name: 'Direto de Esquerda', startup: 14, active: 4, recovery: 20, box: bx(30, 250, 210, 130), dmg: 900, push: [220, 120], anim: ['heavyWind', 'punchH'], motion: [{ from: 4, to: 17, vx: 16 }], tags: ['mid', 'advance'],
@@ -41,16 +46,16 @@ export default {
   name: 'BELGA',
   style: 'Boxeador de curta distância',
   mechName: 'BPM',
-  mechDesc: 'Cada golpe que acerta sobe o ritmo: socos mais rápidos e mais fortes. Levar golpe derruba o ritmo.',
+  mechDesc: 'Leve três vezes: Jab, Golpe no Corpo e Gancho Final. Acertos sobem o BPM; levar golpe derruba o ritmo.',
   colors: { skin: '#c68a5e', top: '#c7ae78', bottom: '#78664b', accent: '#ffa828', hair: '#17141a', hat: '#625d47', shoe: '#eee4cf' },
   look: { hair: 'cap', weapon: 'knuckle', sleeves: 'short' },
   walkF: 6.8, walkB: 5.2, jumpScale: 1, hpScale: 1.05,
   moves,
   // Qual tira do kit de sprites cada animação usa (production/sprites/final/belga)
-  // Golpes novos ainda sem tira própria: usam uma tira parecida até a arte chegar
-  // (pedido em golpes-novos-v1 no Dropbox).
-  spriteAlias: { 'golpe-6H': 'golpe-6S', 'golpe-4H': 'golpe-2H' },
-  spritePending: ['golpe-6H', 'golpe-4H'],
+  // Reuso explícito de socos existentes, todos com apoio no chão.
+  // Pending indica ausência de tira exclusiva por chave; não são desenhos inéditos.
+  spriteAlias: { 'golpe-6H': 'golpe-6S', 'golpe-4H': 'golpe-2H', 'golpe-5LL': 'golpe-c2', 'golpe-5LLL': 'golpe-2H' },
+  spritePending: ['golpe-6H', 'golpe-4H', 'golpe-5LL', 'golpe-5LLL'],
   spriteProfile: 'six-frame', spriteScale: 0.7631, spriteRecovery: true,
   spriteStatePhases: true, spritePhasedMoves: Object.keys(moves),
   spriteHitFrames: { c1: [2, 4] },

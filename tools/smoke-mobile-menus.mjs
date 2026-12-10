@@ -14,12 +14,15 @@ const screen = (page, expected) => page.waitForFunction(value => __app.screen ==
 const tap = (page, id) => page.locator(`[data-action="${id}"]`).tap();
 async function swipeMenu(page) {
   const body = page.locator('.mobile-menu-body'), box = await body.boundingBox();
-  const before = await body.evaluate(el => el.scrollTop), session = await page.context().newCDPSession(page);
+  const before = await body.evaluate(el => ({ top: el.scrollTop, scrollable: el.scrollHeight > el.clientHeight + 1 })), session = await page.context().newCDPSession(page);
+  const selected = await page.evaluate(() => [__app.hero, __app.foeCur]);
   const x = box.x + box.width * .7, from = box.y + box.height - 25, to = box.y + 25;
   await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: from }] });
   for (let i = 1; i <= 8; i++) await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: from + (to - from) * i / 8 }] });
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await page.waitForFunction(top => document.querySelector('.mobile-menu-body').scrollTop > top, before);
+  if (before.scrollable) await page.waitForFunction(top => document.querySelector('.mobile-menu-body').scrollTop > top, before.top);
+  else assert.equal(await body.evaluate(el => el.scrollTop), before.top, 'a complete visible roster needs no artificial scroll');
+  assert.deepEqual(await page.evaluate(() => [__app.hero, __app.foeCur]), selected, 'swiping never selects a fighter');
   await session.detach();
 }
 async function usable(page) {
@@ -49,7 +52,8 @@ try {
   const p = mobilePage = await context.newPage(); p.setDefaultTimeout(90000);
   p.on('pageerror', e => errors.push(e.message));
   p.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('/favicon.ico')) errors.push(`${r.status()} ${r.url()}`); });
-  await p.goto(base); await p.waitForFunction(() => __app?.frame > 5 && !document.getElementById('loading'));
+  await p.goto(base + (base.includes('?') ? '&' : '?') + 'playtest=1'); await p.waitForFunction(() => __app?.frame > 5 && !document.getElementById('loading'));
+  assert.equal(await p.locator('#playtest-capture').count(), 0, 'public game never exposes development capture controls');
   assert.equal(await p.evaluate(() => __app.systemPaused), false, 'portrait title must remain interactive');
   assert.ok(await p.locator('.mobile-menu-logo').isVisible()); await usable(p);
   await p.screenshot({ path: `${output}/portrait-title.png` }); checks.push('portrait title and pixel artwork');
@@ -61,7 +65,7 @@ try {
   await tap(p, 'versus'); await screen(p, 'select'); assert.equal(await p.locator('[data-action^="pick-"]').count(), 8); await usable(p);
   await tap(p, 'pick-7'); assert.equal(await p.evaluate(() => __app.hero), 7); await tap(p, 'confirm-selection'); await screen(p, 'selectFoe');
   assert.equal(await p.locator('[data-action^="pick-"]').count(), 16); await usable(p);
-  await swipeMenu(p); await screen(p, 'selectFoe'); checks.push('touch swipe scrolls rivals without navigating');
+  await swipeMenu(p); await screen(p, 'selectFoe'); checks.push('touch swipe preserves selection and scrolls only when roster overflows');
   await tap(p, 'pick-14'); assert.equal(await p.evaluate(() => __app.foeCur), 14); await p.screenshot({ path: `${output}/portrait-rivals.png` });
   await tap(p, 'back'); await screen(p, 'select'); await tap(p, 'back'); await screen(p, 'title'); checks.push('complete hero/rival selectors and fixed confirm/back');
   await tap(p, 'training'); await screen(p, 'select'); await tap(p, 'pick-0'); await tap(p, 'confirm-selection'); await screen(p, 'selectFoe'); await tap(p, 'pick-8'); await tap(p, 'confirm-selection'); await confirmMap(p); await screen(p, 'fight');

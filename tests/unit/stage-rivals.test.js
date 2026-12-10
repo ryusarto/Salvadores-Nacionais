@@ -53,7 +53,9 @@ test('versus and training choose rival, then map, before entering VS; back prese
 test('random chooses a valid map once; restart and rematch preserve it', t => {
   const { app, devices } = setup(t);
   selectRival(app, devices, 'training'); app.stageCur = STAGES.length;
-  press(app, devices); const id = app.stageId; assert.ok(CHAPTER_STAGES.includes(id));
+  press(app, devices);
+  for (let i = 0; i < 60 && app.screen === 'selectStage'; i++) app.tick();
+  const id = app.stageId; assert.ok(CHAPTER_STAGES.includes(id));
   app.startFight(); assert.equal(encounterStage(app), id);
   const previous = app.st; app.paused = true; app.pcur = 5; press(app, devices);
   assert.notEqual(app.st, previous); assert.equal(encounterStage(app), id);
@@ -74,11 +76,11 @@ test('only a story victory unlocks the defeated boss; a loss and training do not
     app.mode = mode; app.story = createRunAt('franco', 0); app.foe = ALL.zanata; app.startFight();
     app.st.phase = 'over'; app.st.winner = winner; app.overT = 100; app.tick();
   };
-  finish('story', 1); assert.equal(app.screen, 'storyLose'); assert.equal(app.foes.filter(ch => ch?.boss).length, 0);
-  finish('training', 0); assert.equal(app.screen, 'result'); assert.equal(app.foes.filter(ch => ch?.boss).length, 0);
+  finish('story', 1); assert.equal(app.screen, 'storyLose'); assert.equal(availableRivals(app.progress).filter(ch => ch?.boss).length, 0);
+  finish('training', 0); assert.equal(app.screen, 'result'); assert.equal(availableRivals(app.progress).filter(ch => ch?.boss).length, 0);
   finish('story', 0); assert.equal(app.screen, 'storyEnd'); assert.equal(loadProgress().franco, 1);
-  assert.deepEqual(app.foes.filter(ch => ch?.boss).map(ch => ch.id), ['zanata']);
-  selectRival(app, devices, 'training'); assert.equal(app.foes.length, HEROES.length + 2);
+  assert.deepEqual(availableRivals(app.progress).filter(ch => ch?.boss).map(ch => ch.id), ['zanata']);
+  selectRival(app, devices, 'training'); assert.equal(app.foes.length, HEROES.length + BOSSES.length + 1);
 });
 
 test('random opponent selection never bypasses boss unlocks', t => {
@@ -94,5 +96,5 @@ test('a boss remains unlocked in this session when browser storage rejects write
   app.mode = 'story'; app.story = createRunAt('franco', 0); app.foe = ALL.zanata; app.startFight();
   app.st.phase = 'over'; app.st.winner = 0; app.overT = 100; app.tick();
   selectRival(app, devices, 'training');
-  assert.deepEqual(app.foes.filter(ch => ch?.boss).map(ch => ch.id), ['zanata']);
+  assert.deepEqual(availableRivals(app.progress).filter(ch => ch?.boss).map(ch => ch.id), ['zanata']);
 });

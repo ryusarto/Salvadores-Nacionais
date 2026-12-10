@@ -42,7 +42,7 @@ export function createMenuAccess(canvas) {
         const label = document.createElement('canvas'); label.className = 'mobile-button-label'; label.setAttribute('aria-hidden', 'true'); button.append(label);
         button.dataset.label = item.label; button.dataset.icon = item.icon || '';
       }
-      button.dataset.action = item.id; button.setAttribute('aria-pressed', String(!!item.selected));
+      button.dataset.action = item.id; button.dataset.locked = String(!!item.locked); button.setAttribute('aria-pressed', String(!!item.selected));
       button.disabled = !!item.disabled;
       button.setAttribute('aria-busy', String(!!item.busy));
       button.style.left = `${item.x / 19.2}%`; button.style.top = `${item.y / 10.8}%`;

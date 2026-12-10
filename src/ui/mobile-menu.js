@@ -1,4 +1,4 @@
-import { ptext, ptextWidth, pwrap, pixelPortrait, pixelIcon, goldLogo, drawWorldMap } from '../render/retro-ui.js';
+import { ptext, ptextWidth, pwrap, pixelPortrait, pixelIcon, drawLockedPortrait, fighterPhoto, goldLogo, drawWorldMap } from '../render/retro-ui.js';
 import { comicAssetId, comicImageEl } from '../render/comic-ui.js';
 import { portraitId, portraitSourceAsset } from '../render/portrait-framing.js';
 import { faceFlip } from './retro-screens.js';
@@ -38,7 +38,8 @@ export function createMobileMenu(root, heading, summary, list, actions) {
   root.replaceChildren(header, body, actions);
   let screenKey = '', detailKey = '', artKey = '', logoReady = false;
   return function sync(meta, titleText, items) {
-    const { screen = '', sub = '', preview, opponent, chapter, stagePreview } = meta;
+    const { screen = '', sub = '', preview, opponent, chapter, stagePreview, lockedChapter = 0, selectionTheme = '' } = meta;
+    root.dataset.selectionTheme = selectionTheme;
     const key = `${screen}:${sub}`;
     if (key !== screenKey) { body.scrollTop = 0; artKey = ''; screenKey = key; }
     if (root.dataset.screen !== screen) root.dataset.screen = screen;
@@ -47,6 +48,10 @@ export function createMobileMenu(root, heading, summary, list, actions) {
     if (root.dataset.layout !== layout) root.dataset.layout = layout;
     const touch = document.documentElement.classList.contains('touch');
     if (!touch) return;
+    if (selectionTheme === 'retro' || screen === 'selectFoe') {
+      const text = lockedChapter ? `BLOQUEADO · Conclua o capítulo ${lockedChapter} da História com qualquer Salvador.` : preview ? `${preview.name} · ${preview.style}` : 'ALEATÓRIO · UM RIVAL LIBERADO';
+      if (summary.textContent !== text) summary.textContent = text;
+    }
     pixelLabel(title, titleText, 'gold', screen === 'title' ? 340 : 600);
     const titleWidth = `${title.width * 1.5}px`;
     if (title.style.width !== titleWidth) title.style.width = titleWidth;
@@ -61,15 +66,17 @@ export function createMobileMenu(root, heading, summary, list, actions) {
     if (hint.textContent !== hintText) hint.textContent = hintText;
     hint.hidden = !hint.textContent;
     const showMap = screen === 'storyMap';
-    art.hidden = !preview && !showMap && !stagePreview;
+    art.hidden = !preview && !showMap && !stagePreview && !lockedChapter;
     const stageId = stagePreview === 'random' ? null : stagePreview;
-    const nextArt = stagePreview ? stagePreviewKey(stageId) : `${screen}|${portraitId(preview)}|${portraitId(opponent)}|${chapter ?? ''}`;
+    const nextArt = stagePreview ? stagePreviewKey(stageId) : `${screen}|locked:${lockedChapter}|${portraitId(preview)}|${portraitId(opponent)}|${chapter ?? ''}`;
     if (!art.hidden && artKey !== nextArt) {
       const width = stagePreview ? 640 : 220, height = stagePreview ? 360 : 220;
       if (portrait.width !== width || portrait.height !== height) { portrait.width = width; portrait.height = height; }
       const c = portrait.getContext('2d'); c.clearRect(0, 0, portrait.width, portrait.height);
       if (stagePreview) {
         drawStagePreview(c, stageId, 0, 0, width, height); artKey = nextArt;
+      } else if (lockedChapter) {
+        drawLockedPortrait(c, 0, 0, width, height); artKey = nextArt;
       } else if (showMap) {
         drawWorldMap(c, 10, 55, 200, 2);
         ptext(c, `CAPÍTULO ${(chapter ?? 0) + 1}`, 110, 180, 2, 'gold'); artKey = nextArt;
@@ -93,18 +100,18 @@ export function createMobileMenu(root, heading, summary, list, actions) {
       const item = items.find(item => item.id === button.dataset.action);
       if (!item) continue;
       const image = button.querySelector('img'), id = comicAssetId(item.icon)?.replace(/^icon-/, '');
-      if (image && id) {
+      if (image && id || item.locked) {
         let icon = button.querySelector('.mobile-fighter-icon');
         if (!icon) {
           icon = document.createElement('canvas'); icon.className = 'mobile-fighter-icon'; icon.width = icon.height = 64;
           icon.hidden = true;
           icon.setAttribute('aria-hidden', 'true');
           Object.assign(icon.style, { width: '52px', height: '52px', flexShrink: '0', imageRendering: 'pixelated', background: 'transparent' });
-          image.after(icon);
+          if (image) image.after(icon); else button.prepend(icon);
         }
-        const paint = `${id}|${comicImageEl(portraitSourceAsset('icon-' + id)) ? 'icon' : 'portrait'}`;
-        if (icon.dataset.paint !== paint && pixelIcon(icon.getContext('2d'), id, 0, 0, 64, 64)) {
-          icon.dataset.paint = paint; image.hidden = true; icon.hidden = false;
+        const paint = item.locked ? `locked:${item.chapter}` : `${selectionTheme === 'retro' || screen === 'selectFoe' ? 'retro' : 'photo'}|${id}|${comicImageEl(portraitSourceAsset('icon-' + id)) ? 'icon' : 'portrait'}`;
+        if (icon.dataset.paint !== paint && (item.locked ? drawLockedPortrait(icon.getContext('2d'), 0, 0, 64, 64) : (selectionTheme === 'retro' || screen === 'selectFoe' ? pixelIcon : fighterPhoto)(icon.getContext('2d'), id, 0, 0, 64, 64))) {
+          icon.dataset.paint = paint; if (image) image.hidden = true; icon.hidden = false;
         }
       }
       const width = item.id.startsWith('pick-') ? 96 : item.id.startsWith('stage-') ? 140 : 260;
