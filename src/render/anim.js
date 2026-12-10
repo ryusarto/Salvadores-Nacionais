@@ -93,6 +93,11 @@ export function animFor(f, frame) {
     const p = Math.max(0, Math.min(0.999, f.sf / duration));
     return { name, p, index: Math.floor(p * 4) };
   };
+  // Optional native variants distinguish physically different recoveries. The
+  // combat state, facing and roll direction remain owned by the simulation.
+  const variants = f.ch?.spriteStateVariants;
+  if (f.state === 'crumple' && variants?.crumple) return timed(variants.crumple, SYS.CRUMPLE);
+  if (f.state === 'techroll' && f.rollDir < 0 && variants?.techrollBack) return timed(variants.techrollBack, SYS.TECH_ROLL.frames);
   if (f.ch?.spriteProfile === 'twelve-frame' && (f.state === 'prejump' || f.state === 'land')) return one('pulo');
   // Tiras de quatro fases ativadas pela ficha do personagem.
   if (f.ch?.spriteStatePhases || f.ch?.spriteProfile === 'twelve-frame') {
@@ -121,7 +126,10 @@ export function animFor(f, frame) {
     case 'tech': return f.ch?.spriteRecovery ? timed('escape-agarrao', 20) : one('recuo');
     case 'guard': return one(f.crouchBlock ? 'defesa-agachado' : 'defesa-em-pe');
     case 'blockstun': return one(f.y > 0 ? 'defesa-no-ar' : f.crouchBlock ? 'defesa-agachado' : 'defesa-em-pe');
-    case 'dizzy': return one('tonto', Math.floor(frame / 8) % A.tonto.frames.length);
+    case 'dizzy': {
+      const animation = one('tonto', Math.floor(frame / 8) % A.tonto.frames.length);
+      return f.ch?.spriteProfile === 'twelve-frame' ? { ...animation, loop: true } : animation;
+    }
     case 'techroll': return f.ch?.spriteRecovery ? timed('recuperacao-rolamento', SYS.TECH_ROLL.frames) : one('agachar', 3);
     case 'hitstun': case 'frozen': case 'thrown': return hurt();
     case 'slip': return one('dano-alto');

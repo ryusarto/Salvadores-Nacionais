@@ -1,3 +1,5 @@
+import { HERO_ART_ACTIONS } from '../data/hero-art-actions.js';
+import { authoredActionPacks, authoredActionView, createAuthoredActionSelector } from './authored-actions.js';
 import { ALTERNATE_PALETTES } from '../data/alternate-palettes.js';
 import { animFor, CELL, FOOT } from './anim.js';
 import { characterSpriteBases } from './sprite-pack-ids.js';
@@ -166,7 +168,7 @@ function keyOut(img) {
 }
 
 const DEFAULT_ALT = { rotation: 150, neutralHue: 205, saturation: .42 };
-const paletteFor = (id = '') => ALTERNATE_PALETTES[id] || ALTERNATE_PALETTES[id.replace(/-esquerda$/, '')] || DEFAULT_ALT;
+const paletteFor = (id = '') => ALTERNATE_PALETTES[id] || ALTERNATE_PALETTES[id.replace(/-hd12(?:-esquerda)?$/, '').replace(/-esquerda$/, '')] || DEFAULT_ALT;
 
 /**
  * Paleta alternativa para a luta espelhada (mesmo personagem dos dois lados).
@@ -251,7 +253,7 @@ export function registerSprites(id, sheets, options = {}) {
   LIMITS[id] = options.maxDecoded || Infinity;
   const preload = new Set(options.preload || ['parado']);
   for (const [name, url] of Object.entries(sheets)) {
-    REG[id][name] = { id, name, url, n: options.frames || 1, size: options.cellSize || CELL, cv: null, lazy: !!options.lazy, trueAlpha: !!options.trueAlpha, used: 0, inactive: false, pinIdle: options.pinIdle !== false, material: options.material !== false, warmAll: !!options.warmAll, posterUrl: options.posters?.[name] };
+    REG[id][name] = { id, name, url, n: options.frames || 1, size: options.cellSize || CELL, cv: null, lazy: !!options.lazy, trueAlpha: !!options.trueAlpha, used: 0, inactive: false, pinIdle: options.pinIdle !== false, material: options.material !== false, warmAll: !!options.warmAll, warmRest: options.warmRest !== false, posterUrl: options.posters?.[name] };
   }
   if (options.lazy && options.prefetch !== false) {
     for (const s of Object.values(REG[id])) s.prefetched = true;
@@ -296,7 +298,8 @@ export function prepareSprites(ids, names = ['parado', 'andar', 'golpe-5L', 'def
     }
     const warming = cacheFiles(first.map(s => s.url), id);
     if (warmAll) jobs.push(warming);
-    if (rest.length && !saveData()) later.push([id, rest]);
+    const allowedRest = rest.filter(s => s.warmRest);
+    if (allowedRest.length && !saveData()) later.push([id, allowedRest]);
     // Uma nova preparação permite recuperar falhas temporárias, sem repetir a cada render.
     for (const s of Object.values(set)) if (s.failed) s.failed = false;
     for (const name of names) if (set[name]) jobs.push(loadStrip(set[name]));
@@ -318,7 +321,7 @@ const saveData = () => !!globalThis.navigator?.connection?.saveData;
 
 /** Pacotes de sprite de um personagem: arte, efeitos e arte própria de cada lado. */
 export function spritePacksFor(ch) {
-  const bases = characterSpriteBases(ch);
+  const bases = [...characterSpriteBases(ch), ...authoredActionPacks(ch, HERO_ART_ACTIONS)];
   return [...new Set(bases.flatMap(id => [id, id + '-fx', 'fx-' + id]))];
 }
 
@@ -462,9 +465,16 @@ export function spriteSetId(f) {
   return f.ch.spriteFacingPacks?.[f.face < 0 ? 'left' : 'right'] || f.ch.id;
 }
 
+const selectAuthoredAction = createAuthoredActionSelector();
 const LAST = new WeakMap(); // lutador → último quadro desenhado (só visual)
 
 export function drawSprite(c, f, frame) {
+  const candidate = authoredActionView(f, frame, HERO_ART_ACTIONS);
+  const exact = candidate && REG[candidate.item.pack]?.[candidate.animation.name];
+  // Request only the exact approved strip. Its loader never borrows another move.
+  if (exact && !exact.cv) void loadStrip(exact);
+  const selected = selectAuthoredAction(f, candidate, !!exact?.cv);
+  if (selected) f = selected.fighter;
   const set = REG[spriteSetId(f)];
   if (!set) return false;
   const a = paiAnimation(f, frame, animFor(f, frame));

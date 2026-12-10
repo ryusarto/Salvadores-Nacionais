@@ -1,0 +1,2364 @@
+{
+  "snapshot": "2026-12-10T17:00:17.501Z",
+  "scope": "Todos os movimentos, ambos os lados nativos, variantes físicas e FX;12 desenhos por sequência.",
+  "delivery": "Integração por ação revisada; legado preservado nas lacunas.",
+  "integratedActions": 6,
+  "integratedDrawings": 72,
+  "sourceCandidates": 150,
+  "candidateStripsExported": 49,
+  "characters": {
+    "majis": {
+      "requiredBodyActions": 92,
+      "completeSourceCandidates": 42,
+      "selectedNativeBodyDrawings": 534,
+      "effects": [
+        {
+          "definition": {
+            "action": "fx-feedback",
+            "kind": "effect",
+            "sourcePack": "majis-fx",
+            "status": "pending"
+          },
+          "sourceStatus": "missing",
+          "selectedNativeDrawings": 0,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "fx-nota-sonica",
+            "kind": "effect",
+            "sourcePack": "majis-fx",
+            "status": "source_incomplete"
+          },
+          "sourceStatus": "incomplete",
+          "selectedNativeDrawings": 3,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "fx-onda-grave",
+            "kind": "effect",
+            "sourcePack": "majis-fx",
+            "status": "pending"
+          },
+          "sourceStatus": "missing",
+          "selectedNativeDrawings": 0,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "fx-power-chord",
+            "kind": "effect",
+            "sourcePack": "majis-fx",
+            "status": "pending"
+          },
+          "sourceStatus": "missing",
+          "selectedNativeDrawings": 0,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "fx-slide-palco",
+            "kind": "effect",
+            "sourcePack": "majis-fx",
+            "status": "pending"
+          },
+          "sourceStatus": "missing",
+          "selectedNativeDrawings": 0,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "fx-solo-ascendente",
+            "kind": "effect",
+            "sourcePack": "majis-fx",
+            "status": "pending"
+          },
+          "sourceStatus": "missing",
+          "selectedNativeDrawings": 0,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "fx-terremoto",
+            "kind": "effect",
+            "sourcePack": "majis-fx",
+            "status": "pending"
+          },
+          "sourceStatus": "missing",
+          "selectedNativeDrawings": 0,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "fx-tremor",
+            "kind": "effect",
+            "sourcePack": "majis-fx",
+            "status": "pending"
+          },
+          "sourceStatus": "missing",
+          "selectedNativeDrawings": 0,
+          "runtimeApproved": false
+        }
+      ],
+      "body": [
+        {
+          "action": "right/parado",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": true
+        },
+        {
+          "action": "right/andar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/andar-tras",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/correr",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/agachar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/pulo",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/recuo",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/escape-agarrao",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/recuperacao-rolamento",
+          "sourceStatus": "incomplete",
+          "nativeDrawings": 6,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/defesa-em-pe",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/defesa-agachado",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/defesa-no-ar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/dano-alto",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/dano-baixo",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/dano-no-ar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/caido",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/levantar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/tonto",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/vitoria",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-5L",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-5M",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-5H",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-2L",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-2M",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-2H",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-3H",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-6M",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-jL",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-jM",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-jH",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-throw",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-blindado",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-5S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-5S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-6S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-6S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-2S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-2S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-4S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-4S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-c1",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-c2",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-SA1",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-SA3",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/parado",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": true
+        },
+        {
+          "action": "left/andar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/andar-tras",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/correr",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/agachar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/pulo",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/recuo",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/escape-agarrao",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/recuperacao-rolamento",
+          "sourceStatus": "incomplete",
+          "nativeDrawings": 6,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/defesa-em-pe",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/defesa-agachado",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/defesa-no-ar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/dano-alto",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/dano-baixo",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/dano-no-ar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/caido",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/levantar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/tonto",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/vitoria",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-5L",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-5M",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-5H",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-2L",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-2M",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-2H",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-3H",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-6M",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-jL",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-jM",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-jH",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-throw",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-blindado",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-5S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-5S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-6S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-6S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-2S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-2S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-4S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-4S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-c1",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-c2",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-SA1",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-SA3",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/tonto-colapso",
+          "sourceStatus": "incomplete",
+          "nativeDrawings": 9,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/recuperacao-rolamento-tras",
+          "sourceStatus": "pending",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/tonto-colapso",
+          "sourceStatus": "incomplete",
+          "nativeDrawings": 9,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/recuperacao-rolamento-tras",
+          "sourceStatus": "pending",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        }
+      ]
+    },
+    "chapuh": {
+      "requiredBodyActions": 92,
+      "completeSourceCandidates": 64,
+      "selectedNativeBodyDrawings": 776,
+      "effects": [
+        {
+          "definition": {
+            "action": "fx-bomba-tinta",
+            "kind": "effect",
+            "sourcePack": "chapuh-fx",
+            "status": "source_candidate_requires_review",
+            "sourceFiles": [
+              "matrizes/fx/fx-bomba-tinta/grupo-1-20261208.png",
+              "matrizes/fx/fx-bomba-tinta/grupo-2-v3-master-unit-20261208.png",
+              "matrizes/fx/fx-bomba-tinta/grupo-3-20261208.png"
+            ],
+            "nativeDrawingsCovered": 12,
+            "engineImported": false
+          },
+          "sourceStatus": "source-candidate",
+          "selectedNativeDrawings": 12,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "fx-grafite-total",
+            "kind": "effect",
+            "sourcePack": "chapuh-fx",
+            "status": "source_candidate_requires_review",
+            "sourceFiles": [
+              "matrizes/fx/fx-grafite-total/grupo-1-20261208.png",
+              "matrizes/fx/fx-grafite-total/grupo-2-20261208.png",
+              "matrizes/fx/fx-grafite-total/grupo-3-20261208.png"
+            ],
+            "nativeDrawingsCovered": 12,
+            "engineImported": false
+          },
+          "sourceStatus": "source-candidate",
+          "selectedNativeDrawings": 12,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "fx-poca-tinta",
+            "kind": "effect",
+            "sourcePack": "chapuh-fx",
+            "status": "source_candidate_requires_review",
+            "sourceFiles": [
+              "matrizes/fx/fx-poca-tinta/grupo-1-20261208.png",
+              "matrizes/fx/fx-poca-tinta/grupo-2-20261208.png",
+              "matrizes/fx/fx-poca-tinta/grupo-3-20261208.png"
+            ],
+            "nativeDrawingsCovered": 12,
+            "engineImported": false
+          },
+          "sourceStatus": "source-candidate",
+          "selectedNativeDrawings": 12,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "fx-spray-preto",
+            "kind": "effect",
+            "sourcePack": "chapuh-fx",
+            "status": "source_candidate_requires_review",
+            "sourceFiles": [
+              "matrizes/fx/fx-spray-preto/grupo-1-20261208.png",
+              "matrizes/fx/fx-spray-preto/grupo-2-20261208.png",
+              "matrizes/fx/fx-spray-preto/grupo-3-20261208.png"
+            ],
+            "nativeDrawingsCovered": 12,
+            "engineImported": false
+          },
+          "sourceStatus": "source-candidate",
+          "selectedNativeDrawings": 12,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "pinscher-correr",
+            "kind": "effect",
+            "sourcePack": "chapuh-fx",
+            "status": "source_candidate_requires_review",
+            "sourceFiles": [
+              "matrizes/fx/pinscher-correr/grupo-1-20261208.png",
+              "matrizes/fx/pinscher-correr/grupo-2-v2-alpha-20261208.png",
+              "matrizes/fx/pinscher-correr/grupo-3-20261208.png",
+              "matrizes/fx/pinscher-correr/grupo-4-20261208.png"
+            ],
+            "nativeDrawingsCovered": 12,
+            "engineImported": false
+          },
+          "sourceStatus": "source-candidate",
+          "selectedNativeDrawings": 12,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "pinscher-final",
+            "kind": "effect",
+            "sourcePack": "chapuh-fx",
+            "status": "source_candidate_requires_review",
+            "sourceFiles": [
+              "matrizes/fx/pinscher-final/grupo-1-20261208.png",
+              "matrizes/fx/pinscher-final/grupo-2-20261208.png",
+              "matrizes/fx/pinscher-final/grupo-3-20261208.png",
+              "matrizes/fx/pinscher-final/grupo-4-20261208.png"
+            ],
+            "nativeDrawingsCovered": 12,
+            "engineImported": false
+          },
+          "sourceStatus": "source-candidate",
+          "selectedNativeDrawings": 12,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "pinscher-mordidas",
+            "kind": "effect",
+            "sourcePack": "chapuh-fx",
+            "status": "source_candidate_requires_review",
+            "sourceFiles": [
+              "matrizes/fx/pinscher-mordidas/grupo-1-20261208.png",
+              "matrizes/fx/pinscher-mordidas/grupo-2-20261208.png",
+              "matrizes/fx/pinscher-mordidas/grupo-3-v2-alpha-20261208.png",
+              "matrizes/fx/pinscher-mordidas/grupo-4-20261208.png"
+            ],
+            "nativeDrawingsCovered": 12,
+            "engineImported": false
+          },
+          "sourceStatus": "source-candidate",
+          "selectedNativeDrawings": 12,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "pinscher-salto",
+            "kind": "effect",
+            "sourcePack": "chapuh-fx",
+            "status": "source_candidate_requires_review",
+            "sourceFiles": [
+              "matrizes/fx/pinscher-salto/grupo-1-20261208.png",
+              "matrizes/fx/pinscher-salto/grupo-2-20261208.png",
+              "matrizes/fx/pinscher-salto/grupo-3-20261208.png",
+              "matrizes/fx/pinscher-salto/grupo-4-20261208.png"
+            ],
+            "nativeDrawingsCovered": 12,
+            "engineImported": false
+          },
+          "sourceStatus": "source-candidate",
+          "selectedNativeDrawings": 12,
+          "runtimeApproved": false
+        }
+      ],
+      "body": [
+        {
+          "action": "right/parado",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": true
+        },
+        {
+          "action": "right/andar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/andar-tras",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/correr",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/agachar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/pulo",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/recuo",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/escape-agarrao",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/recuperacao-rolamento",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/defesa-em-pe",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/defesa-agachado",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/defesa-no-ar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/dano-alto",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/dano-baixo",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/dano-no-ar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/caido",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/levantar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/tonto",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/vitoria",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-5L",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-5M",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-5H",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-2L",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-2M",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-2H",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-3H",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-6M",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-jL",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-jM",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-jH",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-throw",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-blindado",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-5S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-5S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-2S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-2S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-6S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-6S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-4S",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-4S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-c1",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-c2",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-SA1",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-SA3",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/parado",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": true
+        },
+        {
+          "action": "left/andar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/andar-tras",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/correr",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/agachar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/pulo",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/recuo",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/escape-agarrao",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/recuperacao-rolamento",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/defesa-em-pe",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/defesa-agachado",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/defesa-no-ar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/dano-alto",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/dano-baixo",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/dano-no-ar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/caido",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/levantar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/tonto",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/vitoria",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-5L",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-5M",
+          "sourceStatus": "tool-rejected",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-5H",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-2L",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-2M",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-2H",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-3H",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-6M",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-jL",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-jM",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-jH",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-throw",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-blindado",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-5S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-5S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-2S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-2S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-6S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-6S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-4S",
+          "sourceStatus": "incomplete",
+          "nativeDrawings": 8,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-4S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-c1",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-c2",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-SA1",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-SA3",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/tonto-colapso",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/recuperacao-rolamento-tras",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/tonto-colapso",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/recuperacao-rolamento-tras",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        }
+      ]
+    },
+    "dney": {
+      "requiredBodyActions": 94,
+      "completeSourceCandidates": 44,
+      "selectedNativeBodyDrawings": 600,
+      "effects": [
+        {
+          "definition": {
+            "action": "disparo",
+            "kind": "effect",
+            "sourcePack": "fx-dney",
+            "status": "pending"
+          },
+          "sourceStatus": "missing",
+          "selectedNativeDrawings": 0,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "impacto",
+            "kind": "effect",
+            "sourcePack": "fx-dney",
+            "status": "pending"
+          },
+          "sourceStatus": "missing",
+          "selectedNativeDrawings": 0,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "laser-carga",
+            "kind": "effect",
+            "sourcePack": "fx-dney",
+            "status": "source-candidate",
+            "groups": [
+              {
+                "file": "matrizes/fx/laser-carga/grupo-1.png",
+                "grid": [
+                  4,
+                  1
+                ],
+                "firstFrame": 0,
+                "count": 4,
+                "size": [
+                  2172,
+                  724
+                ],
+                "sha256": "25056ed84f772c183d43c5fbd2aa661277346380b583078e37374a59accf2f3f",
+                "sourcePivot": [
+                  271.5,
+                  362
+                ],
+                "jobId": "dney-fx-laser-carga-g1-20261210",
+                "sourcePivotStatus": "artist-target-not-measured; finalregistration parentonly"
+              },
+              {
+                "file": "matrizes/fx/laser-carga/grupo-2.png",
+                "grid": [
+                  4,
+                  1
+                ],
+                "firstFrame": 4,
+                "count": 4,
+                "size": [
+                  2172,
+                  724
+                ],
+                "sha256": "f65af5804aaf3cdf7efbf982cde98d3eaa6220096a0036f700d65b01f709fcd3",
+                "sourcePivot": [
+                  271.5,
+                  362
+                ],
+                "jobId": "dney-fx-laser-carga-g2-20261210",
+                "sourcePivotStatus": "artist-target-not-measured; finalregistration parentonly"
+              },
+              {
+                "file": "matrizes/fx/laser-carga/grupo-3.png",
+                "grid": [
+                  4,
+                  1
+                ],
+                "firstFrame": 8,
+                "count": 4,
+                "size": [
+                  2172,
+                  724
+                ],
+                "sha256": "d84495d2c38199e261d5a11a9364d80e0e0c593e8c5af93a121be358ce3baa7e",
+                "sourcePivot": [
+                  271.5,
+                  362
+                ],
+                "jobId": "dney-fx-laser-carga-g3-20261210-compacta"
+              }
+            ],
+            "nativeFrames": 12,
+            "missingFrames": [],
+            "engineValidation": "pending",
+            "playbackValidation": "pending",
+            "runtimeApproved": false,
+            "pivotMeaning": "Optical center for attachment; no feet, not a body root. Parent owns final registration."
+          },
+          "sourceStatus": "missing",
+          "selectedNativeDrawings": 0,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "laser-feixe",
+            "kind": "effect",
+            "sourcePack": "fx-dney",
+            "status": "pending"
+          },
+          "sourceStatus": "missing",
+          "selectedNativeDrawings": 0,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "laser-impacto",
+            "kind": "effect",
+            "sourcePack": "fx-dney",
+            "status": "pending"
+          },
+          "sourceStatus": "missing",
+          "selectedNativeDrawings": 0,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "projetil",
+            "kind": "effect",
+            "sourcePack": "fx-dney",
+            "status": "pending"
+          },
+          "sourceStatus": "missing",
+          "selectedNativeDrawings": 0,
+          "runtimeApproved": false
+        },
+        {
+          "definition": {
+            "action": "recarga",
+            "kind": "effect",
+            "sourcePack": "fx-dney",
+            "status": "pending"
+          },
+          "sourceStatus": "missing",
+          "selectedNativeDrawings": 0,
+          "runtimeApproved": false
+        }
+      ],
+      "body": [
+        {
+          "action": "right/parado",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": true
+        },
+        {
+          "action": "right/andar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/andar-tras",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/correr",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/agachar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/pulo",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/recuo",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/escape-agarrao",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/recuperacao-rolamento",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/defesa-em-pe",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/defesa-agachado",
+          "sourceStatus": "tool-rejected",
+          "nativeDrawings": 4,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/defesa-no-ar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/dano-alto",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/dano-baixo",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/dano-no-ar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/caido",
+          "sourceStatus": "incomplete",
+          "nativeDrawings": 9,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/levantar",
+          "sourceStatus": "incomplete",
+          "nativeDrawings": 9,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/tonto",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/vitoria",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-5L",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-5M",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-5H",
+          "sourceStatus": "tool-rejected",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-2L",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-2M",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-2H",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-3H",
+          "sourceStatus": "tool-rejected",
+          "nativeDrawings": 9,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-6M",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-jL",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-jM",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-jH",
+          "sourceStatus": "incomplete",
+          "nativeDrawings": 6,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-throw",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-blindado",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-5S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-5S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-6S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-6S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-4S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-4S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-jS",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-2S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-click",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-c1",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-c2",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-SA1",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/golpe-SA3",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/parado",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": true
+        },
+        {
+          "action": "left/andar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/andar-tras",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/correr",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/agachar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/pulo",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/recuo",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/escape-agarrao",
+          "sourceStatus": "incomplete",
+          "nativeDrawings": 9,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/recuperacao-rolamento",
+          "sourceStatus": "tool-rejected",
+          "nativeDrawings": 2,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/defesa-em-pe",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/defesa-agachado",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/defesa-no-ar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/dano-alto",
+          "sourceStatus": "tool-rejected",
+          "nativeDrawings": 3,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/dano-baixo",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/dano-no-ar",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/caido",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/levantar",
+          "sourceStatus": "incomplete",
+          "nativeDrawings": 9,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/tonto",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/vitoria",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "candidate-needs-visual-review",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-5L",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-5M",
+          "sourceStatus": "tool-rejected",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-5H",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-2L",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-2M",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-2H",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-3H",
+          "sourceStatus": "tool-rejected",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-6M",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-jL",
+          "sourceStatus": "incomplete",
+          "nativeDrawings": 9,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-jM",
+          "sourceStatus": "source-candidate",
+          "nativeDrawings": 12,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-jH",
+          "sourceStatus": "incomplete",
+          "nativeDrawings": 3,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-throw",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-blindado",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-5S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-5S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-6S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-6S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-4S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-4S-turbo",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-jS",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-2S",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-click",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-c1",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-c2",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-SA1",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/golpe-SA3",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/tonto-colapso",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "right/recuperacao-rolamento-tras",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/tonto-colapso",
+          "sourceStatus": "missing",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        },
+        {
+          "action": "left/recuperacao-rolamento-tras",
+          "sourceStatus": "dependency-blocked",
+          "nativeDrawings": 0,
+          "exportStatus": "pending",
+          "integrated": false
+        }
+      ]
+    }
+  }
+}

@@ -483,7 +483,7 @@ export function createApp(canvas, devices, opts = {}) {
         if (canChooseStage(app.mode)) app.screen = 'selectStage';
         else app.screen = app.mode === 'story' ? 'storyMap' : 'select';
       }
-      else if (app.vsReady && ((ok && app.vsT > 20) || app.vsT > 240)) startFight();
+      else if (app.vsReady && app.arenaWarm && ((ok && app.vsT > 20) || app.vsT > 240)) startFight();
     } else if (app.screen === 'fight') {
       const st = app.st;
       if (pr.boxes) app.boxes = !app.boxes;
@@ -917,8 +917,9 @@ export function createApp(canvas, devices, opts = {}) {
       }
     } else if (app.screen === 'vs') {
       title = `${HEROES[app.hero].name} × ${app.foe.name}`; description = `Mapa: ${stageName(encounterStage(app))}. ${app.mode === 'story' ? 'Os Salvadores lutam juntos contra os chefes da turnê.' : app.foe.mechDesc}`;
-      add('fight', app.vsReady ? 'Começar luta' : 'Carregando lutadores…', 650, 800, 620, 200, () => press('ok'));
-      items.at(-1).disabled = !app.vsReady; items.at(-1).busy = !app.vsReady;
+      const ready = app.vsReady && app.arenaWarm;
+      add('fight', ready ? 'Começar luta' : 'Carregando lutadores…', 650, 800, 620, 200, () => press('ok'));
+      items.at(-1).disabled = !ready; items.at(-1).busy = !ready;
     } else if (app.screen === 'result') {
       title = app.st.winner === null ? 'Empate' : app.mode === 'vs2' ? `${app.st.winner + 1}P VENCE!` : app.st.winner === 0 ? 'Vitória!' : 'Derrota';
       RESULT.forEach((label, i) => add(`result-${i}`, label, 880, 681 + i * 91, 850, 64, () => choose('cur', i), app.cur === i));
@@ -983,9 +984,9 @@ export function createApp(canvas, devices, opts = {}) {
     setStageAudioActive(app.screen === 'fight' && !app.paused && !document.hidden);
     c.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     app.onRender?.();
+    if (app.screen === 'vs') warmArena();
     const touchMenu = syncAccessibleMenus();
     document.body.dataset.paused = String(app.paused || app.systemPaused);
-    if (app.screen === 'vs') warmArena();
     // The responsive native menu fully covers the canvas; avoid rendering the
     // same PC menu underneath it on every frame.
     if (touchMenu) return;

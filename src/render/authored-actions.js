@@ -1,0 +1,46 @@
+import { animFor } from './anim.js';
+
+/** Presentation-only opt-in. Missing actions retain their complete legacy path. */
+export function authoredActionPacks(ch, library) {
+  return [...new Set(Object.values(library[ch.id] || {}).flatMap(facings => Object.values(facings).map(item => item.pack)))];
+}
+
+export function authoredActionView(f, frame, library) {
+  const actions = library[f.ch.id];
+  if (!actions) return null;
+  const direction = f.face < 0 ? 'left' : 'right';
+  const ch = { ...f.ch, spriteProfile: 'twelve-frame', spriteLocalCycles: true,
+    spriteRecovery: true, spriteTurboMoves: Object.keys(actions).filter(name => name.endsWith('-turbo')).map(name => name.slice(6, -6)),
+    spriteStateVariants: { crumple: 'tonto-colapso', techrollBack: 'recuperacao-rolamento-tras' } };
+  const view = { ...f, ch, spriteSource: f.spriteSource || f };
+  const animation = animFor(view, frame);
+  const item = actions[animation.name]?.[direction];
+  if (!item) return null;
+  ch.spriteScale = item.runtimeScale;
+  ch.spriteStripScale = undefined;
+  ch.spriteAlias = undefined;
+  ch.spriteFacingPacks = { [direction]: item.pack };
+  ch.spriteArtTimelines = { [direction]: { [animation.name]: item.timeline } };
+  ch.spriteCycleFrames = { [animation.name]: item.cycleFrames };
+  return { fighter: view, animation, item };
+}
+
+/** Never switch an attack's art halfway through when a network decode finishes. */
+export function createAuthoredActionSelector() {
+  const episodes = new WeakMap();
+  return (f, candidate, ready) => {
+    const owner = f.spriteSource || f;
+    const sf = Math.max(0, f.sf || 0);
+    const cycle = candidate?.animation.loop ? candidate.item.cycleFrames : 0;
+    const loop = cycle ? Math.floor(sf / cycle) : 0;
+    const key = [f.state, f.face, candidate?.animation.name || '', loop].join('/');
+    let episode = episodes.get(owner);
+    if (!episode || episode.key !== key || sf < episode.sf) {
+      episode = { key, selected: !!candidate && ready, sf };
+      episodes.set(owner, episode);
+    }
+    if (episode.selected && !ready) episode.selected = false;
+    episode.sf = sf;
+    return episode.selected && ready ? candidate : null;
+  };
+}

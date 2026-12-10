@@ -78,3 +78,20 @@ test('nothing downloads at startup; only the packs of the two fighters are prepa
   await prepareSprites(spritePacksFor({ id: 'lutador-a' }));
   assert.equal(fetched.length, 5, 'a second preparation does not download again');
 });
+
+test('authored action packs do not download their entire future action library at versus', async t => {
+  const previous = { Image: globalThis.Image, fetch: globalThis.fetch };
+  t.after(() => Object.assign(globalThis, previous));
+  const fetched = [];
+  globalThis.fetch = async url => { fetched.push(url); return { ok: true, arrayBuffer: async () => new ArrayBuffer(0) }; };
+  globalThis.Image = class { naturalWidth = 9216; naturalHeight = 768; set src(_) { queueMicrotask(() => this.onload()); } };
+  await registerSprites('bounded-authored-test', { parado: 'new-idle', 'golpe-SA3-turbo': 'large-future-super' }, {
+    lazy: true, trueAlpha: true, preload: [], prefetch: false, warmAll: false, warmRest: false,
+  });
+  await prepareSprites(['bounded-authored-test']);
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(fetched, ['new-idle']);
+  assert.equal(hasSpriteStrip('bounded-authored-test', 'golpe-SA3-turbo'), false);
+  await Promise.resolve();
+  assert.equal(hasSpriteStrip('bounded-authored-test', 'golpe-SA3-turbo'), true);
+});

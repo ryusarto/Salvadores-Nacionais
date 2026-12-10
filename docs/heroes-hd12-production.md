@@ -1,6 +1,6 @@
 # Novos desenhos de Majis, Chapuh e Dney
 
-Produção iniciada em 06/12/2026. Os três kits continuam no formato anterior no jogo até a entrega completa ser revisada. Gerar fontes ou exportar candidatos não ativa um perfil de doze quadros.
+Produção iniciada em 06/12/2026. A integração agora é por movimento aprovado, conforme a orientação do usuário de 10/12. Ações e direções ainda sem entrega revisada conservam seu caminho de arte anterior completo. Gerar fontes ou exportar candidatos não ativa um perfil global de doze quadros.
 
 As fontes, prompts, referências aprovadas, tentativas rejeitadas e prévias ficam em `Dropbox/T&H/Assets/Salvadores Nacionais/heroes-hd12-20261206/<personagem>/`. Cada personagem tem escritor exclusivo. A coordenação de outros chats mantém Belga e retratos dos inimigos separados desses arquivos.
 
@@ -23,7 +23,7 @@ As fontes, prompts, referências aprovadas, tentativas rejeitadas e prévias fic
 node tools/export-heroes-hd12.mjs --source="/pasta/majis" --out="/pasta/candidatos/majis" --action=parado
 ```
 
-O exportador produz PNG de 9216×768, WebP sem perdas, poster exato e manifesto com hashes por desenho. Ele não escreve em `production/` automaticamente e recusa duplicatas visíveis, fontes opacas, cortes, sobreposição, ampliações e repousos abaixo de 500 px. `pending`, `rejected` e `candidate-needs-visual-review` são estados diferentes de entrega.
+O exportador produz PNG de 9216×768, WebP sem perdas, poster exato e manifesto com hashes por desenho. Ele não escreve em `production/` automaticamente e recusa duplicatas visíveis, fontes opacas, cortes, figuras que se tocam, ampliações e repousos abaixo de 500 px. `pending`, `rejected` e `candidate-needs-visual-review` são estados diferentes de entrega.
 
 Doze hashes não provam fluidez. A revisão verifica troca anatômica das pernas, cruzamentos/oclusões, continuidade entre grupos e último→primeiro, estabilidade dos apoios e ausência de variação de volume. A caminhada original de Majis/Chapuh precisou de redesenho por repetir uma meia passada; as versões rejeitadas permanecem fora da seleção.
 
@@ -31,6 +31,20 @@ Doze hashes não provam fluidez. A revisão verifica troca anatômica das pernas
 
 `authored-twelve-timing.js` aceita mapas opcionais em `spriteArtTimelines`, por `right`, `left` ou `both`, indexados pelo nome da tira (`golpe-5L`, `golpe-5S-turbo` etc.). Cada `sfToDrawing` contém um índice de 0–11 para cada SF de simulação. `hold:{drawings:[...],sfPerDrawing:1}` define um subciclo somente enquanto o contador real está em `move.hold.at`. A saída volta ao mapa normal quando o SF avança.
 
-O suporte não ativa mapas nos personagens atuais. Preencher mapas exige revisar as poses e os eventos reais, validar duração/cobertura com `validateAuthoredTwelveTimeline`, e conferir cada hit/spawn no jogo. Nunca alongar golpe, hitstop, recuperação, cancel ou projétil para mostrar mais desenhos. SA1 do Dney dispara seis tiros; SA3 é o laser dos olhos. Recarga 2S mantém SF 13 durante o hold, portanto não pode usar uma timeline linear que conclua a recarga durante a espera.
+O suporte não ativa mapas nos personagens atuais. Preencher mapas exige revisar as poses e os eventos reais, validar duração/cobertura com `validateAuthoredTwelveTimeline(timeline, move)` usando o objeto real do golpe (incluindo turbo), e conferir cada hit/spawn no jogo. Nunca alongar golpe, hitstop, recuperação, cancel ou projétil para mostrar mais desenhos. SA1 do Dney dispara seis tiros; SA3 é o laser dos olhos. Recarga 2S mantém SF 13 durante o hold, portanto não pode usar uma timeline linear que conclua a recarga durante a espera.
 
-Antes da integração final: completar corpos e FX, conferir hashes/aprovação visual, exportar somente as fontes selecionadas, testar P1/P2/troca de lado/hold/multihits, medir memória e carregamento e reconstruir a distribuição compacta. Nenhum pacote incompleto deve ser anunciado como final.
+Para hold e fases de agarrão, a validação exige o objeto real do golpe: só contam desenhos alcançáveis até `hold.max`, e o desenho normal no SF parado é substituído pelo subciclo. `phases.throwing.sfToDrawing` tem14 entradas e `phases.throwEnd.sfToDrawing`22: o core reinicia SF e limpa move/moveKey nesses estados; nenhuma fase deve repetir a preparação do agarrão.
+
+`sourceAttachments` opcional em `registration.json` tem12 objetos com pontos observados na matriz inteira, por exemplo `{eyes:[x,y]}`. O exportador projeta cada ponto pelo bbox e dimensões arredondadas efetivamente usadas, e preserva a ordem ao reordenar quadros. Ele não inventa olhos ou bocas de arma.
+
+## Integração por ação
+
+`tools/import-heroes-hd12.mjs --source=/pasta/candidatos --review=/pasta/aceites.json` valida hashes, alpha/dimensões de entrega, igualdade PNG/WebP, poster, escala e timeline de uma lista explícita de aceites. Só escreve depois de validar a lista inteira. A proveniência fica em `production/sprites/heroes-hd12-manifest.json`; o registro de apresentação é gerado em `src/data/hero-art-actions.js`. Os PNGs e matrizes continuam no workspace de arte. Pacotes `*-hd12` e `*-hd12-esquerda` preservam integralmente os pacotes legados.
+
+O renderer escolhe somente a ação/direção aprovada, com escala e timeline próprias. Uma imagem que chega tarde aguarda a próxima execução; ciclos podem trocar na próxima volta. Perder o bitmap durante a ação trava o legado até o próximo episódio, evitando voltar ao novo modelo no meio do golpe. O lado esquerdo nativo cancela somente o espelhamento de apresentação. Nenhum dado de combate é alterado.
+
+Cada pacote novo mantém no máximo3 tiras decodificadas, sem baixar antecipadamente todas as ações futuras no versus. Permanecem os posters exatos e o aquecimento das ações básicas. As paletas usam a identidade do personagem, inclusive nos pacotes novos.
+
+Primeiro incremento: seis sequências de postura,12 desenhos em cada direção de Majis/Chapuh/Dney, escala de exportação0.88 e runtime0.768. Houve inspeção dos12 desenhos, junções e amostragem do renderer em SF0/20/40/60/79/80. Isso não aprova automaticamente ataques, transições entre kits, efeitos ou o restante das fontes.
+
+Para cada incremento: conferir hashes/aprovação visual, exportar somente as fontes selecionadas, testar P1/P2/troca de lado/hold/multihits pertinentes, medir memória e carregamento e reconstruir a distribuição compacta. Completar corpos e FX continua sendo o escopo de produção. Nenhum pacote incompleto deve ser anunciado como final.

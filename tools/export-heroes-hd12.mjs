@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, rmSync, statfsSync } from 'node:fs';
 import { resolve, join, relative, isAbsolute } from 'node:path';
 import { createHash } from 'node:crypto';
+import { projectSpriteAttachments } from './lib/sprite-attachments.mjs';
 import { splitPosesGrid, extractPose } from './lib/sprite-components.mjs';
 
 sharp.cache({ memory: 8, items: 20, files: 8 });
@@ -76,6 +77,7 @@ for (const item of inventory.inventory) {
     if (old?.sourceSha256 === sourceSha256 && old.status === 'candidate-needs-visual-review' && expected.every(([file, hash]) => hash && existsSync(join(dir, file)) && sha(readFileSync(join(dir, file))) === hash)) {
       results.push({ ...old, ...reviewMetadata }); continue;
     }
+    if (record.sourceAttachments && (!Array.isArray(record.sourceAttachments) || record.sourceAttachments.length !== 12)) throw Error('Expected source attachments for all twelve drawings.');
     const frames = [], drawings = [];
     for (let group = 0; group < inputs.length; group++) {
       const g = record.groups[group], [columns, rows] = g.grid;
@@ -105,7 +107,8 @@ for (const item of inventory.inventory) {
         let topInk = 768, bottomInk = -1;
         for (let y = 0; y < 768; y++) for (let x = 0; x < 768; x++) if (raw[(y * 768 + x) * 4 + 3] > 127) { topInk = Math.min(topInk, y); bottomInk = Math.max(bottomInk, y); }
         if (action === 'parado' && bottomInk - topInk + 1 < 500) throw Error('Standing figure below 500 native pixels.');
-        drawings.push({ index, sha256: sha(raw), sourceFile: g.file, sourceIndex: k, source: box, anchor, scale, placement: [left, top, width, height], inkHeight: bottomInk - topInk + 1 });
+        const attachments = projectSpriteAttachments(record.sourceAttachments?.[index], box, [left, top, width, height]);
+        drawings.push({ index, ...(attachments ? { attachments } : {}), sha256: sha(raw), sourceFile: g.file, sourceIndex: k, source: box, anchor, scale, placement: [left, top, width, height], inkHeight: bottomInk - topInk + 1 });
         frames.push(raw);
       }
     }
