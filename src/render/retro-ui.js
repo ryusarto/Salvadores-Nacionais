@@ -267,6 +267,17 @@ export function pixelIcon(c, id, x, y, w, h, flip = false) {
   return true;
 }
 
+/** Approved HQ artwork with the shared face crop, retaining ink and skin detail. */
+export function fighterPhoto(c, id, x, y, w, h, flip = false, kind = 'icon') {
+  const assetId = `${kind}-${id}`;
+  const preferred = comicImageEl(portraitSourceAsset(assetId));
+  const fallbackId = `portrait-${id}`, image = preferred || comicImageEl(fallbackId);
+  if (!image) return false;
+  c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  drawFramedImage(c, image, preferred ? assetId : fallbackId, x, y, w, h, flip, kind); c.restore();
+  return true;
+}
+
 /** Retrato grande pixelado (busto inteiro). */
 export function pixelPortrait(c, id, x, y, w, h, flip = false) {
   const cv = pixelated('portrait-' + id, 112);
@@ -326,24 +337,46 @@ export function playerTag(c, label, x, y, color, u = 5) {
   return w;
 }
 
+/** Anonymous pixel silhouette and padlock: no locked fighter art is drawn. */
+export function drawLockedPortrait(c, x, y, w, h) {
+  c.save(); c.translate(x, y); c.scale(w / 64, h / 64);
+  c.fillStyle = '#646b9c';
+  c.fillRect(24, 7, 16, 4); c.fillRect(20, 11, 24, 16); c.fillRect(24, 27, 16, 6);
+  c.fillRect(16, 37, 32, 19); c.fillRect(12, 43, 40, 13);
+  c.fillStyle = RETRO.ink; c.fillRect(24, 32, 20, 27);
+  c.fillStyle = RETRO.cream;
+  c.fillRect(29, 34, 10, 3); c.fillRect(27, 37, 3, 8); c.fillRect(38, 37, 3, 8);
+  c.fillRect(25, 43, 18, 14); c.fillStyle = RETRO.ink; c.fillRect(32, 47, 4, 6);
+  c.restore(); return true;
+}
+
 /**
  * Moldura de personagem da seleção: borda creme, fundo hachurado, rosto
  * pixelado e placa com o nome. `cursor` = cor do jogador que está em cima.
  */
-export function fighterCard(c, ch, x, y, w, h, { cursor = null, plate = true, nameU = 4, dim = false } = {}) {
+export function fighterCard(c, ch, x, y, w, h, { cursor = null, plate = true, nameU = 4, dim = false, quiet = false, lockedChapter = 0 } = {}) {
   const plateH = plate ? Math.round(h * 0.18) : 0;
-  pixelBox(c, x, y, w, h, null, cursor || RETRO.cream, 6);
-  pixelBox(c, x + 6, y + 6, w - 12, h - 12, null, RETRO.ink, 4);
+  if (quiet) pixelBox(c, x, y, w, h, RETRO.ink, cursor || RETRO.cream, cursor ? 4 : 2);
+  else {
+    pixelBox(c, x, y, w, h, null, cursor || RETRO.cream, 6);
+    pixelBox(c, x + 6, y + 6, w - 12, h - 12, null, RETRO.ink, 4);
+  }
   const ix = x + 10, iy = y + 10, iw = w - 20, ih = h - 20 - plateH;
-  const bg = cursor === RETRO.red ? hatch(iw, ih, '#a01814', '#c82a1c') : cursor === RETRO.blue ? hatch(iw, ih, '#142c9c', '#2448c8') : hatch(iw, ih, '#1c1c66', '#2a2a86');
+  const bg = quiet
+    ? cursor === RETRO.red ? hatch(iw, ih, '#70151d', '#98212c') : cursor === RETRO.blue ? hatch(iw, ih, '#22204c', '#373266') : hatch(iw, ih, '#171323', '#251e38')
+    : cursor === RETRO.red ? hatch(iw, ih, '#a01814', '#c82a1c') : cursor === RETRO.blue ? hatch(iw, ih, '#142c9c', '#2448c8') : hatch(iw, ih, '#1c1c66', '#2a2a86');
   blit(c, bg, ix, iy);
-  if (ch && !pixelIcon(c, ch.id, ix, iy, iw, ih)) ptext(c, '?', ix + iw / 2, iy + ih / 2, 10, 'silver');
-  if (!ch) ptext(c, '?', ix + iw / 2, iy + ih / 2, Math.max(6, Math.round(ih / 14)), 'gold');
+  if (lockedChapter) drawLockedPortrait(c, ix, iy, iw, ih);
+  else if (ch && !pixelIcon(c, ch.id, ix, iy, iw, ih)) ptext(c, '?', ix + iw / 2, iy + ih / 2, 10, 'silver');
+  if (!ch && !lockedChapter) ptext(c, '?', ix + iw / 2, iy + ih / 2, Math.max(6, Math.round(ih / 14)), 'gold');
   if (dim) { c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(ix, iy, iw, ih); }
   if (plate) {
-    c.fillStyle = RETRO.cream; c.fillRect(x + 6, y + h - plateH - 10, w - 12, 4);
+    c.fillStyle = RETRO.cream; c.fillRect(x + 6, y + h - plateH - 10, w - 12, quiet ? 1 : 4);
     c.fillStyle = RETRO.ink; c.fillRect(ix, y + h - plateH - 6, iw, plateH - 4);
-    ptext(c, ch ? ch.name.split(',')[0] : 'ALEATÓRIO', x + w / 2, y + h - plateH / 2 - 8, nameU, 'creamOut', 'center', iw - 16);
+    if (lockedChapter) {
+      ptext(c, 'BLOQUEADO', x + w / 2, y + h - 31, 2, 'silver', 'center', iw - 8);
+      ptext(c, `CAP. ${lockedChapter}`, x + w / 2, y + h - 13, 2, 'cream', 'center', iw - 8);
+    } else ptext(c, ch ? ch.name.split(',')[0] : 'ALEATÓRIO', x + w / 2, y + h - plateH / 2 - 8, nameU, 'creamOut', 'center', iw - 16);
   }
   if (cursor) {
     c.strokeStyle = RETRO.yellow; c.lineWidth = 4;

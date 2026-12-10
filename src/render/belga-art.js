@@ -30,8 +30,8 @@ export function belgaAttackArt(f) {
   if (i < 0) return null;
   const h = f.move.hits[i], key = f.moveKey;
   if (['2L', '2M', '3H', 'jM', 'throw'].includes(key)) return null;
-  const name = ['2H', '4S'].includes(key) ? 'fx-gancho'
-    : ['c2', '6M'].includes(key) ? 'fx-bate-estaca'
+  const name = ['2H', '4S', '5LLL'].includes(key) ? 'fx-gancho'
+    : ['c2', '6M', '5LL'].includes(key) ? 'fx-bate-estaca'
     : ['5L', 'jL'].includes(key) || (key === 'c1' && i === 0) ? 'fx-jab' : 'fx-direto';
   return { name, index: phase(f.sf - h.from, h.to - h.from + 1),
     box: { x: h.box.x + h.box.w * .75, y: -(h.box.y + h.box.h / 2), w: h.box.w, h: h.box.h, anchor: 'center' } };

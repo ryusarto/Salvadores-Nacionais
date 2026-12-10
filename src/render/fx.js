@@ -39,6 +39,10 @@ export function fxEvents(fx, st) {
   for (const e of st.events) {
     const sy = GY - (e.y || 0);
     const actor = st.f[e.side];
+    // These contacts already have their own illustrated layer. Keep hitstop,
+    // camera feedback and combat events; do not stack old procedural debris.
+    const illustratedImpact = actor?.ch.id === 'franco' && e.key === 'SA3'
+      || actor?.ch.id === 'trunks' && ['ambulance', 'mark'].includes(e.kind);
     if (e.t === 'transform') beginDjaboTransform(actor);
     for (const art of djaboEventArt(e, st)) fx.parts.push({ k: 'djabo', ...art, t: 0 });
     queueLaranjaoEvent(fx, e, st);
@@ -94,14 +98,21 @@ export function fxEvents(fx, st) {
     }
     if (e.t === 'move' && actor?.ch.id === 'dney' && e.key === '2S') layer('dney','recarga', actor.x, GY-actor.y-260, 70,70,22,actor.face);
     if (e.t === 'canvas' && st.f.some(f => f.ch.id === 'franco')) continue;
+    if (e.t === 'splat' && st.f.some(f => f.ch.id === 'franco')) {
+      // The legacy splat has no side. A confirmed SA3 hit in this batch has
+      // already queued tinta-impacto; isolated/replayed splats use that same art.
+      const contact = st.events.some(hit => hit.t === 'hit' && hit.key === 'SA3' && st.f[hit.side]?.ch.id === 'franco' && hit.x === e.x);
+      if (!contact) layer('franco', 'tinta-impacto', e.x, sy, 230);
+      continue;
+    }
     switch (e.t) {
       case 'hit': {
         const r = POWER[e.power] || 50;
-        if (!['ryuchi','zanata'].includes(actor?.ch.id)) fx.parts.push({ k: 'spark', x: e.x, y: sy, r: e.super ? 130 : r, t: 0, dur: 14, color: e.super ? '#fff' : e.power === 'L' ? '#ffe98a' : '#ffb13d', rot: Math.random() * 3 });
+        if (!illustratedImpact && !['ryuchi','zanata'].includes(actor?.ch.id)) fx.parts.push({ k: 'spark', x: e.x, y: sy, r: e.super ? 130 : r, t: 0, dur: 14, color: e.super ? '#fff' : e.power === 'L' ? '#ffe98a' : '#ffb13d', rot: Math.random() * 3 });
         fx.shake = Math.max(fx.shake, e.super ? 22 : r / 5);
         if (e.ctr) pop(fx, e.ctr === 'punish' ? 'PUNIÇÃO!' : 'CONTRA!', e.x, sy - 120, '#ff5a4a', 50);
         else if (e.power !== 'L' && e.power !== 'M' && !e.super) pop(fx, WORDS[fx.n++ % WORDS.length], e.x + 40, sy - 90, '#ffe14a', 58, 30);
-        if (!['ryuchi','zanata'].includes(actor?.ch.id)) for (let i = 0; i < 5; i++) fx.parts.push({ k: 'line', x: e.x, y: sy, a: Math.random() * 6.28, r: r, t: 0, dur: 12 });
+        if (!illustratedImpact && !['ryuchi','zanata'].includes(actor?.ch.id)) for (let i = 0; i < 5; i++) fx.parts.push({ k: 'line', x: e.x, y: sy, a: Math.random() * 6.28, r: r, t: 0, dur: 12 });
         break;
       }
       case 'block': if (!['ryuchi','zanata'].includes(actor?.ch.id)) fx.parts.push({ k: 'ring', x: e.x, y: sy, r: 46, t: 0, dur: 12, color: '#bfe6ff' }); fx.shake = Math.max(fx.shake, 3); break;
@@ -139,13 +150,12 @@ export function fxEvents(fx, st) {
       case 'strike':
         if (e.kind === 'ambulance') {
           // explosão da ambulância
-          fx.parts.push({ k: 'spark', x: e.x, y: GY - 120, r: 340, t: 0, dur: 26, color: '#ffb13d', rot: 0 }, { k: 'spark', x: e.x, y: GY - 160, r: 220, t: 0, dur: 20, color: '#fff3b0', rot: 0.4 });
-          for (let i = 0; i < 18; i++) fx.parts.push({ k: 'dust', x: e.x + (Math.random() - 0.5) * 260, y: GY - Math.random() * 200, vx: (Math.random() - 0.5) * 22, vy: -Math.random() * 12, r: 30 + Math.random() * 40, t: 0, dur: 40 + Math.random() * 20 });
+          // fx-explosao above owns the blast, including smoke and debris.
           pop(fx, 'KABUM!', e.x, GY - 420, '#ff3b30', 120, 70);
           fx.shake = Math.max(fx.shake, 30);
           fx.flash = 0.7;
         } else {
-          if (!(e.kind === 'coluna' && actor?.ch.id === 'djabo')) fx.parts.push({ k: 'column', x: e.x, t: 0, dur: 18 });
+          if (e.kind !== 'mark' && !(e.kind === 'coluna' && actor?.ch.id === 'djabo')) fx.parts.push({ k: 'column', x: e.x, t: 0, dur: 18 });
           fx.shake = Math.max(fx.shake, 16);
           fx.flash = 0.35;
         }

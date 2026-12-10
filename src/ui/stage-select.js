@@ -47,6 +47,6 @@ export function drawStageSelect(c, app, keys) {
   pwrap(stageName(id), 850, 5).forEach((line, i) => ptext(c, line, 1410, 775 + i * 54, 5, 'gold'));
   const box = stageConfirm;
   pixelBox(c, box.x, box.y, box.w, box.h, '#25184e', R.yellow, 5);
-  ptext(c, 'CONFIRMAR MAPA', box.x + box.w / 2, box.y + box.h / 2, 5, 'gold');
+  ptext(c, app.stageRoll ? 'SORTEANDO…' : 'CONFIRMAR MAPA', box.x + box.w / 2, box.y + box.h / 2, 5, 'gold');
   controlsHint(c, 1045, keys, 'CONFIRMAR MAPA');
 }

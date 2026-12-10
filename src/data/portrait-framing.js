@@ -88,6 +88,12 @@ export const PORTRAIT_FRAMING = {
   }
 };
 
+// Boss avatars use the full-resolution approved portrait, avoiding a second crop
+// of the old 256px thumbnail (which clipped hair and enlarged some faces).
+for (const id of ['zanata', 'chupetinha', 'pavanassi', 'fujao', 'pai-fujao', 'laranjao', 'djabo', 'djabo-demonio']) {
+  PORTRAIT_FRAMING['icon-' + id] = { ...PORTRAIT_FRAMING['portrait-' + id], source: 'portrait-' + id };
+}
+
 export const PORTRAIT_TARGETS = {
   portrait: { eye: .28, chin: .50 },
   icon: { eye: .42, chin: .73 },

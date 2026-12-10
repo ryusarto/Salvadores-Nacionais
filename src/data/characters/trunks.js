@@ -3,11 +3,11 @@ import { mv, bx, baseNormals, proj } from '../movekit.js';
 /**
  * TRUNKS — armadilhas e agarrões. Chuta e morde com super dentes.
  * Supers: A LIGAÇÃO (uma ambulância cai e explode) e LEGIÃO DE CÃES.
- * Mecânica: CHAMADA. Marca o chão onde o rival está; depois de 2,5 segundos
+ * Mecânica: CHAMADA. Marca o chão onde o rival está; depois de 2 segundos
  * um ataque cai naquele ponto. Só existe uma marca por vez: o jogo dele é
  * segurar ou empurrar o rival para dentro dela.
  */
-const MARK_DELAY = 150;
+const MARK_DELAY = 120;
 const hasMark = (st, f) => st.ents.some((e) => e.owner === f.side && e.kind === 'mark');
 const mark = (o = {}) => ({
   make: (st, f) => (hasMark(st, f) && !o.force ? null : proj({ kind: 'mark', behavior: 'strike', x: 0, y: 0, w: o.w || 220, h: 760, vx: 0, delay: o.delay ?? MARK_DELAY, life: 8, dmg: o.dmg ?? 1300, hitstun: 30, blockstun: 24, push: [0, 60], ginga: 1500, launch: [0, 30], kd: 'hard', stop: 14, juggle: 2, color: '#ffdf50', extra: { at_opponent: true, delay0: o.delay ?? MARK_DELAY } })),
@@ -33,7 +33,8 @@ const moves = {
     spawn: [{ at: 8, make: (st, f) => proj({ kind: 'ambulance', behavior: 'strike', x: 0, y: 0, w: 380, h: 900, vx: 0, delay: 26, life: 10, dmg: 2100, hitstun: 40, blockstun: 26, push: [0, 70], ginga: 2000, launch: [3, 32], kd: 'hard', stop: 18, juggle: 3, chip: 0.35, color: '#ff3b30', extra: { at_opponent: true, delay0: 26 } }) }],
     range: 1500, tags: ['super'] }),
   // Chama uma legião de cachorros que atravessa a tela.
-  SA3: mv({ name: 'Legião de Cães', btn: 'X', startup: 14, active: 40, recovery: 36, anim: ['call', 'call'], cost: { super: 3000 }, inv: [{ from: 1, to: 20, type: 'all' }],
+  // O primeiro cão entra no quadro 4: a antecipação declarada acompanha esse evento.
+  SA3: mv({ name: 'Legião de Cães', btn: 'X', startup: 3, active: 51, recovery: 36, anim: ['call', 'call'], cost: { super: 3000 }, inv: [{ from: 1, to: 20, type: 'all' }],
     spawn: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ at: 4 + i * 5, ...proj({ kind: 'dog', behavior: 'fly', x: -40 - (i % 3) * 50, y: i % 4 === 3 ? 120 : 0, w: 130, h: 100, vx: 27 + (i % 3) * 2, life: 110, dmg: i === 7 ? 1300 : 500, hitstun: 30, push: [15, 30], chip: 0.3, launch: i === 7 ? [14, 26] : null, kd: 'hard', color: '#a86f46' }) })),
     range: 1500, tags: ['super', 'big'] }),
 };
