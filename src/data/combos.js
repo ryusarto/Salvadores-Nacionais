@@ -11,7 +11,8 @@ export const COMBOS = {
     { name: 'Obra-Prima', steps: ['5M', '5H', 'SA3'], tip: 'Com 3 barras, o Flash cancela no super.' },
   ],
   belga: [
-    { name: 'Um-Dois-Três', steps: ['5L', '5L', '5M', '6S'], tip: 'Dois jabs, Médio e Direto de Esquerda.' },
+    { name: 'Um-Dois-Três', steps: ['5L', '5LL', '5M', '6S'], tip: 'Jab, Leve de novo para o Corpo, Médio e Direto de Esquerda.' },
+    { name: 'Três Batidas', steps: ['5L', '5LL', '5LLL'], tip: 'Aperte Leve três vezes: Jab, Corpo e Gancho Final. O fim derruba, mas fica aberto se for defendido.' },
     { name: 'Ritmo de Baile', steps: ['2M', '5H', 'c1'], tip: 'O Um-Dois sai com → ← + Leve.' },
     { name: 'Disco no Ar', steps: ['2H', 'sj', 'jL', 'jM', 'jH'], tip: 'Combo aéreo depois do Gancho.' },
     { name: 'Lado B', steps: ['5M', '5H', 'SA1'], tip: '↓ + Super solta o Disco Duplo.' },

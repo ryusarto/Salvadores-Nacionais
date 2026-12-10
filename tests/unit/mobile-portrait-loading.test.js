@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadComicUi } from '../../src/render/comic-ui.js';
 import { createMobileMenu } from '../../src/ui/mobile-menu.js';
 
-// Runs the real loader, pixel renderer and mobile adapter with inert DOM/canvas.
+// Runs the real loader, framed HQ renderer and mobile adapter with inert DOM/canvas.
 // Controlled decoding reproduces portrait-before-icon arrival without a browser.
 test('mobile fighter icon replaces a temporary portrait when its dedicated icon finishes decoding', async t => {
   const keys = ['document', 'OffscreenCanvas', 'innerHeight', 'innerWidth', 'Image'];
@@ -60,10 +60,10 @@ test('mobile fighter icon replaces a temporary portrait when its dedicated icon 
   await decoded(portraitUrl); paint();
   assert.equal(icon.hidden, false); assert.equal(image.hidden, true);
   assert.equal(icon.context.draws.length, 1);
-  assert.equal(icon.context.draws[0].context.draws[0].url, portraitUrl, 'first paint uses the available portrait fallback');
+  assert.equal(icon.context.draws[0].url, portraitUrl, 'first paint uses the available portrait fallback');
   await decoded(iconUrl); paint();
   assert.equal(icon.context.draws.length, 2, 'arrival of the dedicated icon must invalidate the mobile canvas');
-  assert.equal(icon.context.draws[1].context.draws[0].url, iconUrl, 'replacement comes from the dedicated icon');
+  assert.equal(icon.context.draws[1].url, iconUrl, 'replacement comes from the dedicated icon');
   paint(); paint();
   assert.equal(icon.context.draws.length, 2, 'unchanged ready artwork is not redrawn every frame');
   assert.equal(button.children.filter(child => child.className === 'mobile-fighter-icon').length, 1, 'loading does not duplicate canvases');

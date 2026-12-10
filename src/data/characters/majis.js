@@ -7,16 +7,16 @@ import { mv, bx, baseNormals, proj } from '../movekit.js';
  * Super: TERREMOTO — toca a guitarra e a vibração sacode o cenário inteiro.
  */
 const frost = (n = 1, freeze) => [{ t: 'frost', n, freeze }];
-const note = (o = {}) => proj({ kind: 'note', x: 120, y: 270, w: 70, h: 80, vx: 13, life: 46, dmg: 500, color: '#9df0ff', effects: frost(), extra: { art: 'fx-nota-sonica' }, ...o });
+const note = (o = {}) => proj({ kind: 'note', x: 120, y: 230, w: 96, h: 130, vx: 16, life: 50, dmg: 500, color: '#9df0ff', effects: frost(), extra: { art: 'fx-nota-sonica' }, ...o });
 
 const moves = {
   ...baseNormals({ reach: 1.16, speed: 1, anims: { L: 'swing', M: 'swing', H: 'swing', up: 'swingUp', over: 'swing' } }),
-  '5S': mv({ name: 'Riff', startup: 13, active: 1, recovery: 24, anim: ['castWind', 'cast'], spawn: [{ at: 13, ...note() }], range: 600, tags: ['zone', 'far'],
-    turbo: { spawn: [{ at: 11, ...note({ hits: 2, life: 74, vx: 15 }) }], range: 1000 } }),
-  '6S': mv({ name: 'Power Chord', startup: 16, active: 5, recovery: 24, box: bx(40, 170, 330, 270), dmg: 1000, push: [190, 150], effects: frost(), anim: ['swingWind', 'swing'], motion: [{ from: 6, to: 18, vx: 8 }], tags: ['mid', 'advance', 'far'],
-    turbo: { startup: 13, dmg: 1200, launch: [9, 20] } }),
+  '5S': mv({ name: 'Riff', startup: 11, active: 1, recovery: 21, anim: ['castWind', 'cast'], spawn: [{ at: 11, ...note() }], range: 850, tags: ['zone', 'far'],
+    turbo: { startup: 9, spawn: [{ at: 9, ...note({ hits: 2, life: 64, vx: 18, dmg: 500 }) }], range: 1200 } }),
+  '6S': mv({ name: 'Power Chord', startup: 14, active: 5, recovery: 23, box: bx(40, 170, 330, 270), dmg: 1050, hitstun: 24, push: [170, 150], effects: frost(), anim: ['swingWind', 'swing'], motion: [{ from: 6, to: 18, vx: 8 }], tags: ['mid', 'advance', 'far'],
+    turbo: { startup: 12, dmg: 1200, launch: [9, 20] } }),
   '2S': mv({ name: 'Onda Grave', startup: 15, active: 1, recovery: 22, crouch: true, anim: ['crouch', 'whipLow'], range: 520, tags: ['zone', 'low', 'far'],
-    spawn: [{ at: 15, ...proj({ kind: 'ice', behavior: 'trap', x: 420, y: 0, w: 210, h: 120, vx: 0, delay: 22, life: 150, dmg: 500, guard: 'low', color: '#aeeeff', effects: frost(), extra: { art: 'fx-onda-grave', artDelay: 22 } }) }],
+    spawn: [{ at: 15, ...proj({ kind: 'ice', behavior: 'trap', x: 420, y: 0, w: 240, h: 120, vx: 0, delay: 18, life: 120, dmg: 500, guard: 'low', color: '#aeeeff', effects: frost(), extra: { art: 'fx-onda-grave', artDelay: 18 } }) }],
     turbo: { spawn: [{ at: 12, ...proj({ kind: 'ice', behavior: 'trap', x: 0, y: 0, w: 240, h: 140, vx: 0, delay: 16, life: 170, dmg: 700, guard: 'low', color: '#aeeeff', effects: frost(), extra: { at_opponent: true, art: 'fx-onda-grave', artDelay: 16 } }) }], range: 1400 } }),
   '4S': mv({ name: 'Solo Ascendente', startup: 7, active: 6, recovery: 27, box: bx(0, 220, 230, 360), dmg: 1000, launch: [4, 29], effects: frost(), anim: ['swingWind', 'swingUp'], inv: [{ from: 3, to: 12, type: 'air' }], cancel: [], tags: ['antiair'],
     turbo: { dmg: 1300, inv: [{ from: 1, to: 12, type: 'strike' }] } }),

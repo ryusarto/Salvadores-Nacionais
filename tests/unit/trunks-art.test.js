@@ -72,7 +72,7 @@ test('the eight SA3 dogs, delayed marks and ambulance use their own art without 
   assert.equal(trunksEntityArt(dogs[0], 'chapuh'), null);
   for (const key of ['2S', 'SA1']) {
     const e = spawnEntity(st, f, trunks.moves[key].spawn[0]);
-    assert.equal(e.delay, key === '2S' ? 150 : 26);
+    assert.equal(e.delay, key === '2S' ? 120 : 26);
     assert.equal(trunksEntityArt(e, 'trunks').name, key === '2S' ? 'fx-marca' : 'ambulancia-queda');
     const age = e.age; trunksEntityArt(e, 'trunks'); assert.equal(e.age, age);
   }

@@ -29,12 +29,14 @@ export function trunksEntityArt(e, ownerId) {
 export function drawTrunksEntity(c, e, ownerId) {
   const art = trunksEntityArt(e, ownerId);
   if (!art) return false;
-  const ready = draw(c, art.name, art.index, art.box);
-  if (ready && e.kind === 'ambulance' && e.delay > 0) {
+  draw(c, art.name, art.index, art.box);
+  if (e.kind === 'ambulance' && e.delay > 0) {
     draw(c, 'fx-marca', phase(1 - e.delay / (e.delay0 || 26), 1),
       { x: e.x, y: SYS.GROUND_Y + 12, w: e.w, h: e.w * .4, anchor: 'bottom' });
   }
-  return ready;
+  // A registered Trunks helper owns its layer while loading as well.
+  // Returning false here used to expose the old primitive ambulance/dogs.
+  return true;
 }
 
 export function trunksAttackArt(f) {

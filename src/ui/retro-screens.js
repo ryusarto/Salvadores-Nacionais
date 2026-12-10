@@ -8,9 +8,10 @@
 import { HEROES, ALL } from '../data/characters/index.js';
 import { CHAPTERS } from '../data/story.js';
 import { currentChapter, nextChapter, tourComplete } from './story.js';
+import { isRivalLocked, rivalUnlockChapter } from './rivals.js';
 import {
-  RETRO as R, ptext, ptextWidth, pwrap, pixelIcon, pixelPortrait, navyBackground, pixelBox, playerTag, fighterCard,
-  drawLaurels, statPanel, drawWorldMap, paraFlag, mapPin, goldLogo, fireSwoosh, backdropSN,
+  RETRO as R, ptext, ptextWidth, pwrap, pixelIcon, pixelPortrait, navyBackground, pixelBox, playerTag, fighterCard, drawLockedPortrait,
+  drawLaurels, drawWorldMap, paraFlag, mapPin, goldLogo, fireSwoosh, backdropSN,
 } from '../render/retro-ui.js';
 
 const W = 1920, H = 1080;
@@ -26,14 +27,20 @@ const MODE_LABEL = { versus: 'VERSUS CPU', training: 'TREINO', tutorial: 'APREND
 export const TITLE_MENU = { x: 560, y: 610, w: 800, step: 74 };
 export const titleItem = (i) => ({ x: TITLE_MENU.x, y: TITLE_MENU.y + i * TITLE_MENU.step - 37, w: TITLE_MENU.w, h: TITLE_MENU.step });
 export const optionItem = (i) => ({ x: 360, y: 250 + i * 92 - 40, w: 1200, h: 80 });
-/** Molduras da grade de heróis: clássica (4×2 grande) ou do Modo História (menor, embaixo do mapa). */
+/** Shared card metrics keep both selection steps in the same visual system. */
+export const SELECTION_CARD = Object.freeze({ w: 180, h: 196, stepX: 196, stepY: 214, y: 490 });
+export function rosterCards(n, columns) {
+  const { w, h, stepX, stepY, y } = SELECTION_CARD;
+  const left = (W - (Math.min(n, columns) - 1) * stepX - w) / 2;
+  return Array.from({ length: n }, (_, i) => ({ x: left + i % columns * stepX, y: y + Math.floor(i / columns) * stepY, w, h }));
+}
+/** Story retains its map layout; versus uses four columns and the shared cards. */
 export function heroCards(story) {
-  return HEROES.map((_, i) => story
-    ? { x: 560 + (i % 4) * 205, y: 505 + Math.floor(i / 4) * 228, w: 190, h: 172 }
-    : { x: 430 + (i % 4) * 270, y: 150 + Math.floor(i / 4) * 326, w: 250, h: 290 });
+  return story ? HEROES.map((_, i) => ({ x: 560 + i % 4 * 205, y: 505 + Math.floor(i / 4) * 228, w: 190, h: 172 }))
+    : rosterCards(HEROES.length, 4);
 }
 export const FOE_GRID = 8;
-export const foeCards = (n) => Array.from({ length: n }, (_, i) => ({ x: 325 + (i % FOE_GRID) * 160, y: 160 + Math.floor(i / FOE_GRID) * 292, w: 150, h: 240 }));
+export const foeCards = n => rosterCards(n, FOE_GRID);
 export const chapterBox = (i) => ({ x: 22 + i * 265, y: 682, w: 255, h: 188 });
 
 // ───────────────────────────── peças ─────────────────────────────
@@ -56,38 +63,6 @@ export function controlsHint(c, y, keys, okLabel = 'CONFIRMAR', backLabel = 'VOL
     }
     x += widthOf(p);
   }
-}
-
-/** Faixa "1P FRANCO" com o painel de atributos embaixo (lado esquerdo ou direito). */
-function playerPanel(c, side, label, ch, color, extra) {
-  const right = side === 1;
-  const x = right ? 1565 : 15;
-  const y = 712;
-  const tagW = ptextWidth(label, 5) + 40;
-  const bx = right ? 1905 - 340 : 15;
-  // faixa do nome
-  const name = ch ? ch.name.split(',')[0] : 'ALEATÓRIO';
-  const nameW = Math.min(300, ptextWidth(name, 5) + 40);
-  const total = tagW + nameW - 6;
-  const tx = right ? 1905 - total : x + 4;
-  c.fillStyle = R.yellow; c.fillRect(tx + tagW - 14, y + 4, nameW + 8, 54);
-  c.fillStyle = color; c.fillRect(tx + tagW - 10, y + 8, nameW, 46);
-  ptext(c, name, tx + tagW - 10 + nameW / 2, y + 31, 5, 'gold', 'center', nameW - 20);
-  playerTag(c, label, tx, y, color);
-  statPanel(c, ch, bx, y + 72, color);
-  if (extra) ptext(c, extra, right ? 1905 : 15, y - 22, 3, 'dim', right ? 'right' : 'left', 600);
-}
-
-/** Painel de informação do lutador (modos de um jogador, lado direito). */
-function infoPanel(c, ch, label) {
-  const x = 1565, y = 712;
-  playerTag(c, label, 1905 - (ptextWidth(label, 5) + 40), y, '#8a5a00', 5);
-  pixelBox(c, x, y + 72, 340, 156, '#000', R.yellow, 6);
-  pixelBox(c, x + 6, y + 78, 328, 144, '#000', '#3a2a00', 2);
-  ptext(c, ch.style.toUpperCase(), x + 22, y + 104, 3, 'gold', 'left', 296);
-  ptext(c, ch.mechName, x + 22, y + 136, 3, 'cyan', 'left', 296);
-  ptext(c, 'SUPER:', x + 22, y + 168, 3, 'cream', 'left');
-  ptext(c, ch.moves.SA3?.name || '', x + 22, y + 198, 3, 'yellow', 'left', 296);
 }
 
 // ───────────────────────────── título ─────────────────────────────
@@ -116,13 +91,7 @@ function title(c, a, menu, keys) {
   void keys;
 }
 
-// ──────────────────── seleção clássica (fundo preto) ────────────────────
-function classicFrame(c, heading) {
-  c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
-  drawLaurels(c, 110, 1590, 200);
-  ptext(c, heading, W / 2, 66, 6, 'gold');
-}
-
+// ─────────────────────── seleção de lutadores ───────────────────────
 /** Convite para o segundo jogador entrar no VS. */
 function joinHint(c, a, y) {
   if (!blink(a, 45, 70)) return;
@@ -132,52 +101,78 @@ function joinHint(c, a, y) {
   ptext(c, label.slice(4), W / 2 + 10, y, 4, 'blue');
 }
 
-/** Um jogador escolhendo (Versus CPU, Treino, Aprender a lutar). */
+/** Both selection steps share the header, previews, cards and footer. */
+function selectionFrame(c, heading) {
+  c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+  c.save(); c.globalAlpha = .65;
+  drawLaurels(c, -60, 1760, 465);
+  c.restore();
+  ptext(c, heading, W / 2, 65, 6, 'gold');
+}
+function selectionPreview(c, ch, right, label, { lockedChapter = 0, pending = false, detail } = {}) {
+  const x = right ? 1540 : 100, textX = right ? 1498 : 422;
+  const align = right ? 'right' : 'left';
+  pixelBox(c, x, 130, 280, 300, '#0d0b16', R.cream, 4);
+  if (lockedChapter) drawLockedPortrait(c, x + 8, 138, 264, 284);
+  else if (ch) pixelPortrait(c, ch.id, x + 8, 138, 264, 284, faceFlip(ch.id, right ? -1 : 1));
+  else ptext(c, '?', x + 140, 280, 14, 'gold');
+  ptext(c, label, textX, 170, 3, right ? 'cyan' : 'red', align);
+  ptext(c, lockedChapter ? 'BLOQUEADO' : pending ? 'RIVAL' : ch?.name.split(',')[0] || 'ALEATÓRIO', textX, 225, 5, 'cream', align, 470);
+  const style = lockedChapter ? `CONCLUA O CAPÍTULO ${lockedChapter}` : pending ? 'ESCOLHA NA PRÓXIMA ETAPA' : ch?.style.toUpperCase() || 'QUALQUER RIVAL';
+  pwrap(style, 430, 3).slice(0, 2).forEach((line, i) => ptext(c, line, textX, 285 + i * 32, 3, 'silver', align));
+  ptext(c, lockedChapter ? 'NO MODO HISTÓRIA' : detail || ch?.mechName || 'ESCOLHA SURPRESA', textX, 372, 3, 'gold', align, 430);
+}
+function selectionFooter(c, a, keys, caption, okLabel = 'CONFIRMAR', backLabel = 'VOLTAR') {
+  ptext(c, caption, W / 2, 453, 2, 'cream');
+  if (a.mode === 'versus') joinHint(c, a, 955);
+  controlsHint(c, 1030, keys, okLabel, backLabel);
+}
+
+/** Protagonist selection: same compact cards and preview panels as rival selection. */
 function selectClassic(c, a, keys) {
-  classicFrame(c, 'ESCOLHA SEU LUTADOR');
-  const cards = heroCards(false);
-  HEROES.forEach((ch, i) => { const sel = i === a.hero; fighterCard(c, ch, cards[i].x, cards[i].y, cards[i].w, cards[i].h, { cursor: sel ? R.red : null, nameU: 5 }); });
-  const cur = cards[a.hero];
-  if (blink(a, 50)) playerTag(c, '1P', cur.x - 14, cur.y - 34, R.red, 6);
-  const ch = HEROES[a.hero];
-  playerPanel(c, 0, '1P', ch, R.red);
-  infoPanel(c, ch, MODE_LABEL[a.mode] || 'VERSUS');
-  if (a.mode === 'versus') joinHint(c, a, 880);
-  controlsHint(c, 1010, keys);
-}
-
-/** Só os rivais liberados ocupam lugares na grade, sem cartões de chefes ocultos. */
-function selectFoe(c, a, keys, foes) {
-  classicFrame(c, 'ESCOLHA O RIVAL');
-  const cards = foeCards(foes.length);
-  foes.forEach((ch, i) => { const sel = i === a.foeCur; fighterCard(c, ch, cards[i].x, cards[i].y, cards[i].w, cards[i].h, { cursor: sel ? R.blue : null, nameU: 3, plate: true }); if (ch?.boss) ptext(c, 'CHEFE', cards[i].x + cards[i].w / 2, cards[i].y + 26, 2, 'red'); });
-  const cur = cards[a.foeCur];
-  if (blink(a, 50)) playerTag(c, a.mode === 'training' ? 'TREINO' : 'CPU', cur.x + cur.w - 120, cur.y - 34, R.blue, 5);
-  playerPanel(c, 0, '1P', HEROES[a.hero], R.red);
-  playerPanel(c, 1, a.mode === 'training' ? 'TREINO' : 'CPU', foes[a.foeCur], R.blue);
-  const rival = foes[a.foeCur];
-  ptext(c, rival ? `${rival.style.toUpperCase()} • ${rival.mechName}` : 'SORTEIO ENTRE OS LUTADORES LIBERADOS', W / 2, 735, 4, 'silver', 'center', 1100);
-  if (rival) pwrap(rival.mechDesc.toUpperCase(), 1080, 3).slice(0, 3).forEach((l, i) => ptext(c, l, W / 2, 790 + i * 36, 3, 'cream'));
-  ptext(c, 'DERROTE CHEFES NA HISTÓRIA PARA LIBERÁ-LOS AQUI', W / 2, 920, 3, 'blue');
-  if (a.mode === 'versus') joinHint(c, a, 960);
-  controlsHint(c, 1010, keys);
-}
-
-/** Dois jogadores, cada um com o seu cursor. */
-function select2(c, a, keys, srcName) {
-  classicFrame(c, 'ESCOLHAM SEUS LUTADORES');
+  selectionFrame(c, 'ESCOLHA SEU LUTADOR');
+  selectionPreview(c, HEROES[a.hero], false, '1P');
+  selectionPreview(c, null, true, MODE_LABEL[a.mode] || 'VERSUS', { pending: true, detail: 'SEU LUTADOR PRIMEIRO' });
+  ptext(c, 'VS', W / 2, 258, 8, 'gold');
   const cards = heroCards(false);
   HEROES.forEach((ch, i) => {
-    const p1 = i === a.hero, p2 = i === a.hero2;
-    fighterCard(c, ch, cards[i].x, cards[i].y, cards[i].w, cards[i].h, { cursor: p1 ? R.red : p2 ? R.blue : null, nameU: 5 });
+    const b = cards[i];
+    fighterCard(c, ch, b.x, b.y, b.w, b.h, { cursor: i === a.hero ? R.red : null, nameU: 3, quiet: true });
   });
-  const c1 = cards[a.hero], c2 = cards[a.hero2];
-  if (!a.ready[0] || blink(a, 50)) playerTag(c, '1P', c1.x - 14, c1.y - 34, R.red, 6);
-  if (!a.ready[1] || blink(a, 50)) playerTag(c, '2P', c2.x + c2.w - 120, c2.y - 34, R.blue, 6);
-  playerPanel(c, 0, '1P', HEROES[a.hero], R.red, srcName(a.slots[0]));
-  playerPanel(c, 1, '2P', HEROES[a.hero2], R.blue, srcName(a.slots[1]));
-  for (const side of [0, 1]) if (a.ready[side]) ptext(c, 'PRONTO!', side ? 1735 : 185, 640, 6, side ? 'cyan' : 'gold');
-  controlsHint(c, 1010, keys, 'CONFIRMAR', 'DESFAZER');
+  selectionFooter(c, a, keys, 'ESCOLHA SEU SALVADOR');
+}
+
+/** Complete roster with anonymous locks until each campaign chapter is cleared. */
+function selectFoe(c, a, keys, foes) {
+  selectionFrame(c, 'ESCOLHA O RIVAL');
+  const rival = foes[a.foeCur];
+  selectionPreview(c, HEROES[a.hero], false, '1P');
+  selectionPreview(c, rival, true, a.mode === 'training' ? 'TREINO' : rival?.boss ? 'CPU • CHEFE' : 'CPU', {
+    lockedChapter: isRivalLocked(rival, a.progress) ? rivalUnlockChapter(rival) : 0,
+  });
+  ptext(c, 'VS', W / 2, 258, 8, 'gold');
+  const cards = foeCards(foes.length);
+  foes.forEach((ch, i) => {
+    const b = cards[i];
+    fighterCard(c, ch, b.x, b.y, b.w, b.h, { cursor: i === a.foeCur ? R.red : null, nameU: 3, quiet: true, lockedChapter: isRivalLocked(ch, a.progress) ? rivalUnlockChapter(ch) : 0 });
+  });
+  selectionFooter(c, a, keys, 'SALVADORES E CHEFES');
+}
+
+/** Local versus uses the same selection chrome with two independent cursors. */
+function select2(c, a, keys, srcName) {
+  selectionFrame(c, 'ESCOLHAM SEUS LUTADORES');
+  selectionPreview(c, HEROES[a.hero], false, '1P', { detail: a.ready[0] ? 'PRONTO!' : srcName(a.slots[0]) });
+  selectionPreview(c, HEROES[a.hero2], true, '2P', { detail: a.ready[1] ? 'PRONTO!' : srcName(a.slots[1]) });
+  ptext(c, 'VS', W / 2, 258, 8, 'gold');
+  const cards = heroCards(false);
+  HEROES.forEach((ch, i) => {
+    const b = cards[i], p1 = i === a.hero, p2 = i === a.hero2;
+    fighterCard(c, ch, b.x, b.y, b.w, b.h, { cursor: p1 ? R.red : p2 ? R.blue : null, nameU: 3, quiet: true });
+    if (p1) playerTag(c, '1P', b.x + 2, b.y + 6, R.red, 2);
+    if (p2) playerTag(c, '2P', b.x + b.w - 62, b.y + 6, R.blue, 2);
+  });
+  selectionFooter(c, a, keys, 'CADA JOGADOR ESCOLHE SEU SALVADOR', 'CONFIRMAR', 'DESFAZER');
 }
 
 // ─────────────────── Modo História (fundo azul + mapa) ───────────────────

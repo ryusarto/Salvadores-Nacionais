@@ -1,4 +1,4 @@
-// UI regression in Chromium. Combat result injection below tests unlock boundaries, not player skill/balance.
+// UI regression in Chromium. Combat result injection below tests campaign persistence, not player skill/balance.
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -36,10 +36,11 @@ async function exitFight(p, touch = false) {
   await p.waitForFunction(() => __app.paused);
   await click(p, 'pause-6'); await screen(p, 'title');
 }
-async function rivals(p, count, unlocked = []) {
+async function rivals(p, count = 16, unlocked = []) {
   const names = await p.locator('[data-action^="pick-"] .menu-button-text').allTextContents();
   assert.equal(names.length, count);
-  assert.deepEqual(await p.evaluate(() => __app.foes.filter(ch => ch?.boss).map(ch => ch.id)), unlocked);
+  assert.equal(await p.locator('[data-action^="pick-"][data-locked="true"]').count(), 7 - unlocked.length);
+  for (const id of unlocked) assert.ok(await p.evaluate(id => __app.foes.some((ch, i) => ch?.id === id && document.querySelector(`[data-action="pick-${i}"]`)?.dataset.locked === 'false'), id));
   if (!unlocked.length) assert.ok(!names.some(name => /ZANATA|CHUPETINHA|PAVANASSI|FUJÃO|LARANJÃO|DJABO/.test(name)), names.join(','));
 }
 async function storyPages(p, from) {
@@ -67,7 +68,7 @@ try {
   p.on('pageerror', error => errors.push(error.message)); p.on('request', request => requests.push(request.url()));
   await p.goto(base); await p.waitForFunction(() => __app?.frame > 5 && !document.getElementById('loading'));
   await click(p, 'versus'); await screen(p, 'select'); await click(p, 'confirm-selection'); await screen(p, 'selectFoe');
-  await rivals(p, 9); await click(p, 'pick-1'); await click(p, 'confirm-selection'); await screen(p, 'selectStage');
+  await rivals(p, 16); await click(p, 'pick-1'); await click(p, 'confirm-selection'); await screen(p, 'selectStage');
   assert.equal(await p.locator('[data-action^="stage-"]').count(), 8);
   for (const id of ['belem', 'palco', 'banheiros', 'aeroporto', 'mansao', 'washington', 'inferno', 'random']) {
     await click(p, `stage-${id}`);
@@ -75,12 +76,12 @@ try {
   }
   await assertOnlyLoadedArenas(p,['belem']);
   await click(p, 'stage-washington'); await p.screenshot({ path: `${output}/desktop-maps.png` });
-  await click(p, 'back'); await screen(p, 'selectFoe'); await rivals(p, 9);
+  await click(p, 'back'); await screen(p, 'selectFoe'); await rivals(p, 16);
   await click(p, 'confirm-selection'); await screen(p, 'selectStage');
   await fightOn(p, 'washington'); assert.equal(await p.evaluate(() => __app.foe.id), 'belga');
   await p.waitForFunction(() => __stageArtStatus('washington').ready);
   await assertOnlyLoadedArenas(p,['belem','washington']);
-  await exitFight(p); checks.push('fresh save hides all bosses; seven maps/random and lazy preview; selected arena/audio independent of rival');
+  await exitFight(p); checks.push('fresh save shows seven locked boss silhouettes; seven maps/random and lazy preview; selected arena/audio independent of rival');
   await chooseRival(p, 'training'); await fightOn(p, 'inferno');
   await p.keyboard.press('Enter'); await p.waitForFunction(() => __app.paused);
   await click(p, 'pause-5'); await p.waitForFunction(() => !__app.paused && __app.st.phase === 'fight');
@@ -101,15 +102,15 @@ try {
   await p.reload(); await p.waitForFunction(() => __app?.frame > 5 && !document.getElementById('loading'));
   for (const mode of ['versus', 'training']) {
     await click(p, mode); await screen(p, 'select'); await click(p, 'confirm-selection'); await screen(p, 'selectFoe');
-    await rivals(p, 10, ['zanata']);
+    await rivals(p, 16, ['zanata']);
     assert.ok(await p.locator('[data-action="pick-8"]').textContent().then(text => text.includes('ZANATA')));
     await click(p, 'back'); await screen(p, 'select'); await click(p, 'back'); await screen(p, 'title');
   }
-  checks.push('campaign victory unlocks only Zanata in both selectors and survives reload; campaign keeps its chapter arena');
+  checks.push('campaign victory records one completed chapter and survives reload; only the defeated boss becomes available; campaign keeps its chapter arena');
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, storageState: await context.storageState() });
   const m = currentPage = await mobile.newPage(); m.setDefaultTimeout(90000); m.on('pageerror', error => errors.push(error.message));
   await m.goto(base); await m.waitForFunction(() => __app?.frame > 5 && !document.getElementById('loading'));
-  await click(m, 'training'); await screen(m, 'select'); await click(m, 'confirm-selection'); await screen(m, 'selectFoe'); await rivals(m, 10, ['zanata']);
+  await click(m, 'training'); await screen(m, 'select'); await click(m, 'confirm-selection'); await screen(m, 'selectFoe'); await rivals(m, 16, ['zanata']);
   await m.screenshot({ path: `${output}/mobile-unlocked-rival.png` });
   await click(m, 'pick-8'); await click(m, 'confirm-selection'); await screen(m, 'selectStage');
   await click(m, 'stage-aeroporto');
@@ -120,7 +121,7 @@ try {
   await m.setViewportSize({ width: 844, height: 390 }); await m.screenshot({ path: `${output}/mobile-maps-landscape.png` });
   await m.locator('[data-action="confirm-stage"]').tap(); await m.waitForFunction(() => __app.screen === 'fight' && __app.st.phase === 'fight');
   assert.equal(await m.evaluate(() => __app.stageId), 'aeroporto'); assert.equal(await m.evaluate(() => __app.foe.id), 'zanata');
-  await exitFight(m, true); checks.push('mobile portrait/landscape map chooser, boss unlock UI, touch confirm and selected arena in training');
+  await exitFight(m, true); checks.push('mobile portrait/landscape map chooser, full boss roster UI, touch confirm and selected arena in training');
   assert.deepEqual(errors, []);
   await writeFile(`${output}/result.json`, JSON.stringify({ passed: true, checks, errors, combatOutcome: 'injected victory; does not certify gameplay balance', physicalMobile: false }, null, 2));
   console.log(JSON.stringify({ passed: true, checks, errors }));

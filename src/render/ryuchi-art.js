@@ -24,8 +24,37 @@ export function ryuchiAttackArt(f){
  const name=scream?(key==='SA3'?'fx-agudo-final':'fx-agudo'):key==='c2'?'fx-estocada':['2H','4S'].includes(key)?'fx-lua':'fx-corte';
  return{name,index:phase(f.sf-h.from,h.to-h.from+1),box:{x:scream?0:h.box.x+h.box.w/2,y:scream?-h.box.h/2:-(h.box.y+h.box.h/2),w:h.box.w,h:h.box.h,anchor:'center'}};
 }
+/** Sonic fronts use the same authored contact boxes as combat, in local fighter space.
+ * Code-native ink ellipses stay crisp across a 3000px wave instead of enlarging a 500px sprite.
+ */
+export function ryuchiSonicFronts(f) {
+ if(f.ch.id!=='ryuchi'||f.state!=='attack'||f.moveKey!=='SA3'||!f.move)return [];
+ return f.move.hits.flatMap((h,i)=>{
+  const age=f.sf-h.from;
+  if(age<0||f.sf>h.to+5)return [];
+  return [{radius:h.box.w/2,height:h.box.h,alpha:f.sf<=h.to?1:Math.max(0,1-(f.sf-h.to)/6),final:i===f.move.hits.length-1}];
+ });
+}
+function drawSonicFronts(c,f) {
+ c.save();
+ if(f.sf<=f.move.startup){
+  const p=f.sf/Math.max(1,f.move.startup);
+  c.globalAlpha=.35+.65*p;c.strokeStyle='#d2edf8';c.lineWidth=5;
+  c.beginPath();c.ellipse(0,-390,35+45*p,30+35*p,0,0,Math.PI*2);c.stroke();
+ }
+ for(const front of ryuchiSonicFronts(f)){
+  c.globalAlpha=front.alpha;
+  for(const factor of [.66,.83,1]){
+   c.beginPath();c.ellipse(0,-front.height/2,front.radius*factor,front.height*.48*factor,0,0,Math.PI*2);
+   c.strokeStyle='#121a2b';c.lineWidth=front.final?15:11;c.stroke();
+   c.strokeStyle=front.final?'#fff7d0':'#d2edf8';c.lineWidth=front.final?8:5;c.stroke();
+  }
+ }
+ c.restore();
+}
 export function drawRyuchiAttack(c,f){
  if(f.ch.id!=='ryuchi'||f.state!=='attack')return false;
+ if(f.moveKey==='SA3'){drawSonicFronts(c,f);return true;}
  const a=ryuchiAttackArt(f);if(a)draw(c,a,f.face<0,true);
  return true; // Own the layer even while lazy art loads; never add legacy trails.
 }
