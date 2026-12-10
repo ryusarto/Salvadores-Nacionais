@@ -21,7 +21,7 @@ try{
   await tap('pick-0');await tap('confirm-selection');await p.waitForFunction(()=>__app.screen==='selectStage');await tap('stage-belem');await tap('confirm-stage');
   await p.waitForFunction(()=>__app.screen==='fight'&&__app.st.phase==='fight');
   await p.evaluate(()=>{const a=__app;cancelAnimationFrame(a.raf);a.dummy=0;});
-  await p.evaluate(installSpriteDrawCapture,{drawsKey:'__heroDraws',compositesKey:'__heroCompositedLayers',renderWidth:768});
+  await p.evaluate(installSpriteDrawCapture,{drawsKey:'__heroDraws',compositesKey:'__heroCompositedLayers',renderWidths:[...new Set([768,...Object.values(HERO_ART_ACTIONS[id]||{}).flatMap(facings=>Object.values(facings).map(item=>768*item.runtimeScale))])]});
   const files=(await fs.readdir('production/sprites/final/'+id)).filter(f=>f.endsWith('.webp')&&!f.startsWith('__first-')).sort();
   for(const file of files){
    const action=file.slice(0,-5),authored=HERO_ART_ACTIONS[id]?.[action]?.right,pack=authored?.pack||id,meta=await sharp('production/sprites/final/'+pack+'/'+file).metadata(),frames=meta.width/meta.height;
@@ -34,18 +34,18 @@ try{
     a.render();
    },action);
    await p.waitForFunction(({pack,action})=>{__app.render();return __spriteLoadStatus(pack)[action]==='decoded';},{pack,action});
-   const seen=await p.evaluate(({action,cell,width})=>{
+   const seen=await p.evaluate(({action,cell,width,renderWidth})=>{
     const a=__app,f=a.st.f[0],indices=new Set(),sizes=new Set(),duration=f.move?.total||80;let layerDraws=0;
     for(let sf=0;sf<duration;sf++){
      f.sf=sf;f.stun=Math.max(0,24-sf);if(action==='pulo'||action==='dano-no-ar')f.vy=36-sf*72/(duration-1);
      window.__heroDraws=[];window.__heroCompositedLayers.clear();a.render();
-     for(const d of __heroDraws)if(d.cell===cell&&d.sourceWidth===width){
+     for(const d of __heroDraws)if(d.cell===cell&&d.sourceWidth===width&&Math.abs(d.width-renderWidth)<.001){
       if(d.layer&&!window.__heroCompositedLayers.has(d.layer))throw Error(action+' body layer never reached the game canvas');
       if(d.layer)layerDraws++;indices.add(d.index);sizes.add(d.width+','+d.height);
      }
     }
     return {indices:[...indices].sort((a,b)=>a-b),sizes:[...sizes],layerDraws};
-   },{action,cell:meta.height,width:meta.width});
+   },{action,cell:meta.height,width:meta.width,renderWidth:768*(authored?.runtimeScale||1)});
    const expected=Array.from({length:frames},(_,i)=>i).filter(i=>!(id==='dney'&&action==='agachar'&&i===3));
    assert.deepEqual(seen.indices,expected,id+'/'+action);assert.deepEqual(seen.sizes,[Array(2).fill(768*(authored?.runtimeScale||1)).join(',')],id+'/'+action+' fixed destination scale');scenes.push({id,action,frames,pack,...seen});
    if(action==='golpe-blindado')assert.ok(seen.layerDraws>0,id+' armored drawings were observed and composited');
@@ -56,7 +56,7 @@ try{
   if(nativeIdle){
    await p.evaluate(()=>{const a=__app,f=a.st.f[0];Object.assign(f,{state:'idle',sf:0,face:-1,alt:false,y:0,move:null,moveKey:null});a.render();});
    await p.waitForFunction(pack=>{__app.render();return __spriteLoadStatus(pack).parado==='decoded';},nativeIdle.pack);
-   const seen=await p.evaluate(()=>{const a=__app,f=a.st.f[0],indices=new Set(),sizes=new Set();for(let sf=0;sf<80;sf++){f.sf=sf;__heroDraws=[];__heroCompositedLayers.clear();a.render();for(const d of __heroDraws)if(d.sourceWidth===9216&&d.cell===768){if(d.layer&&!__heroCompositedLayers.has(d.layer))throw Error('Native left idle never composited');indices.add(d.index);sizes.add(d.width+','+d.height);}}return{indices:[...indices].sort((a,b)=>a-b),sizes:[...sizes]};});
+   const seen=await p.evaluate(renderWidth=>{const a=__app,f=a.st.f[0],indices=new Set(),sizes=new Set();for(let sf=0;sf<80;sf++){f.sf=sf;__heroDraws=[];__heroCompositedLayers.clear();a.render();for(const d of __heroDraws)if(d.sourceWidth===9216&&d.cell===768&&Math.abs(d.width-renderWidth)<.001){if(d.layer&&!__heroCompositedLayers.has(d.layer))throw Error('Native left idle never composited');indices.add(d.index);sizes.add(d.width+','+d.height);}}return{indices:[...indices].sort((a,b)=>a-b),sizes:[...sizes]};},768*nativeIdle.runtimeScale);
    assert.deepEqual(seen.indices,Array.from({length:12},(_,i)=>i),id+' native left idle');
    assert.deepEqual(seen.sizes,[Array(2).fill(768*nativeIdle.runtimeScale).join(',')]);
    await p.screenshot({path:path.join(out,id+'-native-left-idle.png')});
