@@ -93,7 +93,7 @@ for (const [id, pack] of Object.entries(stagePacks)) {
 
 const out = await build({ entryPoints: ['src/main.js'], bundle: true, format: 'iife', minify: process.argv.includes('--min'), write: false, target: 'es2020' });
 const js = `window.__SPRITES=${JSON.stringify(sprites)};window.__SPRITEPOSTERS=${JSON.stringify(spritePosters)};window.__STAGEPOSTERS=${JSON.stringify(stagePosters)};window.__STAGEPACKS=${JSON.stringify(stagePacks)};window.__COMIC_UI=${JSON.stringify(uiPack)};\n${out.outputFiles[0].text}`.replace(/<\/script>/g, '<\\/script>');
-const html = readFileSync('src/index.html', 'utf8').replace('/*__BUNDLE__*/', () => js);
+const html = readFileSync('src/index.html', 'utf8').replace('/*__ARCADE_SKIN__*/', () => readFileSync('src/ui/arcade-skin.css', 'utf8')).replace('/*__BUNDLE__*/', () => js);
 mkdirSync(dirname(outFile), { recursive: true });
 writeFileSync(outFile, html);
 if(arg('asset-list',''))writeFileSync(arg('asset-list',''),JSON.stringify([...assetList].sort(),null,2)+'\n');

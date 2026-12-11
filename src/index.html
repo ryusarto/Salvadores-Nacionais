@@ -33,8 +33,7 @@
   .tb-s { border-color: rgba(255,207,42,.9); color: #ffe14a; }
   .tb-x { border-color: rgba(255,122,46,.9); color: #ffb37a; }
   #tpause { top: 2vh; left: max(1.5vw, env(safe-area-inset-left)); width: 11vh; height: 8vh; border-radius: 2vh; border: 2px solid rgba(255,255,255,.4); background: rgba(0,0,0,.35); color: #fff; font: 900 3vh Arial, sans-serif; }
-  #rotate { display: none; inset: 0; background: #12080c; color: #ffcf2a; font-size: 7vw; align-items: center; justify-content: center; text-align: center; padding: 8vw; font-style: italic; }
-  @media (orientation: portrait) { .touch body[data-screen="fight"][data-paused="false"] #rotate { display: flex; } }
+
   /* Carregamento no mesmo visual clássico dos menus: fundo preto, letras de pixel douradas e barra em blocos. */
   #loading {position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vmin;background:#000;}
   #loading canvas {display:block;image-rendering:pixelated;image-rendering:crisp-edges;}
@@ -64,7 +63,6 @@
   #training-tools {position:fixed;top:15vh;left:22%;right:22%;display:flex;gap:4px;justify-content:center;}
   #training-tools button,#lesson-panel button {min-height:44px;background:#f4e9c9;color:#17131b;border:2px solid #17131b;font:14px SNComic,Arial,sans-serif;padding:4px 8px;}
   #lesson-panel {position:fixed;left:18%;right:18%;top:14vh;background:#17131b;color:#f4e9c9;font:14px Arial,sans-serif;padding:8px;display:flex;align-items:center;gap:8px;}
-  #rotate {z-index:30;pointer-events:auto;}
   .large-buttons {--touch-size:17vh;}
   .left-handed #dpad {left:auto;right:3vw;}
   .left-handed #btns {right:auto;left:2.5vw;}
@@ -104,7 +102,7 @@
     position:relative;left:auto!important;top:auto!important;opacity:1;width:100%!important;height:auto!important;
     min-width:0;min-height:52px;padding:10px 12px;border:2px solid #526be1;border-radius:0;
     background:#070c39;color:#f2e6c4;display:flex;align-items:center;justify-content:center;gap:8px;
-    box-shadow:inset 0 0 0 2px #020517;font:inherit;touch-action:pan-y;-webkit-tap-highlight-color:transparent;
+    box-shadow:inset 0 0 0 2px #020517;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   }
   .touch #accessible-menu button:active {background:#202d85;}
   .touch #accessible-menu button[aria-pressed="true"] {border-color:#ffd848;background:#25184e;box-shadow:inset 0 0 0 2px #63321b;}
@@ -188,6 +186,75 @@
   }
   .tb.tb-t {width:100%;height:44px;min-height:44px;transform:none;}
   .touch #sound {display:none;}
+
+  #touch #training-tools {display:block;z-index:2;}
+  #training-tools summary {box-sizing:border-box;min-height:44px;padding:12px 10px;border:2px solid #857090;border-radius:12px;background:#20172be8;color:#fff3d4;font:700 12px Arial,sans-serif;cursor:pointer;touch-action:manipulation;list-style:none;}
+  #training-tools summary::-webkit-details-marker {display:none;}
+  #training-tools>div {display:flex;gap:5px;padding-top:6px;}
+  /* Mobile arcade: readable instruments, tactile buttons and a separate portrait deck. */
+  html.touch, .touch body {height:100%;height:100dvh;touch-action:none;}
+  .touch button {touch-action:manipulation;}
+  #touch {touch-action:none;}
+  #mobile-hud,#arcade-caption {display:none;pointer-events:none;}
+  #touch .tb {box-sizing:border-box;transform:none;border:2px solid #f5e6bc;border-radius:50%;background:radial-gradient(circle at 36% 25%,#51495b,#201a2b 75%);box-shadow:0 4px 0 #08060d,inset 0 0 0 3px #ffffff12;color:#fff6dc;font:800 clamp(10px,2.5vh,14px)/1 Arial,sans-serif;text-shadow:0 1px 2px #000;transition:transform 60ms;}
+  #touch .tb-g {border-color:#62e8d4;background:radial-gradient(circle at 35% 25%,#245b60,#102e36);color:#b1fff0;}
+  #touch .tb-s {border-color:#ffc94d;background:radial-gradient(circle at 35% 25%,#8b5122,#462417);color:#fff0b2;}
+  #touch .tb-x {border-color:#ff8b89;background:radial-gradient(circle at 35% 25%,#78314a,#391c31);color:#ffdce2;}
+  #touch .tb-x.ready {border-color:#fff0aa;box-shadow:0 4px 0 #08060d,0 0 12px #ffc94d88,inset 0 0 0 3px #ffd84844;}
+  #touch .tb.on {transform:translateY(3px) scale(.96);background:#f7d467;color:#211327;box-shadow:0 1px 0 #08060d;}
+  #touch #btns {bottom:max(22px,env(safe-area-inset-bottom));right:max(18px,env(safe-area-inset-right));grid-template-columns:repeat(3,var(--touch-size,clamp(44px,13vh,64px)));gap:10px;}
+  #touch .tb {width:var(--touch-size,clamp(44px,13vh,64px));height:var(--touch-size,clamp(44px,13vh,64px));}
+  #touch .tb-t {grid-column:1/-1;justify-self:center;width:70%;height:44px;min-height:44px;border-radius:22px;font-size:11px;}
+  #touch #dpad {box-sizing:border-box;bottom:max(24px,env(safe-area-inset-bottom));left:max(20px,env(safe-area-inset-left));width:clamp(112px,34vh,164px);height:clamp(112px,34vh,164px);border:2px solid #c6bad27a;background:radial-gradient(circle,#191523cc 32%,#8c7d992e 33%,#191523aa 70%);box-shadow:inset 0 0 0 8px #09071055,0 4px 0 #08060d66;}
+  #touch #dpad .a {font:18px Arial,sans-serif;color:#f7e9c8bb;}
+  #touch #knob {box-sizing:border-box;background:radial-gradient(circle at 35% 25%,#83738d,#3f354d 65%);border:2px solid #e3d4b5;box-shadow:0 3px 6px #0008;}
+  #touch #tpause {left:50%;transform:translateX(-50%);top:max(66px,env(safe-area-inset-top));width:48px;height:44px;border-radius:14px;background:#191121df;border:2px solid #c5b4ce;color:#fff3d4;font-size:18px;}
+  #touch #question {left:50%;transform:translateX(-50%);bottom:max(22px,env(safe-area-inset-bottom));width:112px;height:44px;border-radius:22px;font-size:10px;}
+  #touch #training-tools {top:max(66px,env(safe-area-inset-top));bottom:auto;left:calc(50% + 36px);right:auto;width:76px;}
+  #touch #training-tools>div {position:absolute;right:0;min-width:220px;flex-wrap:wrap;}
+  #touch #training-tools button {font:700 10px Arial,sans-serif;min-height:44px;padding:4px 6px;border-radius:10px;background:#20172be8;color:#fff3d4;border-color:#857090;}
+  #touch #lesson-panel {top:126px;left:22%;right:22%;font-size:12px;border:1px solid #f8c820;border-radius:10px;}
+  .touch.left-handed #touch #dpad {left:auto;right:max(20px,env(safe-area-inset-right));}
+  .touch.left-handed #touch #btns {right:auto;left:max(18px,env(safe-area-inset-left));}
+  .touch.large-buttons {--touch-size:clamp(48px,15vh,72px);}
+  @media (orientation:portrait) {
+    .touch body[data-screen="fight"] {background:radial-gradient(ellipse at 50% 20%,#35223f,#100d18 65%);}
+    .touch body[data-screen="fight"] #game {position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 100px);left:50%;transform:translateX(-50%);box-shadow:0 0 0 2px #f4d48166,0 10px 28px #0006;}
+    .touch body[data-screen="fight"][data-paused="false"] #mobile-hud {display:grid;}
+    #mobile-hud {left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);column-gap:8px;color:#fff1d3;font:700 11px/1.3 Arial,sans-serif;}
+    .fighter-meter {min-width:0;grid-row:1;}
+    .fighter-0 {grid-column:1;} .fighter-1 {grid-column:3;text-align:right;}
+    .fighter-meter strong {display:block;font-size:12px;min-height:30px;line-height:15px;overflow-wrap:anywhere;}
+    .health-track {height:12px;border:1px solid #f4e3bf;background:#40232f;transform:skew(-8deg);overflow:hidden;}
+    .health-track i {display:block;height:100%;background:linear-gradient(90deg,#c7e760,#ffde69);}
+    .fighter-1 .health-track i {margin-left:auto;}
+    .meter-labels {display:flex;justify-content:space-between;margin:5px 0 3px;font-size:9px;color:#e8dfed;}
+    .resource-tracks {display:flex;gap:8px;}
+    .resource-tracks>div {flex:1;height:6px;overflow:hidden;border-radius:2px;background:#ffffff20;}
+    .resource-tracks i {display:block;height:100%;background:#5ee2cd;}
+    .super-track i {background:#ffb655;}
+    .fighter-meter small {display:block;margin-top:5px;font-size:9px;line-height:11px;max-height:22px;overflow:hidden;overflow-wrap:anywhere;color:#e8c982;}
+    .combat-feedback {position:absolute;top:calc(100px + var(--arena-height) - 42px);left:0;max-width:46%;font:800 11px/1.4 Arial,sans-serif;color:#ffdf75;background:#110a20d9;border-radius:5px;padding:4px 6px;}
+    .fighter-1 .combat-feedback {left:auto;right:0;}
+    .combat-feedback:empty {display:none;}
+    .round-clock {grid-column:2;grid-row:1;align-self:start;text-align:center;border:1px solid #b17d7d;border-radius:8px;background:#572637;}
+    .round-clock b {display:block;font:800 28px/1.25 Arial,sans-serif;}
+    .round-clock span {display:block;font-size:8px;padding-bottom:5px;}
+    #touch #tpause {top:calc(max(10px,env(safe-area-inset-top)) + 112px + var(--arena-height));}
+    #touch #btns {--touch-size:clamp(44px,14.5vw,64px);bottom:max(30px,env(safe-area-inset-bottom));right:max(14px,env(safe-area-inset-right));gap:10px 7px;}
+    .touch.large-buttons #touch #btns {--touch-size:clamp(46px,15.2vw,70px);}
+    #touch #dpad {width:clamp(112px,37vw,170px);height:clamp(112px,37vw,170px);bottom:max(42px,env(safe-area-inset-bottom));left:max(14px,env(safe-area-inset-left));}
+    #touch .tb {font-size:10px;}
+    #touch .tb-s {font-size:9px;letter-spacing:-.3px;}
+    #touch #question {top:calc(max(10px,env(safe-area-inset-top)) + 112px + var(--arena-height));bottom:auto;left:auto;right:12px;transform:none;}
+    #touch #training-tools {top:calc(max(10px,env(safe-area-inset-top)) + 112px + var(--arena-height));bottom:auto;left:12px;right:auto;width:76px;}
+    #touch #training-tools>div {left:0;right:auto;}
+    #touch #lesson-panel {top:calc(max(10px,env(safe-area-inset-top)) + 166px + var(--arena-height));left:12px;right:12px;padding:6px;font-size:11px;}
+    .touch body[data-screen="fight"][data-paused="false"] #arcade-caption {display:block;left:16px;right:16px;bottom:calc(max(30px,env(safe-area-inset-bottom)) + 212px);text-align:center;color:#e7c77f;font:800 10px/1.8 Arial,sans-serif;letter-spacing:2px;}
+    #arcade-caption span {display:block;color:#b6a1c2;font-size:8px;letter-spacing:1px;}
+  }
+  @media (orientation:portrait) and (max-height:700px) {#touch #arcade-caption {display:none!important;} #touch #dpad {bottom:max(30px,env(safe-area-inset-bottom));} #touch #training-tools {justify-content:flex-start;} #touch #training-tools button {min-width:44px;} }
+/*__ARCADE_SKIN__*/
 </style>
 </head>
 <body>

@@ -40,6 +40,7 @@ try{
  assert.equal(await m.locator('#dpad').isVisible(),false);await tap(m,'training');await m.waitForFunction(()=>window.__app.screen==='select');await tap(m,'pick-0');await tap(m,'confirm-selection');
  await m.waitForFunction(()=>window.__app.screen==='selectFoe');await tap(m,'pick-1');await tap(m,'confirm-selection');await confirmMap(m);
  await m.waitForFunction(()=>window.__app.screen==='fight'&&window.__app.st.phase==='fight');
+ await m.locator('#training-tools summary').tap();
  await m.locator('#training-tools [data-k="dummy"]').tap();await m.waitForFunction(()=>window.__app.dummy===1);
  await m.locator('#training-tools [data-k="boxes"]').tap();await m.waitForFunction(()=>window.__app.boxes);
  assert.ok(await m.locator('[data-k="T"]').isVisible());await m.screenshot({path:'artifacts/smoke/mobile-training.png'});
