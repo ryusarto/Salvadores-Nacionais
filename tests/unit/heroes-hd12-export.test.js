@@ -106,3 +106,19 @@ test('HD12 keeps a virtual ground outside the source canvas without planting air
   const m = JSON.parse(await fs.readFile(path.join(f.out, 'manifest.json')));
   assert.ok(m.inventory[0].frames.every(f => f.anchor[1] === 710 && f.placement[1] + f.placement[3] < 700));
 });
+
+test('authored optical landmarks follow actual export placement and frame order', async t => {
+  const f = await fixture(t);
+  const file = path.join(f.source, 'registration.json');
+  const reg = JSON.parse(await fs.readFile(file));
+  const row = reg.actions['right/parado'];
+  row.sourceAttachments = Array.from({ length: 12 }, (_, i) => ({ eyes: [(i % 4) * 300 + 150, 100 + i] }));
+  row.frameOrder = Array.from({ length: 12 }, (_, i) => 11 - i);
+  await fs.writeFile(file, JSON.stringify(reg));
+  await run(process.execPath, f.args);
+  const manifest = JSON.parse(await fs.readFile(path.join(f.out, 'manifest.json')));
+  const drawing = manifest.inventory[0].frames[0];
+  assert.equal(drawing.sourceFrame, 11);
+  const [left, top, width, height] = drawing.placement, box = drawing.source;
+  assert.deepEqual(drawing.attachments.eyes, [left + (1050 - box.left) * width / box.width, top + (111 - box.top) * height / box.height]);
+});

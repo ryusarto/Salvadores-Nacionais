@@ -1,0 +1,166 @@
+/* Salvadores Nacionais — gabinete arcade clássico.
+ * Apply after the responsive mobile layout. Only the skin changes here:
+ * portrait deck anchors below the arena; touch target sizes stay >=44px.
+ * Palette follows RETRO in render/retro-ui.js; lettering canvases reuse ptext.
+ */
+.touch body[data-screen="fight"] {
+  background-color:#08050d;
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,#261334 3px 4px);
+  background-size:4px 4px;
+}
+#touch {
+  --arcade-cream:#f2e6c4;
+  --arcade-gold:#f8c820;
+  --arcade-red:#e0221c;
+  --arcade-ink:#0a0710;
+  --arcade-purple:#2d1747;
+  font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+}
+#touch .tb {
+  isolation:isolate;
+  display:flex;align-items:center;justify-content:center;
+  border:0;border-radius:0;background:transparent;
+  box-shadow:none;text-shadow:1px 1px 0 #000;
+  color:var(--arcade-cream);
+  font-family:inherit;font-style:normal;font-weight:900;
+  transition:none;
+  --button-rim:#f2e6c4;
+  --button-top:#52376e;
+  --button-face:#2d1747;
+  --button-bottom:#160d24;
+}
+#touch #btns .tb {position:relative;}
+/* Stepped bevels are decorative; the whole original button remains tappable. */
+#touch .tb::before,#touch .tb::after {
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+  clip-path:polygon(6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px),0 6px,3px 6px,3px 3px,6px 3px);
+}
+#touch .tb::before {inset:0;background:var(--button-rim);}
+#touch .tb::after {
+  inset:3px;
+  background:linear-gradient(180deg,var(--button-top) 0 14%,var(--button-face) 14% 81%,var(--button-bottom) 81% 100%);
+}
+#touch .tb-g {--button-rim:#b8d8ff;--button-top:#344ed0;--button-face:#172b86;--button-bottom:#080f43;color:#d6e6ff;}
+#touch .tb-s {--button-rim:#f8c820;--button-top:#a85613;--button-face:#6f2b0b;--button-bottom:#351102;color:#fff090;}
+#touch .tb-x {--button-rim:#f2927e;--button-top:#ba3820;--button-face:#7e1716;--button-bottom:#36080b;color:#fff0c9;}
+#touch .tb-x.ready {--button-rim:#fff3ae;--button-top:#ffb428;--button-face:#a8460a;--button-bottom:#501603;box-shadow:none;}
+#touch .tb-x.ready::before {background:repeating-linear-gradient(90deg,#fff3ae 0 4px,#f8c820 4px 8px);}
+#touch .tb.on {transform:translateY(3px);background:transparent;color:#fff6d8;box-shadow:none;--button-top:#f8c820;--button-face:#8e390d;--button-bottom:#4e1903;}
+#touch .tb-t,#touch #question {border-radius:0;}
+#touch .arcade-control-label {position:relative;z-index:1;max-width:calc(100% - 8px);height:auto;image-rendering:pixelated;image-rendering:crisp-edges;background:transparent;pointer-events:none;}
+#touch .arcade-control-text {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+
+/* Eight-way joystick bezel, painted as hard color bands rather than glass. */
+#touch #dpad {border:0;border-radius:0;background:transparent;box-shadow:none;isolation:isolate;}
+#touch #dpad::before,#touch #dpad::after {
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+  clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%);
+}
+#touch #dpad::before {inset:0;background:#8c6a36;}
+#touch #dpad::after {inset:3px;background:repeating-linear-gradient(135deg,#1b1029 0 3px,#251536 3px 4px);box-shadow:inset 0 0 0 5px #0a0710;}
+#touch #dpad .a {font-family:inherit;color:#f2e6c4;text-shadow:2px 2px 0 #000;}
+#touch #knob {
+  background:linear-gradient(180deg,#f15a32 0 22%,#cf281d 22% 72%,#82130e 72% 100%);
+  border:3px solid #f2e6c4;border-radius:50%;
+  box-shadow:3px 4px 0 #000;
+}
+
+/* Auxiliary buttons share the menu's rectangular frame and dry shadow. */
+#touch #tpause,#touch #training-tools summary,#touch #training-tools button,#touch #lesson-panel {
+  border-radius:0;border:2px solid #f2e6c4;background:#0a0710;
+  color:#f2e6c4;box-shadow:3px 3px 0 #781b16;
+  font-family:inherit;text-transform:uppercase;text-shadow:1px 1px 0 #000;
+}
+#touch #tpause {border-color:#f8c820;color:#f8c820;}
+#touch #training-tools summary {font-size:11px;}
+#touch #training-tools[open] summary {border-color:#f8c820;color:#f8c820;}
+#touch #training-tools>div {background:#0a0710;padding:6px;box-shadow:3px 3px 0 #781b16;}
+#touch #training-tools button {box-shadow:none;font-size:10px;}
+#touch #lesson-panel button {border-radius:0;border-color:#f8c820;background:#26102a;color:#f2e6c4;font-family:inherit;}
+#touch button:focus-visible,#touch summary:focus-visible {outline:2px dashed #fff090;outline-offset:3px;}
+
+@media (orientation:portrait) {
+  .touch body[data-screen="fight"] {
+    background-color:#08050d;
+    background-image:repeating-linear-gradient(0deg,transparent 0 3px,#1b1026 3px 4px);
+  }
+  .touch body[data-screen="fight"] #game {box-shadow:0 -3px 0 #f8c820,0 3px 0 #f8c820,0 6px 0 #71170f;}
+  #touch #mobile-hud {color:#f2e6c4;font-family:inherit;font-weight:700;}
+  #touch .fighter-meter strong {font-family:inherit;font-size:11px;letter-spacing:-.35px;text-shadow:1px 2px 0 #611809;}
+  #touch .health-track {border:1px solid #f2e6c4;transform:none;background:#40111b;box-shadow:0 2px 0 #000;}
+  #touch .health-track i {background:repeating-linear-gradient(90deg,#f8c820 0 10px,#f8c820 10px 11px,#9a4c0f 11px 12px);box-shadow:inset 0 2px 0 #fff090,inset 0 -2px 0 #bc6212;}
+  #touch .meter-labels {font-family:inherit;font-size:8px;color:#f2e6c4;}
+  #touch .resource-tracks>div {border-radius:0;background:#2a2035;}
+  #touch .resource-tracks i {background:repeating-linear-gradient(90deg,#80b4ff 0 8px,#233464 8px 10px);}
+  #touch .super-track i {background:repeating-linear-gradient(90deg,#f8c820 0 8px,#6d380d 8px 10px);}
+  #touch .fighter-meter small {font-family:inherit;font-size:8px;line-height:11px;color:#f0ce72;}
+  #touch .round-clock {border:2px solid #f8c820;border-radius:0;background:#4a0e13;box-shadow:2px 3px 0 #000;}
+  #touch .round-clock b {font-family:inherit;font-weight:900;font-size:26px;text-shadow:2px 2px 0 #160407;}
+  #touch .round-clock span {font-family:inherit;font-size:7px;letter-spacing:-.2px;color:#f2e6c4;}
+  #touch .combat-feedback {border:1px solid #f8c820;border-radius:0;background:#0a0710;color:#fff090;font-family:inherit;font-size:10px;box-shadow:2px 2px 0 #70150e;}
+  #touch #arcade-caption {font-family:inherit;color:#f8c820;font-size:11px;letter-spacing:1px;text-shadow:2px 2px 0 #70150e;}
+  #touch #arcade-caption span {font-family:inherit;font-size:8px;color:#f2e6c4;letter-spacing:1px;text-shadow:none;}
+}
+
+/* Delta-inspired physical deck: separate black display bezel and graphite shell. */
+#touch #arcade-deck {display:none;pointer-events:none;}
+@media (orientation:portrait) {
+  #touch {
+    --arcade-deck-top:calc(max(10px,env(safe-area-inset-top)) + 112px + var(--arena-height));
+    --arcade-control-bottom:clamp(76px,14dvh,128px);
+  }
+  .touch body[data-screen="fight"] {background:#000;}
+  .touch body[data-screen="fight"] #game {box-shadow:0 -2px 0 #5a4c2d,0 2px 0 #5a4c2d,0 6px 0 #000;}
+  .touch body[data-screen="fight"][data-paused="false"] #touch[data-live="true"] #arcade-deck {display:block;}
+  #touch #arcade-deck {
+    top:var(--arcade-deck-top);left:0;right:0;bottom:0;z-index:-2;
+    border-top:3px solid #6c626c;border-radius:12px 12px 0 0;
+    background-color:#29262e;
+    background-image:repeating-linear-gradient(90deg,#29262e 0 3px,#2d2931 3px 4px);
+    box-shadow:inset 0 3px 0 #423b47,inset 0 6px 0 #1a171e;
+  }
+  #touch #arcade-deck::before {
+    content:"";position:absolute;pointer-events:none;
+    top:clamp(40px,9dvh,88px);bottom:64px;left:9px;right:9px;
+    border:1px solid #423b48;border-radius:76px 76px 20px 20px;
+    background:#1b191f;box-shadow:inset 0 3px 0 #121116,0 1px 0 #49414e;
+  }
+  #touch #arcade-deck::after {
+    content:"";position:absolute;inset:13px 15px 15px;pointer-events:none;
+    background:
+      radial-gradient(circle,#110f14 0 2px,#766874 2px 3px,transparent 3px) left top/6px 6px no-repeat,
+      radial-gradient(circle,#110f14 0 2px,#766874 2px 3px,transparent 3px) right top/6px 6px no-repeat,
+      radial-gradient(circle,#110f14 0 2px,#766874 2px 3px,transparent 3px) left bottom/6px 6px no-repeat,
+      radial-gradient(circle,#110f14 0 2px,#766874 2px 3px,transparent 3px) right bottom/6px 6px no-repeat;
+  }
+  #touch #btns {bottom:max(var(--arcade-control-bottom),calc(env(safe-area-inset-bottom) + 60px));}
+  #touch #dpad {bottom:max(calc(var(--arcade-control-bottom) + 12px),calc(env(safe-area-inset-bottom) + 72px));}
+  .touch body[data-screen="fight"][data-paused="false"] #touch #arcade-caption {
+    top:calc(var(--arcade-deck-top) + 18px);bottom:auto;
+    left:34px;right:34px;font-size:10px;line-height:1.6;letter-spacing:.5px;
+    color:#f0d490;text-shadow:1px 2px 0 #110d14;
+  }
+  #touch #arcade-caption span {color:#afa5b5;font-size:7px;letter-spacing:.8px;}
+  /* Small visible START/MENU switches inside full-size touch targets. */
+  #touch #tpause {
+    top:auto;bottom:max(16px,env(safe-area-inset-bottom));left:62%;
+    width:48px;height:44px;min-height:44px;transform:translateX(-50%);
+    border:0;background:transparent;box-shadow:none;font-size:0;
+  }
+  #touch #tpause::before,#touch #training-tools summary::before {
+    content:"";position:absolute;top:7px;left:calc(50% - 13px);
+    width:26px;height:8px;border:1px solid #a798ac;border-radius:8px;
+    background:#625a6a;box-shadow:0 2px 0 #0c0a10;pointer-events:none;
+  }
+  #touch #tpause::after {content:"PAUSA";position:absolute;bottom:5px;left:0;right:0;font:700 8px/1.1 ui-monospace,SFMono-Regular,Consolas,monospace;color:#d4cadb;letter-spacing:.5px;pointer-events:none;}
+  #touch #training-tools {top:auto;bottom:max(16px,env(safe-area-inset-bottom));left:calc(38% - 38px);right:auto;width:76px;}
+  #touch #training-tools summary {position:relative;height:44px;min-height:44px;box-sizing:border-box;padding:25px 0 0;border:0;box-shadow:none;background:transparent;color:#d4cadb;font-size:8px;line-height:1.1;letter-spacing:.4px;text-align:center;}
+  #touch #training-tools[open] summary::before {background:#f8c820;border-color:#fff090;}
+  #touch #training-tools>div {bottom:50px;top:auto;left:calc(50% - 114px);right:auto;box-sizing:border-box;min-width:228px;border:1px solid #8b788d;}
+  #touch #question {top:auto;bottom:max(16px,env(safe-area-inset-bottom));left:8px;right:auto;transform:none;width:68px;height:44px;}
+}
+@media (orientation:portrait) and (max-height:700px) {
+  .touch body[data-screen="fight"][data-paused="false"] #touch #arcade-caption {display:block!important;top:calc(var(--arcade-deck-top) + 9px);font-size:9px;line-height:1.2;}
+  #touch #arcade-caption span {display:none;}
+  #touch #arcade-deck::before {top:34px;bottom:62px;border-radius:52px 52px 12px 12px;}
+}

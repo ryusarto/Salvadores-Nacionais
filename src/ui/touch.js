@@ -1,35 +1,47 @@
+import { ptext, ptextWidth } from '../render/retro-ui.js';
+import { SYS } from '../data/system.js';
+import { createMobileHud } from './mobile-hud.js';
 import { LESSONS } from './lessons.js';
-const BUTTONS = [['G','DEF','tb-g'],['S','ESP','tb-s'],['X','SUPER','tb-x'],['L','LEVE','tb-l'],['M','MÉDIO','tb-m'],['H','FORTE','tb-h'],['T','AGARRAR','tb-t']];
+const BUTTONS = [['G','DEFESA','tb-g'],['S','ESPECIAL','tb-s'],['X','SUPER','tb-x'],['L','LEVE','tb-l'],['M','MÉDIO','tb-m'],['H','FORTE','tb-h'],['T','AGARRAR','tb-t']];
 
 export function createTouch(devices, root = document.body) {
   const wrap = document.createElement('div'); wrap.id = 'touch';
-  wrap.innerHTML = `<div id="dpad" aria-label="Direcional"><i class="a up">▲</i><i class="a down">▼</i><i class="a left">◀</i><i class="a right">▶</i><b id="knob"></b></div>
+  wrap.innerHTML = `<div id="arcade-deck" aria-hidden="true"></div><div id="dpad" aria-label="Direcional"><i class="a up">▲</i><i class="a down">▼</i><i class="a left">◀</i><i class="a right">▶</i><b id="knob"></b></div>
     <div id="btns">${BUTTONS.map(([k,label,cls])=>`<button class="tb ${cls}" data-k="${k}">${label}</button>`).join('')}</div>
     <button id="question" class="tb" data-k="question">QUESTIONAR</button><button id="tpause" data-k="start" aria-label="Pausar">II</button>
-    <div id="training-tools"><button data-k="boxes">Caixas</button><button data-k="dummy">Boneco</button><button data-k="level">CPU</button><button data-k="reset">Reiniciar</button></div>
+    <details id="training-tools"><summary>Treino</summary><div><button data-k="boxes">Caixas</button><button data-k="dummy">Boneco</button><button data-k="level">CPU</button><button data-k="reset">Reiniciar</button></div></details>
     <div id="lesson-panel" role="status"><span></span><button data-k="skip">Pular etapa</button></div>
-    <div id="rotate" role="status">Vire o celular de lado para jogar. A luta está pausada.</div>`;
-  root.append(wrap); devices.touch = {};
+    <div id="arcade-caption" aria-hidden="true">SALVADORES NACIONAIS <span>ARCADE • TOQUE PARA LUTAR</span></div>`;
+  root.append(wrap); const syncHud = createMobileHud(wrap); devices.touch = {};
+  const superButton = wrap.querySelector('[data-k="X"]');
   const active = new Map(); let padPointer = null, app = null;
   const set = (key, value) => { if (value && !devices.touch[key]) devices.pressed[key] = true; devices.touch[key] = value; };
   const keys = key => key === 'question' ? ['G','T'] : [key];
   const reset = () => { active.clear(); devices.touch = {}; padPointer = null; wrap.querySelectorAll('.on').forEach(el=>el.classList.remove('on')); wrap.querySelector('#knob').style.transform=''; };
   const orientation = () => {
     if (!app) return;
-    const portrait = document.documentElement.classList.contains('touch') && innerHeight > innerWidth;
     reset();
     if (document.hidden) app.interrupt('hidden');
-    else if (portrait && app.screen === 'fight') app.interrupt('portrait');
     else app.releaseInterruption();
   };
-  const show = () => { document.documentElement.classList.add('touch'); orientation(); };
+  const show = () => { if(document.documentElement.classList.contains('touch'))return;document.documentElement.classList.add('touch');orientation(); };
   for (const el of wrap.querySelectorAll('button')) {
     const key=el.dataset.k;
+    if(el.classList.contains('tb')) {
+      const full=el.textContent, short=({G:'DEF',S:'ESP'})[key]||full;
+      const text=document.createElement('span');text.className='arcade-control-text';text.textContent=full;
+      const art=document.createElement('canvas');art.className='arcade-control-label';art.setAttribute('aria-hidden','true');
+      art.width=ptextWidth(short,2)+8;art.height=30;
+      ptext(art.getContext('2d'),short,art.width/2,15,2,key==='X'?'gold':'cream','center');
+      el.setAttribute('aria-label',full);el.replaceChildren(text,art);
+    }
     el.addEventListener('pointerdown',e=>{
+      if (wrap.dataset.live !== 'true') return;
       e.preventDefault(); el.setPointerCapture(e.pointerId); active.set(e.pointerId,key); el.classList.add('on');
       for (const k of keys(key)) set(k,true);
     });
     const up=e=>{
+      if (!active.has(e.pointerId)) return;
       e.preventDefault(); active.delete(e.pointerId);
       for (const k of keys(key)) if (![...active.values()].some(other=>keys(other).includes(k))) set(k,false);
       if (![...active.values()].includes(key)) el.classList.remove('on');
@@ -42,21 +54,31 @@ export function createTouch(devices, root = document.body) {
     set('left',nx<-.38);set('right',nx>.38);set('up',ny<-.38);set('down',ny>.38);
     knob.style.transform=`translate(${nx*Math.min(1,len)*32}%, ${ny*Math.min(1,len)*32}%)`;
   };
-  pad.addEventListener('pointerdown',e=>{if(padPointer!==null)return;e.preventDefault();padPointer=e.pointerId;pad.setPointerCapture(e.pointerId);dirs(e);});
+  pad.addEventListener('pointerdown',e=>{if(padPointer!==null||wrap.dataset.live!=='true')return;e.preventDefault();padPointer=e.pointerId;pad.setPointerCapture(e.pointerId);dirs(e);});
   pad.addEventListener('pointermove',e=>{if(e.pointerId===padPointer)dirs(e);});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(ev,e=>{if(e.pointerId!==padPointer)return;padPointer=null;for(const k of ['left','right','up','down'])set(k,false);knob.style.transform='';});
+  // Safari gesture events supplement touch-action for pinch/double-tap protection.
+  const blockGesture = e => { if (document.documentElement.classList.contains('touch')) e.preventDefault(); };
+  for (const event of ['gesturestart','gesturechange','gestureend']) document.addEventListener(event,blockGesture,{passive:false});
+  root.addEventListener('dblclick',blockGesture,{passive:false});
+  wrap.addEventListener('touchstart',e=>{if(wrap.dataset.live==='true'&&e.target.closest('#dpad,.tb,#tpause'))e.preventDefault();},{passive:false});
+  wrap.addEventListener('contextmenu',e=>e.preventDefault());
   window.addEventListener('touchstart',show,{once:true,passive:true});
   window.addEventListener('resize',orientation);
   document.addEventListener('visibilitychange',orientation);
   window.addEventListener('blur',()=>{reset();app?.interrupt('blur');orientation();});
   if(window.matchMedia?.('(pointer: coarse)').matches)show();
-  let wasLive=false, lastScreen='';
+  let wasLive=false, lastScreen='', lastReady=null;
   return {show,bind(value){app=value;orientation();},sync(){
     if(!app)return;
     if(lastScreen!==app.screen){lastScreen=app.screen;orientation();}
     const live=app.screen==='fight'&&!app.paused&&!app.systemPaused;
     if(wasLive&&!live)reset();wasLive=live;
-    wrap.dataset.live=String(live);
+    if(wrap.dataset.live!==String(live))wrap.dataset.live=String(live);
+    syncHud(app);
+    const ready=!!app.st&&app.st.f[0].super>=SYS.SUPER.stock;
+    if(ready!==lastReady){lastReady=ready;superButton.classList.toggle('ready',ready);
+      superButton.setAttribute('aria-label',ready?'Super disponível':'Super: carregue a barra atacando');}
     document.documentElement.classList.toggle('left-handed',app.preferences.leftHanded);
     document.documentElement.classList.toggle('large-buttons',app.preferences.largeButtons);
     wrap.querySelector('#training-tools').hidden=!(live&&app.mode==='training');

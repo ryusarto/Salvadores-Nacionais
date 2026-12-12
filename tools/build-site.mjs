@@ -13,9 +13,10 @@ const evidence=path.join(path.dirname(out),path.basename(out)+'-build');await fs
 function run(args){return new Promise((resolve,reject)=>{const p=spawn(process.execPath,args,{stdio:'inherit'});p.once('error',reject);p.once('exit',code=>code===0?resolve():reject(Error(args[0]+' exited '+code)));});}
 const list=path.join(evidence,'required-assets.json'),manifest=path.join(evidence,'encoding.json');
 await run(['tools/build.mjs','--external-assets','--min','--out='+path.join(evidence,'baseline.html'),'--asset-list='+list]);
-await run(['tools/optimize-site-assets.mjs','--list='+list,'--cache='+cache,'--manifest='+manifest,'--jobs='+(option('jobs')||2)]);
+await run(['tools/optimize-site-assets.mjs','--immutable-heroes','--list='+list,'--cache='+cache,'--manifest='+manifest,'--jobs='+(option('jobs')||2)]);
 await run(['tools/build.mjs','--external-assets','--min','--out='+path.join(out,'index.html'),'--site-assets='+path.join(out,'assets'),'--asset-map='+manifest]);
-const encoding=JSON.parse(await fs.readFile(manifest,'utf8'));for(const record of Object.values(encoding.assets))delete record.cacheFile;
+const encoding=JSON.parse(await fs.readFile(manifest,'utf8'));
+const remoteAssets=Object.values(encoding.assets).filter(record=>record.delivery),remoteBytes=remoteAssets.reduce((sum,record)=>sum+record.bytes,0);for(const record of Object.values(encoding.assets))delete record.cacheFile;
 await fs.writeFile(path.join(out,'asset-manifest.json'),JSON.stringify(encoding,null,2)+'\n');
 await fs.writeFile(path.join(out,'.nojekyll'),'');
 const redirectBytes=await writeLegacyRedirect(out);
@@ -25,5 +26,5 @@ for(const n of names)bytes+=(await fs.stat(path.join(out,'assets',n))).size;
 const budget=Number(option('budget')||900000000);
 if(bytes>budget)throw Error('Published site exceeds budget: '+bytes+' > '+budget);
 await run(['tools/check-site.mjs','--root='+out,'--report='+path.join(evidence,'quality.json')]);
-await fs.writeFile(path.join(evidence,'summary.json'),JSON.stringify({originalBytes:encoding.originalBytes,encodedBytes:encoding.bytes,publishedBytes:bytes,budget,assets:names.length},null,2)+'\n');
+await fs.writeFile(path.join(evidence,'summary.json'),JSON.stringify({originalBytes:encoding.originalBytes,encodedBytes:encoding.bytes,publishedBytes:bytes,immutableRemoteBytes:remoteBytes,immutableRemoteAssets:remoteAssets.length,budget,assets:names.length},null,2)+'\n');
 console.log('SITE READY: '+bytes+' bytes, budget '+budget+'; '+names.length+' unique assets.');

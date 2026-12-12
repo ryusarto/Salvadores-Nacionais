@@ -1,3 +1,5 @@
+import {execFileSync} from 'node:child_process';
+import {heroAssetDelivery} from './lib/hero-asset-delivery.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
@@ -25,8 +27,12 @@ if(!isMainThread){
  if(!list||!cache||!output)throw Error('Required: --list=file --cache=directory --manifest=file');
  await fs.mkdir(cache,{recursive:true});
  const files=JSON.parse(await fs.readFile(list,'utf8')),records={},jobs=[];let cacheHits=0;
+ const remote=process.argv.includes('--immutable-heroes');
+ const commit=remote?execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim():null;
+ const tree=remote?Object.fromEntries(execFileSync('git',['ls-tree','-rz','HEAD','--','production/sprites/final'],{encoding:'utf8'}).split('\0').filter(Boolean).map(line=>{const [meta,file]=line.split('\t');return[file,meta.split(' ')[2]]})):{};
  for(const file of files){
-  const b=await fs.readFile(file);
+  const b=await fs.readFile(file),delivery=remote?heroAssetDelivery(file,b,commit,tree[file]):null;
+  if(delivery){records[file]={changed:false,originalSha256:hash(b),sha256:hash(b),originalBytes:b.length,bytes:b.length,reason:'full-resolution-immutable-source',cacheFile:null,delivery};continue;}
   if(file.startsWith('production/sprites/final/')&&file.endsWith('.webp')&&!path.basename(file).startsWith('__first-')&&b.length>=200000){
    const cached=await readEncodingCache(cache,hash(b));
    if(cached){records[file]=cached;cacheHits++;}else jobs.push(file);

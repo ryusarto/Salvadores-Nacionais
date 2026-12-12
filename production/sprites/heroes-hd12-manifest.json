@@ -1,0 +1,1265 @@
+{
+  "version": 1,
+  "integration": "per-action; legacy retained in gaps",
+  "actions": [
+    {
+      "character": "majis",
+      "direction": "right",
+      "action": "parado",
+      "sourceSha256": "bec3864771b6cb2cad99a7420f03cc04002295f79b3ebf4d36d83885e6786770",
+      "webpSha256": "1fa8f78626c5fbc000cba1899cfbf4c856aa2f8098630245a4062aceaa089536",
+      "staticAnatomy": "pass",
+      "rendererReview": "pass",
+      "integrationApproved": true,
+      "reviewer": "parent",
+      "reviewDate": "2026-12-10",
+      "runtimeScale": 0.768,
+      "cycleFrames": 80,
+      "timeline": {
+        "sfToDrawing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11
+        ]
+      },
+      "evidence": "Native twelve-frame contact sheets; actual renderer six-facing playback and captures SF0/20/40/60/79/80; review-idles-browser-20261210.json in art workspace. Idle only; no attack, transition or full-kit approval.",
+      "pack": "majis-hd12",
+      "pngSha256": "661bca26410afa748da9b0037f55f37ececf16f2d41d026a4afb02ed80d71fcf",
+      "firstSha256": "7e11be9e5490e9f98f65d95d8cb940f008c7e81146b3e5b39a5bbc880942ea0d",
+      "exportScale": 0.88,
+      "frames": 12,
+      "cell": [
+        768,
+        768
+      ],
+      "foot": [
+        384,
+        700
+      ]
+    },
+    {
+      "character": "majis",
+      "direction": "left",
+      "action": "parado",
+      "sourceSha256": "3c94f4c2c852480194e2d1a30b698333b7e0ddda42fd654120d800454abde545",
+      "webpSha256": "d0f1f39e40c3c5f3a39463ff3237ade24e3437bf08d14a15fbdf4ac51d37ade6",
+      "staticAnatomy": "pass",
+      "rendererReview": "pass",
+      "integrationApproved": true,
+      "reviewer": "parent",
+      "reviewDate": "2026-12-10",
+      "runtimeScale": 0.768,
+      "cycleFrames": 80,
+      "timeline": {
+        "sfToDrawing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11
+        ]
+      },
+      "evidence": "Native twelve-frame contact sheets; actual renderer six-facing playback and captures SF0/20/40/60/79/80; review-idles-browser-20261210.json in art workspace. Idle only; no attack, transition or full-kit approval.",
+      "pack": "majis-hd12-esquerda",
+      "pngSha256": "a9fdfaf4f3f3e8a54a89f8cf60f57c92fec2159c6a4a622b0f77b708b496b179",
+      "firstSha256": "7e3266db6bf19c7959768adf7f0c23ff62fd86dcbf2deaf475fe9cd6b37e3b48",
+      "exportScale": 0.88,
+      "frames": 12,
+      "cell": [
+        768,
+        768
+      ],
+      "foot": [
+        384,
+        700
+      ]
+    },
+    {
+      "character": "chapuh",
+      "direction": "right",
+      "action": "parado",
+      "sourceSha256": "f7eecefca996aa0a6ab40f1e3fbb785325aae71e9e5c7168e8d053c421811525",
+      "webpSha256": "9c46872f2ba1a5d6f069bbcc409c4b597c8beadefa3b1e782084a4aa732c47ee",
+      "staticAnatomy": "pass",
+      "rendererReview": "pass",
+      "integrationApproved": true,
+      "reviewer": "parent",
+      "reviewDate": "2026-12-10",
+      "runtimeScale": 0.768,
+      "cycleFrames": 80,
+      "timeline": {
+        "sfToDrawing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11
+        ]
+      },
+      "evidence": "Native twelve-frame contact sheets; actual renderer six-facing playback and captures SF0/20/40/60/79/80; review-idles-browser-20261210.json in art workspace. Idle only; no attack, transition or full-kit approval.",
+      "pack": "chapuh-hd12",
+      "pngSha256": "7498352f52d619457e65e7a09f7d1bfb7f0c6ffdfd8430c728a400105f88cf2c",
+      "firstSha256": "bdaf80fdc9c5ae1f2e4cc69e46dcc05e6b08454e326c9caaefc332d3ca4b32ae",
+      "exportScale": 0.88,
+      "frames": 12,
+      "cell": [
+        768,
+        768
+      ],
+      "foot": [
+        384,
+        700
+      ]
+    },
+    {
+      "character": "chapuh",
+      "direction": "left",
+      "action": "parado",
+      "sourceSha256": "923b2a61885bbd59a1dcbaf76e6e9a97e7758385ce884e73609d5fe46095cbf3",
+      "webpSha256": "01926b4f01049437d204299771f51a46bef571e1c52d80fc3a25740ca5df3a15",
+      "staticAnatomy": "pass",
+      "rendererReview": "pass",
+      "integrationApproved": true,
+      "reviewer": "parent",
+      "reviewDate": "2026-12-10",
+      "runtimeScale": 0.768,
+      "cycleFrames": 80,
+      "timeline": {
+        "sfToDrawing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11
+        ]
+      },
+      "evidence": "Native twelve-frame contact sheets; actual renderer six-facing playback and captures SF0/20/40/60/79/80; review-idles-browser-20261210.json in art workspace. Idle only; no attack, transition or full-kit approval.",
+      "pack": "chapuh-hd12-esquerda",
+      "pngSha256": "d32846d733cb952fbf380fdf2e5da2620f86dd29d1aafdca32435af9d8aebb36",
+      "firstSha256": "2a0e54741f2cf58b8045fb5e48f629df1c4cb3df7780742184ecf1d1e794bfe0",
+      "exportScale": 0.88,
+      "frames": 12,
+      "cell": [
+        768,
+        768
+      ],
+      "foot": [
+        384,
+        700
+      ]
+    },
+    {
+      "character": "dney",
+      "direction": "right",
+      "action": "parado",
+      "sourceSha256": "39881c6230ba951267dbd2782febea029f0d223ad338448e7570fcbb41a6aa0d",
+      "webpSha256": "450ed376547acc58cd02e8dce46f26ef4ac3fcbc5b6360ab984cd2f8781161c0",
+      "staticAnatomy": "pass",
+      "rendererReview": "pass",
+      "integrationApproved": true,
+      "reviewer": "parent",
+      "reviewDate": "2026-12-10",
+      "runtimeScale": 0.768,
+      "cycleFrames": 80,
+      "timeline": {
+        "sfToDrawing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11
+        ]
+      },
+      "evidence": "Native twelve-frame contact sheets; actual renderer six-facing playback and captures SF0/20/40/60/79/80; review-idles-browser-20261210.json in art workspace. Idle only; no attack, transition or full-kit approval.",
+      "pack": "dney-hd12",
+      "pngSha256": "45745004a230f2ff5bf8fe6998f59db948cbd9e839482ae98d4d07d04549206a",
+      "firstSha256": "b6d557696ef0d90455de66e41f9adf52af67c0730d156e1c95e56e095293084c",
+      "exportScale": 0.88,
+      "frames": 12,
+      "cell": [
+        768,
+        768
+      ],
+      "foot": [
+        384,
+        700
+      ]
+    },
+    {
+      "character": "dney",
+      "direction": "left",
+      "action": "parado",
+      "sourceSha256": "562ffe92e4714deb200ef951e62a20f2ad6c6dbba6a334ab0d7c29824a6bcd29",
+      "webpSha256": "cca6434753658cb8d50b4c412a9614fff6092741164ab3b23a527310548794ff",
+      "staticAnatomy": "pass",
+      "rendererReview": "pass",
+      "integrationApproved": true,
+      "reviewer": "parent",
+      "reviewDate": "2026-12-10",
+      "runtimeScale": 0.768,
+      "cycleFrames": 80,
+      "timeline": {
+        "sfToDrawing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11
+        ]
+      },
+      "evidence": "Native twelve-frame contact sheets; actual renderer six-facing playback and captures SF0/20/40/60/79/80; review-idles-browser-20261210.json in art workspace. Idle only; no attack, transition or full-kit approval.",
+      "pack": "dney-hd12-esquerda",
+      "pngSha256": "ff34fbbb98d4b9c6017ffd225ef110ab669d2ca8ed6d8f5b04f031cc23462446",
+      "firstSha256": "65acc72c2559837acc82a1accc67f27d411672bca5f0e7b1ad977b55ebbbf60b",
+      "exportScale": 0.88,
+      "frames": 12,
+      "cell": [
+        768,
+        768
+      ],
+      "foot": [
+        384,
+        700
+      ]
+    },
+    {
+      "character": "chapuh",
+      "direction": "right",
+      "action": "golpe-5L",
+      "runtimeScale": 0.768,
+      "staticAnatomy": "pass",
+      "rendererReview": "pass",
+      "integrationApproved": true,
+      "evidence": "/Users/henriqueryusartorelliuchiyama/Library/CloudStorage/Dropbox/T&H/Salvadores-Nacionais/revisoes/2026-12-11-integracao-5l/RELATORIO-FINAL.md",
+      "sourceSha256": "29989032b4eaf543488918e168c6e00872bd9a3856b45bfd16aee679a152eeb7",
+      "webpSha256": "b7185bb872c2ea7947e31064f71984644a6757bbf68c71b5a490fcef36953a69",
+      "timeline": {
+        "sfToDrawing": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          4,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "pack": "chapuh-hd12",
+      "pngSha256": "4000d02c0810605e2b2f9c5c1864d6453947865197470c5b03b3d14a652287d1",
+      "firstSha256": "f09c4a161f128b93f40f84155c6034d466445471cebe6b2a23d810bbcd34d23a",
+      "sourceInputs": [
+        {
+          "file": "matrizes/right/golpe-5L/grupo-1-20261208.png",
+          "grid": [
+            4,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "e332c9f0520114cf348ef507e872e82e30e8f5a6d221aa451e6629be68fac4ed"
+        },
+        {
+          "file": "matrizes/right/golpe-5L/grupo-2-20261208.png",
+          "grid": [
+            4,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "7a663241d82b996b1cc92c343a7bac6fff45dc931202bfe25b14ea0d81738f9f"
+        },
+        {
+          "file": "matrizes/right/golpe-5L/grupo-3-20261208.png",
+          "grid": [
+            4,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "abddfcf5a3c9d7e9dd482278385427bbc6b5a27d534f22612299ffd3d0c94b57"
+        }
+      ],
+      "exportScale": 0.88,
+      "frames": 12,
+      "cell": [
+        768,
+        768
+      ],
+      "foot": [
+        384,
+        700
+      ]
+    },
+    {
+      "character": "chapuh",
+      "direction": "left",
+      "action": "golpe-5L",
+      "runtimeScale": 0.768,
+      "staticAnatomy": "pass",
+      "rendererReview": "pass",
+      "integrationApproved": true,
+      "evidence": "/Users/henriqueryusartorelliuchiyama/Library/CloudStorage/Dropbox/T&H/Salvadores-Nacionais/revisoes/2026-12-11-integracao-5l/RELATORIO-FINAL.md",
+      "sourceSha256": "c42abd67ede730b91b9b34ccada83ce1c331355b1bd8779c1e825f655c2d9564",
+      "webpSha256": "5865206d93732cc5a4b986ef8023c10dbd5b6cc3dbd901295e62352feb1de2be",
+      "timeline": {
+        "sfToDrawing": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          4,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "pack": "chapuh-hd12-esquerda",
+      "pngSha256": "7574013fe5962db53efe821c1280a22c095a9e5071ddf3e51723bba2cc9b52ac",
+      "firstSha256": "4a9bf6ad8fcac051c2774699848316ef0b14ff344aea710ab9caf6bb7ae6f505",
+      "sourceInputs": [
+        {
+          "file": "matrizes/left/golpe-5L/grupo-1-20261208.png",
+          "grid": [
+            4,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "eb8358a629dd223bb8895bfabbaab54dd27a69fbcaba9b61fd7066c53367d828"
+        },
+        {
+          "file": "matrizes/left/golpe-5L/grupo-2-20261208.png",
+          "grid": [
+            4,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "e75d2ec9d1b9054226fd255115e9e43480538b4d99313e3ab8b9733a036ddd18"
+        },
+        {
+          "file": "matrizes/left/golpe-5L/grupo-3-v2-handedness-20261208.png",
+          "grid": [
+            4,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "eec05f4e1edba63c60150bb101b56b4a70319e4caa64c124138dc53d0586c49c"
+        }
+      ],
+      "exportScale": 0.88,
+      "frames": 12,
+      "cell": [
+        768,
+        768
+      ],
+      "foot": [
+        384,
+        700
+      ]
+    },
+    {
+      "character": "dney",
+      "direction": "right",
+      "action": "golpe-5L",
+      "runtimeScale": 0.768,
+      "staticAnatomy": "pass",
+      "rendererReview": "pass",
+      "integrationApproved": true,
+      "evidence": "/Users/henriqueryusartorelliuchiyama/Library/CloudStorage/Dropbox/T&H/Salvadores-Nacionais/revisoes/2026-12-11-integracao-5l/RELATORIO-FINAL.md",
+      "sourceSha256": "d5a115425136909282855f076c65c53827299adb99d15fa74198e84f49933382",
+      "webpSha256": "2fc5d97434b1b6633aa26a71c936aa83c413449969a21705adc341df57c934e3",
+      "timeline": {
+        "sfToDrawing": [
+          0,
+          1,
+          1,
+          2,
+          3,
+          4,
+          4,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "pack": "dney-hd12",
+      "pngSha256": "3b1c1779dc7e717f094253eef0b34cb1077777bc5bb5b085a93035bc85ac48db",
+      "firstSha256": "5a9af1196224cab427f01d362530cdf62d8e922adbb9885b26f705f6d514ab7b",
+      "sourceInputs": [
+        {
+          "file": "matrizes/right/golpe-5L/grupo-1.png",
+          "grid": [
+            3,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "41cfab496d6e9fcbfcfc36a035f6abd70c219a71a8f467763df9c52d6e27927b"
+        },
+        {
+          "file": "matrizes/right/golpe-5L/grupo-2.png",
+          "grid": [
+            3,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "8ff021a870289c509c7376cdf72a0e512e9e08fe30a27ccf00d11f972d423799"
+        },
+        {
+          "file": "matrizes/right/golpe-5L/grupo-3.png",
+          "grid": [
+            3,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "c121cad79acfd61bbf8ac9f5a7d9b12570ab32c505ef57238f6420e2a1883948"
+        },
+        {
+          "file": "matrizes/right/golpe-5L/grupo-4.png",
+          "grid": [
+            3,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "b36b70dc6ae9afc308a8d6ac71cf75aad9d7d3048414ae2027636f6a5451fafd"
+        }
+      ],
+      "exportScale": 0.88,
+      "frames": 12,
+      "cell": [
+        768,
+        768
+      ],
+      "foot": [
+        384,
+        700
+      ]
+    },
+    {
+      "character": "dney",
+      "direction": "left",
+      "action": "golpe-5L",
+      "runtimeScale": 0.768,
+      "staticAnatomy": "pass",
+      "rendererReview": "pass",
+      "integrationApproved": true,
+      "evidence": "/Users/henriqueryusartorelliuchiyama/Library/CloudStorage/Dropbox/T&H/Salvadores-Nacionais/revisoes/2026-12-11-integracao-5l/RELATORIO-FINAL.md",
+      "sourceSha256": "577aa28ed3cf8f51e93c49bb1cc6cab0a5c9471b12a6461ecba43ff8d86e7fe1",
+      "webpSha256": "484848fc3f99864d8464c53ca4eeff1fc2df508a521ed956f82dce6c167004b8",
+      "timeline": {
+        "sfToDrawing": [
+          0,
+          1,
+          1,
+          2,
+          3,
+          4,
+          4,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "pack": "dney-hd12-esquerda",
+      "pngSha256": "af9d87625695e98157591be651ccec47f7c8f02007ee8784f5618018b56824ee",
+      "firstSha256": "af01c5b0860e2b1df60c6992fab974522d8f33ce3d424a441e156ce572457089",
+      "sourceInputs": [
+        {
+          "file": "matrizes/left/golpe-5L/grupo-1.png",
+          "grid": [
+            3,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "1dc4e0a84323ca9c1ca98d78c45353ac2fb3c61774092c6b8ee6138d2ca737f3"
+        },
+        {
+          "file": "matrizes/left/golpe-5L/grupo-2.png",
+          "grid": [
+            3,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "b6c1572ce6eb74cec0b073caf25d724e4955f63a60c466e155185f5e9b6a61ff"
+        },
+        {
+          "file": "matrizes/left/golpe-5L/grupo-3.png",
+          "grid": [
+            3,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "ce16858d275a137b9b7e4f9b27de493bad96277b8d5efa67376311aa9b2f2d1d"
+        },
+        {
+          "file": "matrizes/left/golpe-5L/grupo-4.png",
+          "grid": [
+            3,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "c81a604223b74b84b493e784e99ed67d65f888e4e329773d6eda9990fcbfa102"
+        }
+      ],
+      "exportScale": 0.88,
+      "frames": 12,
+      "cell": [
+        768,
+        768
+      ],
+      "foot": [
+        384,
+        700
+      ]
+    },
+    {
+      "character": "majis",
+      "direction": "right",
+      "action": "golpe-5L",
+      "runtimeScale": 0.768,
+      "staticAnatomy": "pass",
+      "rendererReview": "pass",
+      "integrationApproved": true,
+      "evidence": "/Users/henriqueryusartorelliuchiyama/Library/CloudStorage/Dropbox/T&H/Salvadores-Nacionais/revisoes/2026-12-11-integracao-5l/RELATORIO-FINAL.md",
+      "sourceSha256": "8f77cb4b0d969d8ba6142099c226c7180a34a4e3f05a124ac472a77a9457d484",
+      "webpSha256": "00ce8474b3644b2eead724696e63b9ebfdd2ae23131a27541b0d5725e317168f",
+      "timeline": {
+        "sfToDrawing": [
+          0,
+          1,
+          1,
+          2,
+          3,
+          3,
+          4,
+          5,
+          6,
+          7,
+          7,
+          8,
+          9,
+          9,
+          10,
+          11
+        ]
+      },
+      "pack": "majis-hd12",
+      "pngSha256": "a0b5089eaa7ef0f43e66e819cb46ace42c1da73122ff660b612a09964e035ac8",
+      "firstSha256": "7c55897b504c55138dfe19667635f8081c6d31a3e2d885f29a87e740c3686453",
+      "sourceInputs": [
+        {
+          "file": "matrizes/right/golpe-5L/grupo-1.png",
+          "grid": [
+            3,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "756e16c03d9cbbd3c5f5a9cb459f4f21ef4bab917039351ad9a9d84c40b46e7a"
+        },
+        {
+          "file": "matrizes/right/golpe-5L/grupo-2.png",
+          "grid": [
+            3,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "74469247d5e4bef9e74233f9ff4f19181e628d6685603da1a50c9a45c56ced83"
+        },
+        {
+          "file": "matrizes/right/golpe-5L/grupo-3.png",
+          "grid": [
+            3,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "24b2d180da08f06fa7bd3423dd12bbd2712d6e34cff656be1a6355db135f9129"
+        },
+        {
+          "file": "matrizes/right/golpe-5L/grupo-4.png",
+          "grid": [
+            3,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "4d04613e14761fc28914dbd7d32a0fc58672001be39deead100ef9559536860b"
+        },
+        {
+          "file": "/Users/henriqueryusartorelliuchiyama/Library/CloudStorage/Dropbox/T&H/Salvadores-Nacionais/revisoes/2026-12-11-integracao-5l/arte-majis/right-grupo-2-tucked-v2.png",
+          "grid": [
+            3,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "3cc7489a26988c65a4dfbbfccf231f68c5c1dbb158989dd5bc2ba8e0ebe075e0",
+          "replacesNativeFrames": [
+            4,
+            5
+          ]
+        },
+        {
+          "file": "/Users/henriqueryusartorelliuchiyama/Library/CloudStorage/Dropbox/T&H/Salvadores-Nacionais/revisoes/2026-12-11-integracao-5l/arte-majis/right-grupo-3-tucked-v1.png",
+          "grid": [
+            3,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "090957d806a3b25456847d23713ae51299619685296c83f11d4fecbc2e463b22",
+          "replacesNativeFrames": [
+            6
+          ]
+        }
+      ],
+      "exportScale": 0.88,
+      "frames": 12,
+      "cell": [
+        768,
+        768
+      ],
+      "foot": [
+        384,
+        700
+      ]
+    },
+    {
+      "character": "majis",
+      "direction": "left",
+      "action": "golpe-5L",
+      "runtimeScale": 0.768,
+      "staticAnatomy": "pass",
+      "rendererReview": "pass",
+      "integrationApproved": true,
+      "evidence": "/Users/henriqueryusartorelliuchiyama/Library/CloudStorage/Dropbox/T&H/Salvadores-Nacionais/revisoes/2026-12-11-integracao-5l/RELATORIO-FINAL.md",
+      "sourceSha256": "7679df1e7d11feb77464eafcc9a090aaa170a1b5b9a6199812e5a56fff627887",
+      "webpSha256": "e2e570186e2e34c23bc6b3448d5dfe781771e48ab0010589aa00f1f533d083f6",
+      "timeline": {
+        "sfToDrawing": [
+          0,
+          1,
+          1,
+          2,
+          3,
+          3,
+          4,
+          5,
+          6,
+          7,
+          7,
+          8,
+          9,
+          9,
+          10,
+          11
+        ]
+      },
+      "pack": "majis-hd12-esquerda",
+      "pngSha256": "c5304e57d747c3b80ebd195404fb3159381dbcfd538617218de3656446a34639",
+      "firstSha256": "4d4e1a3442fd2780ea3bed04553c20f4a0e6bc257f0ce4efac6aa59d749090ce",
+      "sourceInputs": [
+        {
+          "file": "matrizes/left/golpe-5L/grupo-1.png",
+          "grid": [
+            3,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "e80ea6392e9eed60054b2f09af0cbfcd013611e137a1ca697bc500b3af6a1328"
+        },
+        {
+          "file": "matrizes/left/golpe-5L/grupo-2.png",
+          "grid": [
+            3,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "5c8238d179e0e014fc5c845e6243bca50609c42354e35112c14284e146e2ae33"
+        },
+        {
+          "file": "matrizes/left/golpe-5L/grupo-3.png",
+          "grid": [
+            3,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "81ec0001de846549907de26be4a3f055fdfab5aeed7ad3ee5b9fe28dee14e100"
+        },
+        {
+          "file": "matrizes/left/golpe-5L/grupo-4.png",
+          "grid": [
+            3,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "78ab4b0f261fd1747990e1ecef143e269055eb458f9e0f0d5585eb05c3a0f0f5"
+        },
+        {
+          "file": "/Users/henriqueryusartorelliuchiyama/Library/CloudStorage/Dropbox/T&H/Salvadores-Nacionais/revisoes/2026-12-11-integracao-5l/arte-majis/left-grupo-2-tucked-v1.png",
+          "grid": [
+            3,
+            1
+          ],
+          "size": [
+            2172,
+            724
+          ],
+          "sha256": "33f185c360a94cae61a36d629a12d2cf8893c539349e36f1014ee2216a998648",
+          "replacesNativeFrames": [
+            4,
+            5
+          ]
+        }
+      ],
+      "exportScale": 0.88,
+      "frames": 12,
+      "cell": [
+        768,
+        768
+      ],
+      "foot": [
+        384,
+        700
+      ]
+    }
+  ]
+}

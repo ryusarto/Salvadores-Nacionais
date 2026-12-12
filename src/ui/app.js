@@ -728,7 +728,7 @@ export function createApp(canvas, devices, opts = {}) {
     fxDrawFront(c, fx, st);
     if (app.boxes) for (const f of st.f) drawBoxes(c, f);
     c.restore();
-    drawHud(c, st, app.hud);
+    if (!app.mobilePortrait) drawHud(c, st, app.hud);
     if (app.mode === 'vs2') {
       text(c, 'J1', 90, 168, 34, '#ffcf2a');
       text(c, 'J2', W - 90, 168, 34, '#35d6c0');
@@ -1026,8 +1026,8 @@ export function createApp(canvas, devices, opts = {}) {
     if(document.body.dataset.screen!==app.screen)document.body.dataset.screen=app.screen;
     if (app.screen !== 'selectStage') selectStageAudio(encounterStage(app));
     setStageAudioActive(app.screen === 'fight' && !app.paused && !document.hidden);
-    c.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     app.onRender?.();
+    c.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     if (app.screen === 'vs') warmArena();
     const touchMenu = syncAccessibleMenus();
     document.body.dataset.paused = String(app.paused || app.systemPaused);
@@ -1059,7 +1059,7 @@ export function createApp(canvas, devices, opts = {}) {
   app.interrupt = reason => {
     clearPressed(devices); devices.held = {}; devices.touch = {};
     if (app.screen === 'fight') { app.paused = true; app.sub = null; app.pcur = 0; }
-    app.systemPaused = reason === 'portrait' || reason === 'hidden';
+    app.systemPaused = reason === 'hidden';
   };
   app.releaseInterruption = () => { app.systemPaused = false; };
   app.tick = tick;

@@ -12,7 +12,7 @@ export function setup(t, progress = {}) {
     set: (object, key, value) => (object[key] = value, true),
   });
   class Element {
-    constructor() { this.style = {}; this.dataset = {}; this.children = []; this.nodes = new Map(); this.classList = { remove: noop }; }
+    constructor() { this.style = {}; this.dataset = {}; this.children = []; this.nodes = new Map(); this.classList = { remove: noop, toggle: noop }; }
     setAttribute() {}
     append(...children) { this.children.push(...children); }
     replaceChildren(...children) { this.children = children; }

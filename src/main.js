@@ -22,9 +22,19 @@ const touch = createTouch(devices);
 if (q.has('touch')) touch.show();
 const app = createApp(canvas, devices, { boxes: q.has('boxes'), autoplay: q.has('auto') });
 
+let fitKey = '';
 function fit() {
-  const r = Math.min(innerWidth / 1920, innerHeight / 1080);
   app.touchUI = document.documentElement.classList.contains('touch');
+  const portrait = app.touchUI && innerHeight > innerWidth && app.screen === 'fight';
+  const key = `${innerWidth}|${innerHeight}|${portrait}|${app.touchUI}`;
+  if (key === fitKey) return; fitKey = key;
+  app.mobilePortrait = portrait;
+  const r = Math.min(innerWidth / 1920, (portrait ? Math.max(120, innerHeight - 360) : innerHeight) / 1080);
+  document.documentElement.style.setProperty('--arena-height', `${Math.floor(1080*r)}px`);
+  // Match the backing store to the displayed arena; simulation stays at 1920×1080 / 60Hz.
+  const backingWidth = app.touchUI ? Math.min(1280, Math.max(768, Math.round(1920*r*Math.min(devicePixelRatio || 1,2)/16)*16)) : 1920;
+  if(canvas.width!==backingWidth){canvas.width=backingWidth;canvas.height=backingWidth*9/16;
+    const c=canvas.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';}
   canvas.style.width = `${Math.floor(1920 * r)}px`;
   canvas.style.height = `${Math.floor(1080 * r)}px`;
 }
@@ -32,7 +42,7 @@ addEventListener('resize', fit);
 addEventListener('touchstart', () => setTimeout(fit, 50), { once: true, passive: true });
 fit();
 touch.bind(app);
-app.onRender = () => touch.sync();
+app.onRender = () => { fit(); touch.sync(); };
 window.__app = app; // acesso para testes automáticos
 window.__roster = { HEROES, BOSSES };
 // Retratos pixelados prontos antes da escolha de personagens (sem travar a tela de versus).

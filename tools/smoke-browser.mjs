@@ -29,24 +29,25 @@ try{
  // Completed-story save fixture for the full-grid/art check; unlock progression is tested separately.
  await p.evaluate(()=>localStorage.setItem('sn-historia',JSON.stringify({franco:7})));
  await tap(p,'versus');await p.waitForFunction(()=>window.__app.screen==='select');await tap(p,'pick-0');await tap(p,'confirm-selection');await p.waitForFunction(()=>window.__app.screen==='selectFoe');
- // All sixteen choices must fit above the description panel in desktop coordinates.
+ // All sixteen choices fit below the previews and above the current roster footer.
  const rects=await p.locator('[data-action^="pick-"]').evaluateAll(items=>items.map(e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,bottom:r.bottom}}));
- assert.equal(rects.length,16);assert.ok(rects.every(r=>r.bottom<746*720/1080));
+ assert.equal(rects.length,16);assert.ok(rects.every(r=>r.y>=470*720/1080&&r.bottom<920*720/1080));
  await p.screenshot({path:'artifacts/smoke/rival-selector.png'});
  await tap(p,'pick-14');await tap(p,'confirm-selection');await confirmMap(p,'inferno');await p.waitForFunction(()=>window.__app.screen==='fight');assert.equal(await p.evaluate(()=>window.__app.foe.id),'djabo');
- const audio=await p.evaluate(()=>window.__stageAudioStatus());assert.equal(audio.stage,'inferno');assert.equal(audio.started,false,'não reutiliza música/ambiente de Belém');
+ await p.waitForFunction(()=>{const a=__stageAudioStatus();return a.stage==='inferno'&&a.available&&a.started&&a.decoded>0;});
+ const audio=await p.evaluate(()=>window.__stageAudioStatus());assert.equal(audio.stage,'inferno');assert.deepEqual(audio.errors,[]);
  const mobile=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:2}),m=await load(mobile);
  await m.screenshot({path:'artifacts/smoke/mobile-title.png'});
  assert.equal(await m.locator('#dpad').isVisible(),false);await tap(m,'training');await m.waitForFunction(()=>window.__app.screen==='select');await tap(m,'pick-0');await tap(m,'confirm-selection');
  await m.waitForFunction(()=>window.__app.screen==='selectFoe');await tap(m,'pick-1');await tap(m,'confirm-selection');await confirmMap(m);
  await m.waitForFunction(()=>window.__app.screen==='fight'&&window.__app.st.phase==='fight');
+ await m.locator('#training-tools summary').tap();
  await m.locator('#training-tools [data-k="dummy"]').tap();await m.waitForFunction(()=>window.__app.dummy===1);
  await m.locator('#training-tools [data-k="boxes"]').tap();await m.waitForFunction(()=>window.__app.boxes);
  assert.ok(await m.locator('[data-k="T"]').isVisible());await m.screenshot({path:'artifacts/smoke/mobile-training.png'});
- await m.setViewportSize({width:390,height:844});await m.waitForFunction(()=>window.__app.systemPaused);
- const before=await m.evaluate(()=>window.__app.st.frame);await m.waitForTimeout(500);assert.equal(await m.evaluate(()=>window.__app.st.frame),before);
- await m.setViewportSize({width:844,height:390});await m.waitForFunction(()=>!window.__app.systemPaused);assert.ok(await m.evaluate(()=>window.__app.paused));
- await tap(m,'pause-0');await m.waitForFunction(()=>!window.__app.paused);
+ await m.setViewportSize({width:390,height:844});await m.waitForFunction(()=>window.__app.mobilePortrait&&!__app.systemPaused&&!__app.paused);
+ const before=await m.evaluate(()=>window.__app.st.frame);await m.waitForTimeout(500);assert.ok(await m.evaluate(()=>window.__app.st.frame)>before);
+ await m.setViewportSize({width:844,height:390});await m.waitForFunction(()=>!window.__app.systemPaused&&!__app.paused);
  await m.locator('#tpause').tap();await m.waitForFunction(()=>window.__app.paused);await tap(m,'pause-6');await m.waitForFunction(()=>window.__app.screen==='title');
  await tap(m,'settings');await m.waitForFunction(()=>window.__app.screen==='settings');await tap(m,'leftHanded');await tap(m,'largeButtons');await tap(m,'reducedEffects');await tap(m,'back');await m.waitForFunction(()=>window.__app.screen==='title');
  await m.reload();await m.waitForFunction(()=>window.__app?.frame>10&&!document.getElementById('loading'));
@@ -55,5 +56,5 @@ try{
  // "Aprender a lutar" saiu do menu: OPÇÕES tem só ajustes, controles e finais.
  assert.equal(await m.locator('[data-action="tutorial"]').count(),0);assert.equal(await m.locator('[data-action="diff"]').count(),1);
  assert.deepEqual(errors,[]);
- console.log('PASS: campanha começa na Zanata; seletor completo; áudio por arena; menus e ferramentas touch; pausa por orientação; opções persistidas; Aprender a lutar fora do menu.');
+ console.log('PASS: campanha começa na Zanata; seletor completo; áudio por arena; menus e ferramentas touch; luta nas duas orientações; opções persistidas; Aprender a lutar fora do menu.');
 }finally{await browser?.close();server.kill('SIGTERM');}

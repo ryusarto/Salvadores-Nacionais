@@ -78,3 +78,60 @@ test('nothing downloads at startup; only the packs of the two fighters are prepa
   await prepareSprites(spritePacksFor({ id: 'lutador-a' }));
   assert.equal(fetched.length, 5, 'a second preparation does not download again');
 });
+
+test('authored action packs do not download their entire future action library at versus', async t => {
+  const previous = { Image: globalThis.Image, fetch: globalThis.fetch };
+  t.after(() => Object.assign(globalThis, previous));
+  const fetched = [];
+  globalThis.fetch = async url => { fetched.push(url); return { ok: true, arrayBuffer: async () => new ArrayBuffer(0) }; };
+  globalThis.Image = class { naturalWidth = 9216; naturalHeight = 768; set src(_) { queueMicrotask(() => this.onload()); } };
+  await registerSprites('bounded-authored-test', { parado: 'new-idle', 'golpe-SA3-turbo': 'large-future-super' }, {
+    lazy: true, trueAlpha: true, preload: [], prefetch: false, warmAll: false, warmRest: false,
+  });
+  await prepareSprites(['bounded-authored-test']);
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(fetched, ['new-idle']);
+  assert.equal(hasSpriteStrip('bounded-authored-test', 'golpe-SA3-turbo'), false);
+  await Promise.resolve();
+  assert.equal(hasSpriteStrip('bounded-authored-test', 'golpe-SA3-turbo'), true);
+});
+
+test('native directions share one decoded budget and do not preload every future poster', async t => {
+  const previous = { Image: globalThis.Image, fetch: globalThis.fetch };
+  t.after(() => Object.assign(globalThis, previous));
+  const requests=[];
+  globalThis.fetch=async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(0)});
+  globalThis.Image=class{naturalWidth=9216;naturalHeight=768;set src(url){requests.push(url);queueMicrotask(()=>this.onload());}};
+  const options={lazy:true,trueAlpha:true,material:false,preload:[],prefetch:false,warmRest:false,preloadPosters:false,maxDecoded:2,cacheGroup:'native-budget-test',pinIdle:false};
+  await registerSprites('native-budget-right',{parado:'r-idle',andar:'r-walk'},{...options,posters:{parado:'r-poster',andar:'r-walk-poster'}});
+  await registerSprites('native-budget-left',{parado:'l-idle',andar:'l-walk'},{...options,posters:{parado:'l-poster',andar:'l-walk-poster'}});
+  await prepareSprites(['native-budget-right','native-budget-left'],['parado']);
+  assert.deepEqual(requests.sort(),['l-idle','r-idle']);
+  assert.equal(hasSpriteStrip('native-budget-right','andar'),false);await Promise.resolve();
+  assert.equal(decodedSpriteNames('native-budget-right').length+decodedSpriteNames('native-budget-left').length,2);
+  assert.ok(!requests.some(url=>url.includes('poster')));
+});
+
+test('a stalled supplemental HD request cannot hold the versus screen after the legacy kit is ready', async t => {
+  const previous = { Image: globalThis.Image, fetch: globalThis.fetch };
+  t.after(() => Object.assign(globalThis, previous));
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let finishHD;
+  globalThis.fetch = async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(0) });
+  globalThis.Image = class {
+    naturalWidth = 9216; naturalHeight = 768;
+    set src(url) { if (url === 'slow-hd') finishHD = () => this.onload(); else queueMicrotask(() => this.onload()); }
+  };
+  const opts = { lazy: true, trueAlpha: true, material: false, preload: [], prefetch: false, warmRest: false };
+  await registerSprites('deadline-legacy', { parado: 'ready-legacy' }, opts);
+  await registerSprites('deadline-hd', { parado: 'slow-hd' }, { ...opts, optionalWarmup: true });
+  let ready = false;
+  const preparing = prepareSprites(['deadline-legacy', 'deadline-hd'], ['parado']).then(() => { ready = true; });
+  await Promise.resolve(); await Promise.resolve();
+  assert.deepEqual(decodedSpriteNames('deadline-legacy'), ['parado']);
+  assert.equal(ready, false);
+  t.mock.timers.tick(8000); await preparing;
+  assert.equal(ready, true); assert.deepEqual(decodedSpriteNames('deadline-hd'), []);
+  finishHD(); await Promise.resolve();
+  assert.deepEqual(decodedSpriteNames('deadline-hd'), ['parado'], 'late native art remains usable in the next compatible episode');
+});

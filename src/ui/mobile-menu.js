@@ -61,8 +61,7 @@ export function createMobileMenu(root, heading, summary, list, actions) {
     }
     logo.hidden = screen !== 'title' || !logoReady;
     title.hidden = screen === 'title' && logoReady;
-    const portraitFight = screen === 'fight' && innerHeight > innerWidth;
-    const hintText = portraitFight ? 'Vire o celular de lado para retomar a luta.' : screen === 'title' ? 'TOQUE PARA ESCOLHER' : '';
+    const hintText = screen === 'fight' ? 'JOGUE EM PÉ OU DE LADO · RETOMAR CONTINUA A PARTIDA' : screen === 'title' ? 'JOGUE EM PÉ OU DE LADO · TOQUE PARA ESCOLHER' : '';
     if (hint.textContent !== hintText) hint.textContent = hintText;
     hint.hidden = !hint.textContent;
     const showMap = screen === 'storyMap';

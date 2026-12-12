@@ -52,7 +52,7 @@ try {
   const p = mobilePage = await context.newPage(); p.setDefaultTimeout(90000);
   p.on('pageerror', e => errors.push(e.message));
   p.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('/favicon.ico')) errors.push(`${r.status()} ${r.url()}`); });
-  await p.goto(base + (base.includes('?') ? '&' : '?') + 'playtest=1'); await p.waitForFunction(() => __app?.frame > 5 && !document.getElementById('loading'));
+  await p.goto(base + (base.includes('?') ? '&' : '?') + 'playtest=1' + (process.env.MOBILE_MENU_QUERY || '')); await p.waitForFunction(() => __app?.frame > 5 && !document.getElementById('loading'));
   assert.equal(await p.locator('#playtest-capture').count(), 0, 'public game never exposes development capture controls');
   assert.equal(await p.evaluate(() => __app.systemPaused), false, 'portrait title must remain interactive');
   assert.ok(await p.locator('.mobile-menu-logo').isVisible()); await usable(p);
@@ -69,9 +69,10 @@ try {
   await tap(p, 'pick-14'); assert.equal(await p.evaluate(() => __app.foeCur), 14); await p.screenshot({ path: `${output}/portrait-rivals.png` });
   await tap(p, 'back'); await screen(p, 'select'); await tap(p, 'back'); await screen(p, 'title'); checks.push('complete hero/rival selectors and fixed confirm/back');
   await tap(p, 'training'); await screen(p, 'select'); await tap(p, 'pick-0'); await tap(p, 'confirm-selection'); await screen(p, 'selectFoe'); await tap(p, 'pick-8'); await tap(p, 'confirm-selection'); await confirmMap(p); await screen(p, 'fight');
-  await p.waitForFunction(() => __app.systemPaused && __app.paused);
+  await p.waitForFunction(() => !__app.systemPaused && !__app.paused && __app.st.phase === 'fight');
+  await p.locator('#tpause').tap(); await p.waitForFunction(() => __app.paused);
   const frozen = await p.evaluate(() => __app.st.frame); await p.waitForTimeout(250);
-  assert.equal(await p.evaluate(() => __app.st.frame), frozen); assert.ok(await p.locator('[data-action="pause-0"]').isDisabled());
+  assert.equal(await p.evaluate(() => __app.st.frame), frozen); assert.equal(await p.locator('[data-action="pause-0"]').isDisabled(), false);
   await tap(p, 'pause-2');
   await p.waitForFunction(() => __app.sub === 'moves' && document.querySelectorAll('.mobile-menu-details dt').length > 5); await usable(p);
   await p.screenshot({ path: `${output}/portrait-moves.png` });
@@ -83,7 +84,7 @@ try {
   await p.locator('#tpause').tap(); await p.waitForFunction(() => __app.paused); await usable(p);
   await tap(p, 'pause-1'); await p.waitForFunction(() => __app.sub === 'combos'); await usable(p);
   await p.screenshot({ path: `${output}/landscape-combos.png` });
-  await tap(p, 'back'); await p.waitForFunction(() => !__app.sub); await tap(p, 'pause-6'); await screen(p, 'title'); checks.push('portrait pause navigation, frozen combat, rotation and landscape resume');
+  await tap(p, 'back'); await p.waitForFunction(() => !__app.sub); await tap(p, 'pause-6'); await screen(p, 'title'); checks.push('portrait combat and pause navigation, frozen pause, rotation and landscape resume');
   await p.screenshot({ path: `${output}/landscape-title.png` }); await usable(p);
   await p.setViewportSize({ width: 320, height: 568 });
   await tap(p, 'story'); await screen(p, 'select'); await usable(p); await tap(p, 'confirm-selection'); await screen(p, 'storyIntro');
