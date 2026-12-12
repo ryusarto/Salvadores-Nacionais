@@ -5,6 +5,7 @@ import { loadStagePosters, stagePosterStatus } from './render/stage-posters.js';
 import { loadBelemStage, belemStageStatus, expectBelemStage } from './render/belem-stage.js';
 import { configureStageAudio, stageAudioStatus, sfx } from './ui/audio.js';
 import { createTouch } from './ui/touch.js';
+import { createPlayOptions } from './ui/play-options.js';
 import {HEROES, BOSSES} from './data/characters/index.js';
 import {spriteOptions} from './render/sprite-profiles.js';
 import {registerStageArt,stageArtStatus} from './render/stage-packs.js';
@@ -42,7 +43,8 @@ addEventListener('resize', fit);
 addEventListener('touchstart', () => setTimeout(fit, 50), { once: true, passive: true });
 fit();
 touch.bind(app);
-app.onRender = () => { fit(); touch.sync(); };
+const playOptions = createPlayOptions(app, touch);
+app.onRender = () => { fit(); touch.sync(); playOptions.sync(); };
 window.__app = app; // acesso para testes automáticos
 window.__roster = { HEROES, BOSSES };
 // Retratos pixelados prontos antes da escolha de personagens (sem travar a tela de versus).

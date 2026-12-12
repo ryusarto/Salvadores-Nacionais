@@ -4,6 +4,7 @@ on:
     paths:
       - 'src/**'
       - 'tools/smoke-mobile-menus.mjs'
+      - 'tools/smoke-play-options.mjs'
       - 'tools/smoke-stage-selection.mjs'
       - 'tools/menu-smoke-helpers.mjs'
       - 'tests/**'
@@ -31,6 +32,8 @@ jobs:
         run: CHROMIUM_PATH=$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' | head -1) MOBILE_ARCADE_FULL_ART=1 node tools/smoke-mobile-arcade.mjs
       - name: Map selection and campaign boss unlocks
         run: CHROMIUM_PATH=$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' | head -1) node tools/smoke-stage-selection.mjs
+      - name: Fullscreen and home-screen installation
+        run: CHROMIUM_PATH=$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' | head -1) node tools/smoke-play-options.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -39,4 +42,5 @@ jobs:
             artifacts/mobile-menus/
             artifacts/stage-selection/
             artifacts/mobile-arcade/
+            artifacts/play-options/
           retention-days: 7

@@ -8,6 +8,7 @@ import {promisify} from 'node:util';
 import sharp from 'sharp';
 import {ENCODING_VERSION,hash} from '../../tools/lib/asset-encoding.mjs';
 import {legacyRedirect} from '../../tools/lib/site-redirect.mjs';
+import {writePwa} from '../../tools/lib/pwa.mjs';
 const exec=promisify(execFile),checker=path.resolve('tools/check-site.mjs');
 
 test('compact delivery verifies embedded arena posters and still rejects a missing external asset',async()=>{
@@ -19,7 +20,8 @@ test('compact delivery verifies embedded arena posters and still rejects a missi
   await fs.writeFile(original,bytes);await fs.writeFile(path.join(root,url),bytes);
   await fs.writeFile(path.join(root,'dist/salvadores-nacionais.html'),legacyRedirect);
   const globals={SPRITES:{},SPRITEPOSTERS:{},STAGEPOSTERS:{palco:'data:image/webp;base64,'+bytes.toString('base64')},STAGEPACKS:{palco:{assets:{miniatura:{url}}}},COMIC_UI:null};
-  await fs.writeFile(path.join(root,'index.html'),Object.entries(globals).map(([k,v])=>'window.__'+k+'='+JSON.stringify(v)+';').join('')+'\n');
+  await writePwa(path.join(root,'index.html'));
+  await fs.writeFile(path.join(root,'index.html'),'<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="app-icons/icon-180.png">'+Object.entries(globals).map(([k,v])=>'window.__'+k+'='+JSON.stringify(v)+';').join('')+'\n');
   await fs.writeFile(path.join(root,'asset-manifest.json'),JSON.stringify({version:ENCODING_VERSION,assets:{[original]:{originalSha256:sha256,sha256,bytes:bytes.length,changed:false}}}));
   const {stdout}=await exec(process.execPath,[checker,'--root='+root]);
   assert.equal(JSON.parse(stdout.trim()).passed,true);

@@ -14,6 +14,12 @@ const manifest=JSON.parse(await fs.readFile(path.join(root,'asset-manifest.json'
 assert.equal(manifest.version,ENCODING_VERSION);
 assert.equal(await fs.readFile(path.join(root,'dist/salvadores-nacionais.html'),'utf8'),legacyRedirect,'previously shared game URL remains available');
 const html=await fs.readFile(path.join(root,'index.html'),'utf8'),names=['SPRITES','SPRITEPOSTERS','STAGEPOSTERS','STAGEPACKS','COMIC_UI'],globals={};
+assert.match(html, /rel="manifest" href="app.webmanifest"/);
+assert.match(html, /rel="apple-touch-icon" href="app-icons\/icon-180.png"/);
+const appManifest=JSON.parse(await fs.readFile(path.join(root,'app.webmanifest'),'utf8'));
+assert.equal(appManifest.start_url,'./index.html');assert.equal(appManifest.scope,'./');assert.equal(appManifest.display,'standalone');
+for(const size of [180,192,512]){const icon=await sharp(path.join(root,`app-icons/icon-${size}.png`)).metadata();assert.equal(icon.width,size);assert.equal(icon.height,size);}
+assert.deepEqual(appManifest.icons.map(icon=>icon.src),[192,512].map(size=>`app-icons/icon-${size}.png`));
 for(let i=0;i<names.length;i++){
  const marker='window.__'+names[i]+'=',start=html.indexOf(marker)+marker.length;
  assert.ok(start>=marker.length);

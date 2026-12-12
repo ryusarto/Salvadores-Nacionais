@@ -367,6 +367,7 @@ export function createApp(canvas, devices, opts = {}) {
 
   /** Um passo lógico (1/60 s). */
   function tick() {
+    if (app.uiBlocked) { takePressed(devices); clearPressed(devices); return; }
     app.frame++;
     app.playtest.transition(app.screen);
     // Quem está mexendo no menu vira o 1P; fora das telas por jogador, os apertos por fonte são descartados.
