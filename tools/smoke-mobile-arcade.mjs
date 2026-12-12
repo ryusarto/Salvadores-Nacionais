@@ -44,9 +44,9 @@ try {
  const cdp=await context.newCDPSession(p),pad=await p.locator('#dpad').boundingBox(),button=await p.locator('[data-k="L"]').boundingBox();
  const finger={id:1,x:pad.x+pad.width*.85,y:pad.y+pad.height*.5},attack={id:2,x:button.x+button.width/2,y:button.y+button.height/2};
  const before=await p.evaluate(()=>__app.st.f[0].x);
- await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[finger]});await p.waitForTimeout(140);
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[finger]});await p.waitForFunction(x=>__app.st.f[0].x>x,before,{timeout:2000,polling:'raf'});
  assert.ok(await p.evaluate(()=>__app.st.f[0].x)>before,'direction moves player');
- await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[finger,attack]});await p.waitForTimeout(30);
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[finger,attack]});await p.waitForFunction(()=>!!__app.st.f[0].move,null,{timeout:2000,polling:'raf'});
  assert.equal(await p.locator('[data-k="L"]').evaluate(el=>el.classList.contains('on')),true);
  assert.ok(await p.evaluate(()=>!!__app.st.f[0].move),'attack works while moving');
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
@@ -58,7 +58,7 @@ try {
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,x:160,y},{id:2,x:220,y}]});
  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,x:80,y},{id:2,x:300,y}]});
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
- assert.equal(await p.evaluate(()=>visualViewport.scale),1);assert.equal(await p.evaluate(()=>scrollY),0);
+ await p.waitForTimeout(350);assert.equal(await p.evaluate(()=>visualViewport.scale),1);assert.equal(await p.evaluate(()=>scrollY),0);
  checks.push('rapid taps and pinch keep viewport scale=1 and page position=0');
  await p.locator('#training-tools summary').tap();assert.ok(await p.locator('[data-k="dummy"]').isVisible());
  await p.locator('[data-k="dummy"]').tap();await p.waitForFunction(()=>__app.dummy===1);
@@ -67,7 +67,7 @@ try {
  const frozen=await p.evaluate(()=>__app.st.frame);await p.waitForTimeout(100);assert.equal(await p.evaluate(()=>__app.st.frame),frozen);
  await p.locator('[data-action="pause-0"]').tap();await p.waitForFunction(()=>!__app.paused);
  checks.push('compact training tools, pause freezes simulation, portrait resume');
- await p.evaluate(()=>{__app.st.f[0].super=1000;});await p.waitForTimeout(60);assert.equal(await p.locator('.tb-x').evaluate(el=>el.classList.contains('ready')),true);
+ await p.evaluate(()=>{__app.st.f[0].super=1000;});await p.waitForFunction(()=>document.querySelector('.tb-x').classList.contains('ready'),null,{timeout:2000,polling:'raf'});assert.equal(await p.locator('.tb-x').evaluate(el=>el.classList.contains('ready')),true);
  assert.deepEqual(errors,[]);
  await writeFile(`${output}/result.json`,JSON.stringify({passed:true,scope:fullArt?'Chrome touch emulation with full combat art; physical iOS/Android not certified':'Chrome touch emulation; combat art disabled; physical iOS/Android not certified',checks,errors},null,2));
  console.log(JSON.stringify({passed:true,checks}));
