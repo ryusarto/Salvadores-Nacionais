@@ -3,13 +3,12 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {HEROES,BOSSES} from '../src/data/characters/index.js';
 import {HERO_ART_ACTIONS} from '../src/data/hero-art-actions.js';
-import {characterSpriteBases} from '../src/render/sprite-pack-ids.js';
 const arg=(n,d)=>process.argv.find(s=>s.startsWith('--'+n+'='))?.slice(n.length+3)||d;
 const base=arg('base','http://127.0.0.1:8875'),out=arg('out','artifacts/mobile-roster');
 await mkdir(out,{recursive:true});
 const report={passed:false,scope:'Chrome touch emulation with full sprites; real VS warmup; no physical-device certification',scenes:[],errors:[]};
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
-const pack=ch=>HERO_ART_ACTIONS[ch.id]?.parado?.right?.pack||characterSpriteBases(ch)[0];
+const pack=(ch,face)=>HERO_ART_ACTIONS[ch.id]?.parado?.[face]?.pack||ch.spriteFacingPacks?.[face]||ch.id;
 try{
  const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
  const p=await ctx.newPage();p.setDefaultTimeout(120000);
@@ -20,7 +19,7 @@ try{
   await p.setViewportSize({width:390,height:844});
   await p.evaluate(({index,foe})=>{const a=__app;Object.assign(a,{hero:index,foe:__roster.BOSSES.find(c=>c.id===foe),mode:'training',paused:false,systemPaused:false,sub:null});a.enterVs();},{index:scene.index,foe:scene.foe.id});
   await p.waitForFunction(()=>__app.screen==='fight'&&__app.st.phase==='fight'&&!__app.paused);
-  const packs=[pack(scene.hero),pack(scene.foe)];
+  const packs=[pack(scene.hero,'right'),pack(scene.foe,'left')];
   await p.waitForFunction(packs=>packs.every(id=>__spriteLoadStatus(id)?.parado==='decoded'),packs);
   await p.waitForFunction(()=>__stageStatus().ready);
   assert.ok(await p.locator('#mobile-hud').isVisible());
