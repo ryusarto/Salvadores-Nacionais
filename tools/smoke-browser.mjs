@@ -44,10 +44,9 @@ try{
  await m.locator('#training-tools [data-k="dummy"]').tap();await m.waitForFunction(()=>window.__app.dummy===1);
  await m.locator('#training-tools [data-k="boxes"]').tap();await m.waitForFunction(()=>window.__app.boxes);
  assert.ok(await m.locator('[data-k="T"]').isVisible());await m.screenshot({path:'artifacts/smoke/mobile-training.png'});
- await m.setViewportSize({width:390,height:844});await m.waitForFunction(()=>window.__app.systemPaused);
- const before=await m.evaluate(()=>window.__app.st.frame);await m.waitForTimeout(500);assert.equal(await m.evaluate(()=>window.__app.st.frame),before);
- await m.setViewportSize({width:844,height:390});await m.waitForFunction(()=>!window.__app.systemPaused);assert.ok(await m.evaluate(()=>window.__app.paused));
- await tap(m,'pause-0');await m.waitForFunction(()=>!window.__app.paused);
+ await m.setViewportSize({width:390,height:844});await m.waitForFunction(()=>window.__app.mobilePortrait&&!__app.systemPaused&&!__app.paused);
+ const before=await m.evaluate(()=>window.__app.st.frame);await m.waitForTimeout(500);assert.ok(await m.evaluate(()=>window.__app.st.frame)>before);
+ await m.setViewportSize({width:844,height:390});await m.waitForFunction(()=>!window.__app.systemPaused&&!__app.paused);
  await m.locator('#tpause').tap();await m.waitForFunction(()=>window.__app.paused);await tap(m,'pause-6');await m.waitForFunction(()=>window.__app.screen==='title');
  await tap(m,'settings');await m.waitForFunction(()=>window.__app.screen==='settings');await tap(m,'leftHanded');await tap(m,'largeButtons');await tap(m,'reducedEffects');await tap(m,'back');await m.waitForFunction(()=>window.__app.screen==='title');
  await m.reload();await m.waitForFunction(()=>window.__app?.frame>10&&!document.getElementById('loading'));
@@ -56,5 +55,5 @@ try{
  // "Aprender a lutar" saiu do menu: OPÇÕES tem só ajustes, controles e finais.
  assert.equal(await m.locator('[data-action="tutorial"]').count(),0);assert.equal(await m.locator('[data-action="diff"]').count(),1);
  assert.deepEqual(errors,[]);
- console.log('PASS: campanha começa na Zanata; seletor completo; áudio por arena; menus e ferramentas touch; pausa por orientação; opções persistidas; Aprender a lutar fora do menu.');
+ console.log('PASS: campanha começa na Zanata; seletor completo; áudio por arena; menus e ferramentas touch; luta nas duas orientações; opções persistidas; Aprender a lutar fora do menu.');
 }finally{await browser?.close();server.kill('SIGTERM');}
