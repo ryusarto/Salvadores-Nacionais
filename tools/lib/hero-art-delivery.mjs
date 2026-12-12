@@ -9,6 +9,23 @@ const durations = {
 };
 const physics = new Set(['pulo', 'dano-alto', 'dano-baixo', 'dano-no-ar']);
 
+/** A new move cannot silently change the physical unit of an existing hero. */
+export function validateHeroArtUnits(actions) {
+  const errors = [], units = new Map();
+  for (const action of actions) {
+    const id = action.character;
+    if (action.exportScale !== .88 || action.cell?.join() !== '768,768' || action.foot?.join() !== '384,700') {
+      errors.push('Incompatible cell/root/export unit: ' + id);
+    }
+    if (!(Number.isFinite(action.runtimeScale) && action.runtimeScale > 0 && action.runtimeScale <= 1)) {
+      errors.push('Invalid physical runtime unit: ' + id);
+    } else if (units.has(id) && units.get(id) !== action.runtimeScale) {
+      errors.push('Mixed physical runtime units for hero: ' + id);
+    } else units.set(id, action.runtimeScale);
+  }
+  return errors;
+}
+
 /** State clocks come from the renderer/core contract, never a delivery's claim. */
 export function validateHeroActionTiming(accepted, move) {
   if (accepted.action.startsWith('golpe-')) return move ? validateAuthoredTwelveTimeline(accepted.timeline, move) : ['Unknown real move.'];

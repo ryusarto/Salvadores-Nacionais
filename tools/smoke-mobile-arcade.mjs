@@ -2,22 +2,25 @@ import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
-const output='artifacts/mobile-arcade', checks=[],errors=[];
+const output=process.env.MOBILE_ARCADE_ARTIFACT_DIR||'artifacts/mobile-arcade', checks=[],errors=[];
+const base=process.env.MOBILE_ARCADE_BASE_URL||'http://127.0.0.1:8793';
 await mkdir(output,{recursive:true});
-const server=spawn(process.execPath,['tools/dev-server.mjs','--port=8793'],{stdio:['ignore','pipe','pipe']});
-let ready='';server.stdout.on('data',s=>ready+=s);server.stderr.on('data',s=>ready+=s);
+const server=process.env.MOBILE_ARCADE_BASE_URL?null:spawn(process.execPath,['tools/dev-server.mjs','--port=8793'],{stdio:['ignore','pipe','pipe']});
+let ready='';server?.stdout.on('data',s=>ready+=s);server?.stderr.on('data',s=>ready+=s);
 let browser;
 try {
- for(let i=0;i<100&&!ready.includes('Servidor de desenvolvimento');i++)await new Promise(r=>setTimeout(r,50));
- assert.ok(ready.includes('Servidor de desenvolvimento'),ready);
- browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
+ if(server){for(let i=0;i<100&&!ready.includes('Servidor de desenvolvimento');i++)await new Promise(r=>setTimeout(r,50));
+ assert.ok(ready.includes('Servidor de desenvolvimento'),ready);}
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
- const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));
+ const p=await context.newPage();p.setDefaultTimeout(90000);p.on('pageerror',e=>errors.push(e.message));
  // Rendering/input fixture: keep UI artwork; bypass expensive combat art for repeatable touch checks.
- await p.goto('http://127.0.0.1:8793/?sprites=off&stage=off');
+ const fullArt=process.env.MOBILE_ARCADE_FULL_ART==='1';
+ await p.goto(base+'/'+(fullArt?'?touch=1':'?sprites=off&stage=off'));
  await p.waitForFunction(()=>window.__app?.frame>5&&!document.getElementById('loading'));
  await p.evaluate(()=>{__app.mode='training';__app.foe=__roster.HEROES[1];__app.startFight();});
  await p.waitForFunction(()=>__app.screen==='fight'&&!__app.paused&&__app.st.phase==='fight');
+ if(fullArt)await p.waitForFunction(()=>__spriteLoadStatus('franco').parado==='decoded'&&__spriteLoadStatus('belga').parado==='decoded'&&__stageStatus().ready);
  const matchFrame=await p.evaluate(()=>__app.st.frame);await p.waitForTimeout(100);assert.ok(await p.evaluate(()=>__app.st.frame)>matchFrame);
  checks.push('portrait starts and advances combat without orientation pause');
  for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[768,1024],[844,390]]) {
@@ -66,6 +69,6 @@ try {
  checks.push('compact training tools, pause freezes simulation, portrait resume');
  await p.evaluate(()=>{__app.st.f[0].super=1000;});await p.waitForTimeout(60);assert.equal(await p.locator('.tb-x').evaluate(el=>el.classList.contains('ready')),true);
  assert.deepEqual(errors,[]);
- await writeFile(`${output}/result.json`,JSON.stringify({passed:true,scope:'Chrome touch emulation; combat art disabled; physical iOS/Android not certified',checks,errors},null,2));
+ await writeFile(`${output}/result.json`,JSON.stringify({passed:true,scope:fullArt?'Chrome touch emulation with full combat art; physical iOS/Android not certified':'Chrome touch emulation; combat art disabled; physical iOS/Android not certified',checks,errors},null,2));
  console.log(JSON.stringify({passed:true,checks}));
-}finally{await browser?.close();server.kill('SIGTERM');}
+}finally{await browser?.close();server?.kill('SIGTERM');}

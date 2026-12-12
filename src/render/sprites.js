@@ -484,10 +484,15 @@ const selectAuthoredAction = createAuthoredActionSelector();
 const LAST = new WeakMap(); // lutador → último quadro desenhado (só visual)
 const DRAWN = new WeakMap(); // landmarks of the exact sample that reached the canvas
 
-export function getSpriteAttachment(f, name, expectedAction) {
+/** The authored sample actually drawn this tick, never the requested/legacy pose. */
+export function getDrawnAuthoredAction(f, expectedAction) {
   const sample = DRAWN.get(f.spriteSource || f);
   if (!sample || sample.face !== f.face || sample.state !== f.state || sample.sf !== f.sf || sample.move !== f.move || sample.action !== expectedAction) return null;
-  return spriteAttachmentPoint(sample, name);
+  return sample;
+}
+
+export function getSpriteAttachment(f, name, expectedAction) {
+  return spriteAttachmentPoint(getDrawnAuthoredAction(f, expectedAction), name);
 }
 
 export function drawSprite(c, f, frame) {
@@ -562,9 +567,9 @@ export function drawSprite(c, f, frame) {
   c.restore();
   // A delayed decode or alternate palette can retain an older frame; use its
   // metadata rather than the frame requested by the current simulation clock.
-  if (!fx && authored?.attachments && s.id === authored.pack) {
+  if (!fx && authored && s.id === authored.pack) {
     DRAWN.set(sampleOwner, { action: s.name, face: f.face, state: f.state, sf: f.sf, move: f.move, index: i, size,
-      nativeLeft: f.face < 0 && !!f.ch.spriteFacingPacks?.left, attachments: authored.attachments });
+      nativeLeft: f.face < 0 && !!f.ch.spriteFacingPacks?.left, attachments: authored.attachments, item: authored });
   }
   return true;
 }

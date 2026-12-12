@@ -180,6 +180,56 @@ export const HERO_ART_ACTIONS = {
           ]
         }
       }
+    },
+    "golpe-5L": {
+      "right": {
+        "pack": "majis-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "sfToDrawing": [
+            0,
+            1,
+            1,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6,
+            7,
+            7,
+            8,
+            9,
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "majis-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "sfToDrawing": [
+            0,
+            1,
+            1,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6,
+            7,
+            7,
+            8,
+            9,
+            9,
+            10,
+            11
+          ]
+        }
+      }
     }
   },
   "chapuh": {
@@ -362,6 +412,52 @@ export const HERO_ART_ACTIONS = {
           ]
         }
       }
+    },
+    "golpe-5L": {
+      "right": {
+        "pack": "chapuh-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            4,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "chapuh-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "sfToDrawing": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            4,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      }
     }
   },
   "dney": {
@@ -540,6 +636,54 @@ export const HERO_ART_ACTIONS = {
             11,
             11,
             11,
+            11
+          ]
+        }
+      }
+    },
+    "golpe-5L": {
+      "right": {
+        "pack": "dney-hd12",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "sfToDrawing": [
+            0,
+            1,
+            1,
+            2,
+            3,
+            4,
+            4,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "left": {
+        "pack": "dney-hd12-esquerda",
+        "runtimeScale": 0.768,
+        "timeline": {
+          "sfToDrawing": [
+            0,
+            1,
+            1,
+            2,
+            3,
+            4,
+            4,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
             11
           ]
         }

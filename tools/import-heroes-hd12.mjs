@@ -1,9 +1,9 @@
 // Import an explicit reviewed subset. All other runtime actions keep legacy art.
 import sharp from 'sharp';
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
-import { validateHeroActionTiming } from './lib/hero-art-delivery.mjs';
+import { validateHeroActionTiming, validateHeroArtUnits } from './lib/hero-art-delivery.mjs';
 import majis from '../src/data/characters/majis.js';
 import chapuh from '../src/data/characters/chapuh.js';
 import dney from '../src/data/characters/dney.js';
@@ -12,7 +12,10 @@ const arg = key => process.argv.find(value => value.startsWith('--' + key + '=')
 if (!arg('source') || !arg('review')) throw Error('Required: --source=candidate-root --review=accepted-actions.json');
 const source = resolve(arg('source')), review = JSON.parse(readFileSync(arg('review')));
 const manifestPath = 'production/sprites/heroes-hd12-manifest.json';
-const previous = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath)).actions : [];
+// The committed delivery is a required input, including in sparse checkouts.
+// Treating an absent local manifest as an empty delivery could discard all
+// previously accepted moves when the generated runtime library is rewritten.
+const previous = JSON.parse(readFileSync(manifestPath)).actions;
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const clean = bytes => { for (let i = 0; i < bytes.length; i += 4) if (!bytes[i + 3]) bytes.fill(0, i, i + 3); return bytes; };
 const prepared = [], identities = new Set();
@@ -32,7 +35,7 @@ for (const accepted of review.actions) {
   const manifest = JSON.parse(readFileSync(join(source, character, 'manifest.json')));
   const item = manifest.inventory.find(item => item.direction === direction && item.action === action);
   if (item?.status !== 'candidate-needs-visual-review' || item.sourceSha256 !== accepted.sourceSha256 || item.webpSha256 !== accepted.webpSha256) throw Error('Stale source review: ' + action);
-  if (manifest.fixedScale !== .88 || manifest.cell.join() !== '768,768' || item.frames.length !== 12) throw Error('Unexpected source contract.');
+  if (manifest.fixedScale !== .88 || manifest.cell?.join() !== '768,768' || manifest.foot?.join() !== '384,700' || item.frames.length !== 12) throw Error('Unexpected source contract.');
   const dir = join(source, character, direction);
   const png = readFileSync(join(dir, action + '.png')), webp = readFileSync(join(dir, action + '.webp')), poster = readFileSync(join(dir, '__first-' + action + '.webp'));
   if (hash(png) !== item.pngSha256 || hash(webp) !== item.webpSha256 || hash(poster) !== item.firstSha256) throw Error('Delivery bytes changed after review.');
@@ -51,6 +54,8 @@ for (const accepted of review.actions) {
   prepared.push({ record, webp, poster });
 }
 const actions = previous.filter(old => !prepared.some(({ record }) => record.character === old.character && record.direction === old.direction && record.action === old.action)).concat(prepared.map(item => item.record));
+const unitErrors = validateHeroArtUnits(actions);
+if (unitErrors.length) throw Error(unitErrors.join(' '));
 const library = {};
 for (const record of actions) {
   library[record.character] ??= {};
