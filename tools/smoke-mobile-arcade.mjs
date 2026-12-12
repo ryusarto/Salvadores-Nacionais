@@ -21,7 +21,7 @@ try {
  await p.evaluate(()=>{__app.mode='training';__app.foe=__roster.HEROES[1];__app.startFight();});
  await p.waitForFunction(()=>__app.screen==='fight'&&!__app.paused&&__app.st.phase==='fight');
  if(fullArt)await p.waitForFunction(()=>__spriteLoadStatus('franco').parado==='decoded'&&__spriteLoadStatus('belga').parado==='decoded'&&__stageStatus().ready);
- const matchFrame=await p.evaluate(()=>__app.st.frame);await p.waitForTimeout(100);assert.ok(await p.evaluate(()=>__app.st.frame)>matchFrame);
+ const matchFrame=await p.evaluate(()=>__app.st.frame);await p.waitForFunction(frame=>__app.st.frame>frame,matchFrame,{timeout:2000,polling:'raf'});assert.ok(await p.evaluate(()=>__app.st.frame)>matchFrame);
  checks.push('portrait starts and advances combat without orientation pause');
  for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[768,1024],[844,390]]) {
   await p.setViewportSize({width,height});await p.waitForTimeout(120);
@@ -46,9 +46,14 @@ try {
  const before=await p.evaluate(()=>__app.st.f[0].x);
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[finger]});await p.waitForFunction(x=>__app.st.f[0].x>x,before,{timeout:2000,polling:'raf'});
  assert.ok(await p.evaluate(()=>__app.st.f[0].x)>before,'direction moves player');
- await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[finger,attack]});await p.waitForFunction(()=>!!__app.st.f[0].move,null,{timeout:2000,polling:'raf'});
- assert.equal(await p.locator('[data-k="L"]').evaluate(el=>el.classList.contains('on')),true);
- assert.ok(await p.evaluate(()=>!!__app.st.f[0].move),'attack works while moving');
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[finger,attack]});
+ // Capture the transient attack and both held controls atomically. Multiple
+ // protocol round trips can outlast a light attack on a busy CI runner.
+ const attackProof=await(await p.waitForFunction(()=>{
+  const f=__app.st.f[0],buttonDown=document.querySelector('[data-k="L"]').classList.contains('on'),padHeld=!!document.querySelector('#knob').style.transform;
+  return f.move&&buttonDown&&padHeld?{frame:__app.st.frame,moveKey:f.moveKey,buttonDown,padHeld}:null;
+ },null,{timeout:2000,polling:'raf'})).jsonValue();
+ assert.ok(attackProof.moveKey,'attack works while moving');assert.equal(attackProof.buttonDown,true);assert.equal(attackProof.padHeld,true);
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  assert.equal(await p.locator('.tb.on').count(),0);
  checks.push('real CDP simultaneous movement + attack; release clears held buttons');
@@ -69,6 +74,6 @@ try {
  checks.push('compact training tools, pause freezes simulation, portrait resume');
  await p.evaluate(()=>{__app.st.f[0].super=1000;});await p.waitForFunction(()=>document.querySelector('.tb-x').classList.contains('ready'),null,{timeout:2000,polling:'raf'});assert.equal(await p.locator('.tb-x').evaluate(el=>el.classList.contains('ready')),true);
  assert.deepEqual(errors,[]);
- await writeFile(`${output}/result.json`,JSON.stringify({passed:true,scope:fullArt?'Chrome touch emulation with full combat art; physical iOS/Android not certified':'Chrome touch emulation; combat art disabled; physical iOS/Android not certified',checks,errors},null,2));
+ await writeFile(`${output}/result.json`,JSON.stringify({passed:true,scope:fullArt?'Chrome touch emulation with full combat art; physical iOS/Android not certified':'Chrome touch emulation; combat art disabled; physical iOS/Android not certified',checks,attackProof,errors},null,2));
  console.log(JSON.stringify({passed:true,checks}));
 }finally{await browser?.close();server?.kill('SIGTERM');}
