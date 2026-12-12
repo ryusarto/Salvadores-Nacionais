@@ -115,7 +115,7 @@ try {
   await click(m, 'pick-8'); await click(m, 'confirm-selection'); await screen(m, 'selectStage');
   await click(m, 'stage-aeroporto');
   const layout = await m.locator('#accessible-menu').evaluate(root => ({ width: root.clientWidth, scroll: root.scrollWidth,
-    heights: [...root.querySelectorAll('button')].map(button => button.getBoundingClientRect().height) }));
+    heights: [...root.querySelectorAll('button')].filter(button => button.getClientRects().length).map(button => button.getBoundingClientRect().height) }));
   assert.ok(layout.scroll <= layout.width && layout.heights.every(height => height >= 44));
   await m.screenshot({ path: `${output}/mobile-maps-portrait.png` });
   await m.setViewportSize({ width: 844, height: 390 }); await m.screenshot({ path: `${output}/mobile-maps-landscape.png` });

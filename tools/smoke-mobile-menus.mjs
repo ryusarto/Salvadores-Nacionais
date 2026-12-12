@@ -27,7 +27,7 @@ async function swipeMenu(page) {
 }
 async function usable(page) {
   const bounds = await page.locator('#accessible-menu').evaluate(root => ({ width: root.clientWidth, scrollWidth: root.scrollWidth,
-    buttons: [...root.querySelectorAll('button')].map(b => ({ id: b.dataset.action, height: b.getBoundingClientRect().height, width: b.getBoundingClientRect().width })) }));
+    buttons: [...root.querySelectorAll('button')].filter(b => b.getClientRects().length).map(b => ({ id: b.dataset.action || b.id, height: b.getBoundingClientRect().height, width: b.getBoundingClientRect().width })) }));
   assert.ok(bounds.scrollWidth <= bounds.width + 1, 'menu must not overflow horizontally');
   assert.ok(bounds.buttons.every(b => b.height >= 44 && b.width >= 44), JSON.stringify(bounds.buttons));
   const footer = page.locator('.mobile-menu-actions');

@@ -1,11 +1,12 @@
 import {validateHeroAssetDelivery} from './lib/hero-asset-delivery.mjs';
+import {writePwa} from './lib/pwa.mjs';
 // Empacota o jogo inteiro em um único arquivo HTML.
 // Uso: node tools/build.mjs [--min] [--sprites=pasta] [--out=arquivo.html]
 // Os sprites em production/sprites/final/<personagem>/<tira>.png entram embutidos.
 import { build } from 'esbuild';
 import sharp from 'sharp';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
-import { join, relative, dirname, sep } from 'node:path';
+import { join, relative, dirname, sep, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=')[1] || d;
@@ -93,9 +94,14 @@ for (const [id, pack] of Object.entries(stagePacks)) {
 
 const out = await build({ entryPoints: ['src/main.js'], bundle: true, format: 'iife', minify: process.argv.includes('--min'), write: false, target: 'es2020' });
 const js = `window.__SPRITES=${JSON.stringify(sprites)};window.__SPRITEPOSTERS=${JSON.stringify(spritePosters)};window.__STAGEPOSTERS=${JSON.stringify(stagePosters)};window.__STAGEPACKS=${JSON.stringify(stagePacks)};window.__COMIC_UI=${JSON.stringify(uiPack)};\n${out.outputFiles[0].text}`.replace(/<\/script>/g, '<\\/script>');
-const html = readFileSync('src/index.html', 'utf8').replace('/*__ARCADE_SKIN__*/', () => readFileSync('src/ui/arcade-skin.css', 'utf8')).replace('/*__BUNDLE__*/', () => js);
+// Dev serves both / and /dist/*.html; absolute authoring paths work from either URL.
+// Published sites retain relative paths so GitHub project subdirectories work.
+const pwaDir=relative(process.cwd(),dirname(resolve(outFile))).split(sep).join('/');
+const pwaBase=siteAssets||pwaDir.startsWith('..')?'':pwaDir?'/'+pwaDir+'/':'/';
+const html = readFileSync('src/index.html', 'utf8').replaceAll('__PWA_BASE__',pwaBase).replace('/*__ARCADE_SKIN__*/', () => readFileSync('src/ui/arcade-skin.css', 'utf8')).replace('/*__BUNDLE__*/', () => js);
 mkdirSync(dirname(outFile), { recursive: true });
 writeFileSync(outFile, html);
+await writePwa(outFile);
 if(arg('asset-list',''))writeFileSync(arg('asset-list',''),JSON.stringify([...assetList].sort(),null,2)+'\n');
 const n = Object.entries(sprites).map(([id, s]) => `${id}: ${Object.keys(s).length} tiras`).join(', ');
 console.log(`${outFile} — ${(html.length / 1024).toFixed(0)} KB${n ? ` — sprites: ${n}` : ' — sem sprites (manequim)'}${Object.keys(stagePosters).length ? ` — cenários: ${Object.keys(stagePosters).join(', ')}` : ''}`);
