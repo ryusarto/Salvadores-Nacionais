@@ -33,3 +33,27 @@ test('a permanent prefetch failure is quiet until an explicit retry, rather than
  for(let n=0;n<3;n++)await assert.rejects(cache.get(owner,4,{urgent:false}),{status:404});assert.equal(fetches,1);
  cache.retry(owner);await assert.rejects(cache.get(owner,4,{urgent:false}),{status:404});assert.equal(fetches,2);cache.release(owner);
 });
+test('range-capable delivery retains only requested compressed cells, shares each request and verifies per-cell bytes',async()=>{
+ const ranges=[],payload=new Blob([new Uint8Array(12)]);
+ const cache=createNativeCellCache({fetchBlob:async(_url,options)=>{ranges.push(options.range);return payload.slice(options.range.start,options.range.end+1);},decode:async()=>image()}),owner=cache.register(meta(),'ranges');
+ await Promise.all([cache.get(owner,4),cache.get(owner,4),cache.get(owner,5)]);assert.deepEqual(ranges,[{start:4,end:4},{start:5,end:5}]);assert.equal(cache.status().compressedBytes,2);
+ await cache.get(owner,4);assert.equal(ranges.length,2);cache.release(owner);assert.equal(cache.status().compressedBytes,0);
+});
+test('a server ignoring Range is cached once as a verified full bundle, including concurrent first-cell requests',async()=>{
+ let fetches=0,resolve;const cache=createNativeCellCache({fetchBlob:()=>{fetches++;return new Promise(r=>resolve=r);},decode:async()=>image()}),owner=cache.register(meta(),'range-fallback');
+ const pending=Promise.all([cache.get(owner,4),cache.get(owner,5)]);await flush();assert.equal(fetches,1);resolve(new Blob([new Uint8Array(12)]));await pending;assert.equal(fetches,1);assert.equal(cache.status().compressedBytes,12);cache.release(owner);
+});
+test('a correctly sized but corrupted partial cell is rejected before any decoder receives it',async()=>{
+ let decoded=0;const cache=createNativeCellCache({fetchBlob:async()=>new Blob([new Uint8Array(1)]),decode:async()=>{decoded++;return image();}}),m=meta();m.frames[4].sha256='0'.repeat(64);const owner=cache.register(m,'corrupt-range');
+ await assert.rejects(cache.get(owner,4),/checksum mismatch/);assert.equal(decoded,0);assert.equal(cache.status().compressedBytes,0);cache.release(owner);
+});
+test('a cancelled sparse response cannot retain bytes or remove the next generation of the same owner',async()=>{
+ let resolve;const cache=createNativeCellCache({fetchBlob:()=>new Promise(r=>resolve=r),decode:async()=>image()}),owner=cache.register(meta(),'late-range');
+ const pending=assert.rejects(cache.get(owner,4),{code:'aborted'});await flush();cache.release(owner);await pending;resolve(new Blob([new Uint8Array(1)]));await flush();assert.equal(cache.status().compressedBytes,0);assert.equal(cache.status().frames,0);
+});
+test('the visible next cell outranks bulk warming and actual demand outranks both',async()=>{
+ const seen=[],releases=[];const cache=createNativeCellCache({maxConcurrent:1,fetchBlob:async()=>new Blob([new Uint8Array(12)]),decode:(_blob,job)=>new Promise(resolve=>{seen.push(job.owner.id+':'+job.index);releases.push(()=>resolve(image()));})});
+ const a=cache.register(meta('a'),'a'),b=cache.register(meta('b'),'b');
+ const jobs=[cache.get(a,0,{urgent:false}),cache.get(b,0,{urgent:false}),cache.get(a,1,{urgent:false,lookahead:true}),cache.get(a,2)];
+ await flush();for(let i=0;i<4;i++){assert.ok(releases.length);releases.shift()();await flush();}await Promise.all(jobs);assert.deepEqual(seen,['a:0','a:2','a:1','b:0']);cache.release(a);cache.release(b);
+});

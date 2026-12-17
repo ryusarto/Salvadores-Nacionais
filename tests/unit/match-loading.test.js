@@ -29,3 +29,10 @@ test('cancelled selection ignores late completion and never mutates the next enc
  const c=clock(),states=[];let finish;const gate=createMatchLoading({...c,tasks:[new Promise(resolve=>finish=resolve)],canStart:()=>true,onChange:s=>states.push(s)});
  gate.cancel();finish();await flush();c.advance(30000);assert.equal(states.length,0);assert.equal(c.pending.size,0);
 });
+test('large HD preparation may progress past the usual deadline but stalls and the absolute deadline remain bounded',async()=>{
+ const c=clock();let bytes=0,ready=false;const progress=[];
+ const gate=createMatchLoading({...c,tasks:[new Promise(()=>{})],canStart:()=>({ready,progress:bytes}),onProgress:s=>progress.push(s.readiness.progress),graceMs:50,timeoutMs:1000,progressTimeoutMs:100,pollMs:25});
+ for(let i=0;i<5;i++){c.advance(75);bytes+=100;c.advance(25);assert.equal(gate.status.phase,'loading');}
+ assert.ok(progress.includes(400));c.advance(100);assert.equal(gate.status.phase,'failed','a stopped transfer does not spin forever');
+ const other=clock();let amount=0;const absolute=createMatchLoading({...other,tasks:[new Promise(()=>{})],canStart:()=>({ready:false,progress:++amount}),timeoutMs:200,progressTimeoutMs:100,pollMs:25});other.advance(200);assert.equal(absolute.status.phase,'failed','continuous progress cannot bypass the absolute deadline');
+});

@@ -349,7 +349,7 @@ export function registerSprites(id, sheets, options = {}) {
   }
   if (options.lazy && options.prefetch !== false) {
     for (const s of Object.values(REG[id])) s.prefetched = true;
-    void cacheFiles(Object.values(sheets), id);
+    void cacheFiles(Object.values(sheets).filter(source=>typeof source==='string'), id);
   }
   return Promise.all(Object.values(REG[id]).filter(s => !options.lazy || preload.has(s.name)).map(s=>loadStrip(s,s.name==='parado'?demandPriority(s):'background')));
 }
@@ -378,21 +378,25 @@ export function prepareSprites(ids, names, { activate = true, retry = false } = 
       }
     }
   }
+  const selected=ids.filter(id=>REG[id]&&(activate||!Object.values(REG[id]).every(s=>s.inactive)));
+  for(const id of selected){const set=REG[id];
+    for(const s of Object.values(set)){
+      if(retry){if(s.nativeCells){nativeCellCache.retry(s.nativeCells);s.loading=null;}else cancelStrip(s);}
+      if(retry)s.altOnMainThread=false;
+      s.inactive=false;s.failed=false;s.posterFailed=false;s.failurePriority=null;s.demandRetried=false;
+    }
+  }
+  // Entry poses of every form/facing precede unrelated action cells on cold networks.
+  const nativeEntries=selected.flatMap(id=>Object.values(REG[id]).filter(s=>s.nativeCells));
+  nativeEntries.sort((a,b)=>(a.name==='parado'?0:a.name==='transformacao'?1:2)-(b.name==='parado'?0:b.name==='transformacao'?1:2));
+  for(const s of nativeEntries)jobs.push(loadStrip(s));
   // Baixa primeiro as tiras que toda luta usa, dos dois lados, e só depois o resto.
   const later = [];
   for (const id of ids) {
     const set = REG[id];
     if (!set || (!activate&&Object.values(set).every(s=>s.inactive))) continue;
-    for(const s of Object.values(set)){
-      if(retry)cancelStrip(s);
-      if(retry)s.altOnMainThread=false;
-      s.inactive=false;s.failed=false;s.posterFailed=false;s.failurePriority=null;s.demandRetried=false;
-    }
     // Essential bodies/previews enqueue before any compressed cache warmup.
     for(const s of Object.values(set))if(s.posterUrl&&s.preloadPoster)jobs.push(optionalWarmup(loadPoster(s,s.name==='parado'&&!effectPack(s)?'essential':'background')));
-    // Native-cell bundles are complete before VS. Only independent entry cells
-    // are decoded; the remaining exact cells use the bounded per-frame cache.
-    for(const s of Object.values(set))if(s.nativeCells)jobs.push(loadStrip(s));
     const warmNames = names ?? WARMUPS[id] ?? ['parado', 'andar', 'golpe-5L', 'defesa-em-pe', 'dano-alto'];
     for(const name of warmNames)if(set[name]){const s=set[name],job=loadStrip(s,WARM_PRIORITIES[id]||(name==='parado'?demandPriority(s):'background'));jobs.push(s.optionalWarmup?optionalWarmup(job):job);}
     const pending = Object.values(set).filter(s => s.lazy && !s.nativeCells && s.cacheWarmup && !s.prefetched).sort((a, b) => warmRank(a.name) - warmRank(b.name));
@@ -791,8 +795,8 @@ export function prepareNativeFighters(fighters,frame,poses=new Map()){
  // Enqueue actual demand before speculative cells can occupy both decode slots.
  // Look ahead by cells, not game time. Exact requests always have priority.
  for(const {f,request:r}of requests){
-  for(const i of [r.index+1,r.index+2])if(i<12)void nativeCellCache.get(r.s.nativeCells,i,{urgent:false,palette:r.palette}).catch(()=>{});
-  if(!poses.get(f)?.sprite){const mirror=nativeDemand({...f,face:-f.face},frame+(f.side||0)*17);if(mirror)void nativeCellCache.get(mirror.s.nativeCells,mirror.index,{urgent:false,palette:mirror.palette}).catch(()=>{});}
+  for(const i of [r.index+1,r.index+2])if(i<12)void nativeCellCache.get(r.s.nativeCells,i,{urgent:false,lookahead:true,palette:r.palette}).catch(()=>{});
+  if(!poses.get(f)?.sprite){const mirror=nativeDemand({...f,face:-f.face},frame+(f.side||0)*17);if(mirror)void nativeCellCache.get(mirror.s.nativeCells,mirror.index,{urgent:false,lookahead:true,palette:mirror.palette}).catch(()=>{});}
  }
  return ready;
 }
@@ -806,6 +810,16 @@ function drawNativeCell(c,f,owner,callerFace,r,a,presentation){
  return true;
 }
 export const nativeCellStatus=()=>nativeCellCache.status();
+const nativeStrips=ids=>ids.flatMap(id=>Object.values(REG[id]||{})).filter(s=>s.nativeCells&&!s.inactive);
+export function nativeSpriteReadiness(ids){
+ const strips=nativeStrips(ids),size=s=>s.nativeCells.meta.frames.at(-1).offset+s.nativeCells.meta.frames.at(-1).length;
+ return{ready:strips.every(s=>nativeCellCache.complete(s.nativeCells)),loaded:strips.filter(s=>nativeCellCache.complete(s.nativeCells)).length,total:strips.length,loadedBytes:strips.filter(s=>nativeCellCache.complete(s.nativeCells)).reduce((n,s)=>n+size(s),0),totalBytes:strips.reduce((n,s)=>n+size(s),0)};
+}
+/** Compressed drawings finish before combat: a cold network never pauses a new attack. */
+export async function prepareNativeAssets(ids){
+ const strips=nativeStrips(ids).map(s=>({s,generation:s.nativeCells.generation}));let next=0,failed=false;
+ await Promise.all(Array.from({length:2},async()=>{while(next<strips.length&&!failed){const {s,generation}=strips[next++];if(s.inactive||s.nativeCells.generation!==generation)throw Object.assign(Error('Native preparation cancelled'),{code:'aborted'});try{await nativeCellCache.bundle(s.nativeCells);}catch(e){failed=true;throw e;}}}));
+}
 
 /** Explicit release/retry boundaries; rendering itself never retries a failed asset. */
 export function retryNativeSprites(){for(const set of Object.values(REG))for(const s of Object.values(set))if(s.nativeCells&&!s.inactive){nativeCellCache.retry(s.nativeCells);s.failed=false;s.lastError=null;}}

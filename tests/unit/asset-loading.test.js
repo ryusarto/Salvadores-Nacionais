@@ -4,6 +4,11 @@ import {createAssetLoader} from '../../src/render/asset-loading.js';
 const flush=async()=>{for(let i=0;i<30;i++)await Promise.resolve();};
 const response=(status=200,extra={})=>({ok:status===200,status,arrayBuffer:async()=>new Uint8Array([7,11]).buffer,blob:async()=>new Blob(['intact']),...extra});
 const policy={attempts:3,timeoutMs:100,backoffMs:[10,20]};
+test('native byte ranges reach fetch unchanged while invalid ranges never create a request',async()=>{
+ const calls=[],loader=createAssetLoader({fetchImpl:async(url,options)=>{calls.push(options);return response(206,{ok:true});}});
+ await loader.fetchBlob('native.snframes',{range:{start:12,end:31}});assert.deepEqual(calls[0].headers,{Range:'bytes=12-31'});
+ await assert.rejects(loader.fetchBlob('native.snframes',{range:{start:-1,end:31}}),{code:'invalid-range'});assert.equal(calls.length,1);
+});
 
 test('503 then 200 retries with backoff and retains exact payload and diagnostics',async t=>{
  t.mock.timers.enable({apis:['setTimeout']});let calls=0;

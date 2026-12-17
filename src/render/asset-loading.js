@@ -65,7 +65,9 @@ export function createAssetLoader({maxConcurrent=6,fetchImpl=(...args)=>globalTh
   }
   function fetchData(url,as,options={}){
     return retry(url,'fetch-'+as,async (signal,attempt)=>{
-      const response=await fetchImpl(url,{cache:attempt===1?'force-cache':'reload',signal});
+      const range=options.range;
+      if(range&&(!Number.isSafeInteger(range.start)||!Number.isSafeInteger(range.end)||range.start<0||range.end<range.start))throw problem(url,'invalid-range','Invalid asset byte range',{retryable:false});
+      const response=await fetchImpl(url,{cache:attempt===1?'force-cache':'reload',signal,...(range?{headers:{Range:`bytes=${range.start}-${range.end}`}}:{})});
       if(!response.ok){
         const hint=response.headers?.get?.('Retry-After');
         const retryAfterMs=hint==null?0:/^\s*(?:\d+(?:\.\d+)?|\.\d+)\s*$/.test(hint)?Number(hint)*1000:Math.max(0,Date.parse(hint)-Date.now())||0;

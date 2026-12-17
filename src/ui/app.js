@@ -1,10 +1,10 @@
-import {prepareNativeFighters,nativeCellStatus,retryNativeSprites,releaseNativeSprites} from '../render/sprites.js';
+import {prepareNativeFighters,nativeCellStatus,retryNativeSprites,releaseNativeSprites,prepareNativeAssets,nativeSpriteReadiness} from '../render/sprites.js';
 import { fightCameraView } from '../render/fight-camera.js';
 import { arenaLighting } from '../render/scene-presentation.js';
 import { throwPresentation } from '../render/throw-presentation.js';
 import { drawStageBackdrop } from '../render/stage-posters.js';
 import { stagePosterStatus } from '../render/stage-posters.js';
-import { createMatchLoading } from './match-loading.js';
+import { createMatchLoading,matchLoadingLabel } from './match-loading.js';
 import { encounterStage, STAGES, stageName, canChooseStage } from '../data/stages.js';
 import { stageCard, stageConfirm, STAGE_COLUMNS } from './stage-select.js';
 import { createStageRoll, advanceStageRoll } from './stage-roulette.js';
@@ -185,16 +185,20 @@ export function createApp(canvas, devices, opts = {}) {
     ]);
     app.vsLoading = createMatchLoading({
       graceMs: 5000,
+      timeoutMs:ids.some(id=>/^djabo-(politico|demonio)(-esquerda)?$/.test(id))?180000:20000,
+      progressTimeoutMs:20000,
       tasks: [() => loadingArena, () => {
         const bodies=prepareSprites(ids, undefined, { retry });
+        const native=prepareNativeAssets(ids);
         const palette=mirrored?prepareAlternatePreviews(fighterSpriteReadiness(app.foe,-1).packs.map(p=>p.id)).then(ready=>{paletteReady=ready;}):Promise.resolve();
-        return Promise.all([bodies,palette]).then(effects);
+        return Promise.all([bodies,palette,native]).then(effects);
       }],
       canStart() {
         const fighters = opts.requireSprites ? [fighterSpriteReadiness(HEROES[app.hero], 1), fighterSpriteReadiness(app.foe, -1)] : [];
         const stage = stageId === 'belem' ? belemStageStatus() : stageArtStatus(stageId);
         const painted = stage.ready || stagePosterStatus(stageId).ready || !opts.requireStageArt;
-        return { ready: painted && paletteReady && fighters.every(f => f.ready),
+        const native=nativeSpriteReadiness(ids);
+        return { ready: painted && paletteReady && native.ready && fighters.every(f => f.ready),native,progress:native.loadedBytes,
           degraded: !stage.ready || fighters.some(f => f.degraded), stage: stageId,
           fighters, missing: fighters.map((f, i) => f.ready ? null : i).filter(i => i !== null) };
       },
@@ -203,6 +207,7 @@ export function createApp(canvas, devices, opts = {}) {
         app.vsLoad = status;
         app.vsReady = status.phase === 'ready';
       },
+      onProgress(status){if(app.vsToken===token&&app.screen==='vs')app.vsLoad=status;},
     });
   }
 
@@ -1117,11 +1122,12 @@ export function createApp(canvas, devices, opts = {}) {
     } else if (app.screen === 'vs') {
       title = `${HEROES[app.hero].name} × ${app.foe.name}`; description = `Mapa: ${stageName(encounterStage(app))}. ${app.mode === 'story' ? 'Os Salvadores lutam juntos contra os chefes da turnê.' : app.foe.mechDesc}`;
       const ready = app.vsReady && app.arenaWarm;
+      if(!ready&&app.vsLoad?.readiness?.native?.total)description+=' '+matchLoadingLabel(app.vsLoad)+'. O carregamento completo evita downloads de quadros durante a luta.';
       if (app.vsLoad?.phase === 'failed') {
         description = 'Não foi possível preparar esta luta. Tente novamente ou volte para escolher.';
         add('retry-loading', 'Tentar novamente', 650, 800, 620, 200, () => enterVs(true));
       } else {
-        add('fight', ready ? 'Começar luta' : 'Carregando lutadores…', 650, 800, 620, 200, () => press('ok'));
+        add('fight', ready ? 'Começar luta' : matchLoadingLabel(app.vsLoad), 650, 800, 620, 200, () => press('ok'));
         items.at(-1).disabled = !ready; items.at(-1).busy = !ready;
       }
       add('back', 'Voltar', 40, 1005, 380, 60, () => press('back'));
