@@ -180,11 +180,18 @@ export function warmAudio() {
   if (assets && !menu.source && menu.active) void assets.then(startMenuAudio);
 }
 
-export function audioEvents(st, mode) {
+export function audioEvents(st, mode, {defer=false}={}) {
   const signature = fighterCues(st);
   const common = foleyCues(st, mode, fighterAudioReady());
-  if (muted || globalThis.document?.hidden) return;
-  if (st.events.some(e => e.t === 'trainingReset')) stopFighterAudio();
-  for (const cue of common) playFighterCue(cue);
-  for (const cue of signature) playFighterCue(cue);
+  const reset=st.events.some(e => e.t === 'trainingReset');
+  let played=false;
+  const play=()=>{
+    if(played)return;played=true;
+    if (muted || globalThis.document?.hidden) return;
+    if (reset) stopFighterAudio();
+    for (const cue of common) playFighterCue(cue);
+    for (const cue of signature) playFighterCue(cue);
+  };
+  if(defer)return play;
+  play();
 }

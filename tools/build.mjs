@@ -1,3 +1,4 @@
+import {deliveryNativeCellBundle,nativeCellPack} from './lib/native-cell-bundle.mjs';
 import {validateHeroAssetDelivery} from './lib/hero-asset-delivery.mjs';
 import {writePwa} from './lib/pwa.mjs';
 // Empacota o jogo inteiro em um único arquivo HTML.
@@ -43,6 +44,12 @@ if (existsSync(spritesDir)) {
     if (!files.length) continue;
     sprites[id] = {};
     for (const f of files) {
+      if(nativeCellPack(id)&&f.startsWith('__first-'))continue;
+      if(nativeCellPack(id)){
+        const native=await deliveryNativeCellBundle(join(dir,f));
+        const url=externalAssets?assetURL(native.file):'data:application/octet-stream;base64,'+readFileSync(native.file).toString('base64');
+        sprites[id][f.replace(/\.(png|webp)$/,'')]={...native.meta,url};continue;
+      }
       const mime = f.endsWith('.webp') ? 'image/webp' : 'image/png';
       const target = f.startsWith('__first-') ? (spritePosters[id] ??= {}) : sprites[id];
       target[f.replace(/^__first-/, '').replace(/\.(png|webp)$/, '')] = externalAssets

@@ -17,16 +17,29 @@ export function readReleaseGlobal(html,name){
 
 /** Reject omissions, wrong slots, duplicate references and stale/non-runtime paths before building. */
 export function assertCompleteSpriteIndexes(indexes,gitPaths){
- const files=[...new Set(gitPaths)].filter(path=>/\.(png|webp)$/.test(path));
+ const tracked=new Set(gitPaths),files=[...tracked].filter(path=>/\.(png|webp)$/.test(path));
+ const replacedPosters=new Set(Object.entries(indexes.__SPRITES||{}).flatMap(([id,actions])=>Object.entries(actions).filter(([,s])=>s?.kind==='native-cells-v1').map(([key])=>`production/sprites/final/${id}/__first-${key}.webp`)));
  const audit={};
  for(const [name,posters]of [['__SPRITES',false],['__SPRITEPOSTERS',true]]){
-  const expected=new Set(files.filter(path=>path.split('/').at(-1).startsWith('__first-')===posters));
+  const expected=new Set(files.filter(path=>path.startsWith('production/sprites/final/')&&path.split('/').at(-1).startsWith('__first-')===posters&&!(posters&&replacedPosters.has(path))));
   const index=indexes[name];
   assert.ok(index&&typeof index==='object'&&!Array.isArray(index),name+' must be an index');
   const used=new Set();let refs=0;
   for(const [id,sheets]of Object.entries(index)){
    assert.ok(sheets&&typeof sheets==='object'&&!Array.isArray(sheets),name+'/'+id+' must be a strip map');
-   for(const [key,url]of Object.entries(sheets)){
+   for(const [key,source]of Object.entries(sheets)){
+    if(source?.kind==='native-cells-v1'){
+     assert.equal(posters,false,'native cells cannot be posters');assert.match(id,/^djabo-(politico|demonio)(-esquerda)?$/);
+     const canonical=`production/sprites/final/${id}/${key}.webp`;
+     assert.equal(source.sourcePath,canonical);assert.ok(expected.has(canonical),'native source must exist in Git: '+canonical);
+     assert.ok(!used.has(canonical),'duplicate native source');used.add(canonical);refs++;
+     assert.equal(source.cellSize,768);assert.equal(source.frames?.length,12);assert.match(source.sourceSha256||'',/^[0-9a-f]{64}$/);assert.match(source.bundleSha256||'',/^[0-9a-f]{64}$/);
+     const delivery=new URL(source.url,'https://release.invalid/dist/game.html'),file=decodeURIComponent(delivery.pathname).replace(/^\//,'');
+     assert.equal(file,`production/sprites/native-cells-v1/${source.sourceSha256}.snframes`);
+     assert.ok(tracked.has(file),'native delivery bundle must be tracked: '+file);assert.ok(tracked.has(file.replace(/\.snframes$/,'.json')),'native manifest must be tracked');
+     assert.equal(delivery.searchParams.get('v'),source.bundleSha256.slice(0,12));continue;
+    }
+    const url=source;
     assert.equal(typeof url,'string',name+'/'+id+'/'+key+' URL');
     const parsed=new URL(url,'https://release.invalid/dist/game.html');
     const path=decodeURIComponent(parsed.pathname).replace(/^\//,'');
@@ -52,7 +65,7 @@ export function buildStageRelease(argv=process.argv.slice(2)){
  const output='dist/salvadores-nacionais.html',reportFile=arg('report','production/qa/'+stage+'-build.json');
  const baseSHA=git('rev-parse',base).trim(),official=git('show',base+':'+output);
  const indexes={__SPRITES:readReleaseGlobal(official,'__SPRITES'),__SPRITEPOSTERS:readReleaseGlobal(official,'__SPRITEPOSTERS')};
- const tree=git('ls-tree','-r','--name-only',base,'production/sprites/final').trim().split('\n');
+ const tree=git('ls-tree','-r','--name-only',base,'production/sprites/final','production/sprites/native-cells-v1').trim().split('\n');
  // This reverse check is essential: an official HTML from a sparse build can contain valid URLs yet omit most artwork.
  const spriteIndexAudit=assertCompleteSpriteIndexes(indexes,tree);
  assert.equal(git('diff','--name-only',base,'--','production/sprites/final').trim(),'','character artwork must remain unchanged from the official base');

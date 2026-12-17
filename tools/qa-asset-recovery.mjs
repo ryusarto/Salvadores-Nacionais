@@ -38,7 +38,7 @@ async function runCase(name,run,{stallWorker=false}={}){
  async function enter(hero='dney',foe='zanata',retry=false){await page.evaluate(({hero,foe,retry})=>{const a=__app;Object.assign(a,{hero:__roster.HEROES.findIndex(ch=>ch.id===hero),foe:[...__roster.HEROES,...__roster.BOSSES].find(ch=>ch.id===foe),mode:'training',paused:false,systemPaused:false,sub:null});a.enterVs(retry);},{hero,foe,retry});}
  async function urls(meta=pairMetadata()){
   return page.evaluate(({packs})=>packs.flatMap(id=>{
-   const url=__SPRITES[id]?.parado,preview=window.__SPRITEPOSTERS?.[id]?.parado;
+   const source=__SPRITES[id]?.parado,url=source?.url||source,preview=window.__SPRITEPOSTERS?.[id]?.parado;
    return [url&&{id,kind:'native',url:new URL(url,location.href).href},preview&&{id,kind:'preview',url:new URL(preview,location.href).href}].filter(Boolean);
   }),meta);
  }

@@ -14,7 +14,7 @@ try{
  page.on('pageerror',error=>results.errors.push(error.message));
  await page.goto(base);await page.waitForFunction(()=>window.__app?.frame>5&&!document.getElementById('loading'));
  assert.equal(await page.evaluate(()=>typeof window.__spritePresentationStatus),'function','main must expose the read-only presentation diagnostic');
- const urls=await page.evaluate(()=>Object.entries(__SPRITES).flatMap(([pack,strips])=>pack.startsWith('fx-')||pack.endsWith('-fx')?[]:Object.entries(strips).filter(([name])=>!/^fx-|^(?:tinta|flash|quadro|adversario|laser|recarga|disparo|impacto|projetil)/.test(name)).map(([,url])=>new URL(url,location.href).href)));
+ const urls=await page.evaluate(()=>Object.entries(__SPRITES).flatMap(([pack,strips])=>pack.startsWith('fx-')||pack.endsWith('-fx')?[]:Object.entries(strips).filter(([name])=>!/^fx-|^(?:tinta|flash|quadro|adversario|laser|recarga|disparo|impacto|projetil)/.test(name)).filter(([,source])=>typeof source==='string').map(([,url])=>new URL(url,location.href).href)));
  for(const url of urls)nativeBodies.add(url);
  await page.evaluate(async()=>window.qa={...(await import('/src/core/fighter.js')),...(await import('/src/core/match.js')),...(await import('/src/render/throw-presentation.js'))});
  async function enter(hero,foe){
