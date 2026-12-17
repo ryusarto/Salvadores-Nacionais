@@ -35,8 +35,8 @@ function versus(c,a){
  ptext(c,a.mode==='story'&&a.story?storyPlace(a):BOSS_STAGES[encounterStage(a)]?.[0]||'VER-O-PESO / BELÉM',960,972,3,'creamOut','center',360);
  if(a.mode==='story'&&a.story)drawStoryVsTag(c,a);
  const failed=a.vsLoad?.phase==='failed';
- const msg=failed?'NÃO FOI POSSÍVEL PREPARAR A LUTA. START: TENTAR NOVAMENTE':a.vsReady===false?'CARREGANDO OS LUTADORES…':a.mode==='vs2'?'1P  •  FRENTE A FRENTE  •  2P':touchScreen()?'TOQUE PARA COMEÇAR A LUTA':'APERTE START PARA LUTAR';
- if(a.vsReady===false||a.frame%60<42)ptext(c,msg,960,1045,failed?3:5,failed?'gold':a.vsReady===false?'silver':'blue');
+ const msg=failed?'NÃO FOI POSSÍVEL PREPARAR A LUTA. START: TENTAR NOVAMENTE':a.vsReady===false?matchLoadingLabel(a.vsLoad).toUpperCase():a.mode==='vs2'?'1P  •  FRENTE A FRENTE  •  2P':touchScreen()?'TOQUE PARA COMEÇAR A LUTA':'APERTE START PARA LUTAR';
+ if(a.vsReady===false||a.frame%60<42)ptext(c,msg,960,1045,failed?3:5,failed?'gold':a.vsReady===false?'silver':'blue','center',1700);
 }
 const touchScreen=()=>typeof document!=='undefined'&&document.documentElement.classList.contains('touch');
 /** Menu de pausa por cima da luta. */
@@ -100,3 +100,4 @@ export function drawComicScreen(c,a,{menu,options,srcName,keys}){
  if(drawRetroScreen(c,a,{menu,options,srcName,keys,foes:a.foes}))return true;
  switch(a.screen){case'selectStage':drawStageSelect(c,a,keys);break;case'gallery':gallery(c,a,keys);break;case'sceneGallery':sceneGallery(c,a,keys);break;case'vs':versus(c,a);break;case'result':result(c,a,keys);break;default:if(!drawStoryScreen(c,a,keys))return false;}return true;
 }
+import {matchLoadingLabel} from './match-loading.js';

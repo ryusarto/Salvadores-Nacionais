@@ -1,3 +1,4 @@
+import {auditNativeCells} from './lib/native-cell-audit.mjs';
 import {execFileSync} from 'node:child_process';
 import {validateHeroAssetDelivery,heroAssetDelivery} from './lib/hero-asset-delivery.mjs';
 // Independent verification against the committed masters, not just the encoder's report.
@@ -28,7 +29,7 @@ for(let i=0;i<names.length;i++){
  assert.ok(end>start);globals[names[i]]=JSON.parse(html.slice(start,end));
 }
 const urls=new Set();
-for(const packs of [globals.SPRITES,globals.SPRITEPOSTERS])for(const pack of Object.values(packs))for(const url of Object.values(pack))urls.add(url);
+for(const packs of [globals.SPRITES,globals.SPRITEPOSTERS])for(const pack of Object.values(packs))for(const source of Object.values(pack))urls.add(typeof source==='string'?source:source.url);
 assert.deepEqual(Object.keys(globals.STAGEPOSTERS).sort(),Object.keys(globals.STAGEPACKS).sort(),'every current arena has an embedded preview');
 for(const [id,url] of Object.entries(globals.STAGEPOSTERS)){
  assert.match(url,/^data:image\/webp;base64,/,'arena preview is available before external packs');
@@ -36,6 +37,7 @@ for(const [id,url] of Object.entries(globals.STAGEPOSTERS)){
  assert.ok(image.width>0&&image.width<=640&&image.height>0&&image.height<=360,id+' valid compact preview');
 }
 for(const pack of [...Object.values(globals.STAGEPACKS),globals.COMIC_UI].filter(Boolean))for(const asset of Object.values(pack.assets))urls.add(asset.url);
+const nativeBundles=Object.entries(globals.SPRITES).flatMap(([pack,actions])=>Object.entries(actions).filter(([,source])=>source?.kind==='native-cells-v1').map(([name,source])=>({pack,name,source})));
 const remoteByURL=new Map(Object.entries(manifest.assets).flatMap(([file,record])=>{const url=validateHeroAssetDelivery(file,record);return url?[[url,{file,record}]]:[]}));
 for(const url of urls){if(remoteByURL.has(url))continue;assert.match(url,/^assets\/[a-f0-9]{64}\.[a-z0-9]+$/);assert.ok((await fs.stat(path.join(root,url))).isFile(),url);}
 const actualFiles=(await fs.readdir(path.join(root,'assets'))).sort();
@@ -60,6 +62,8 @@ for(const [file,record] of Object.entries(manifest.assets)){
  }
  checked++;if(checked%100===0)console.log('Verified '+checked+' assets');
 }
+let nativeDrawings=0;
+for(const entry of nativeBundles)nativeDrawings+=await auditNativeCells(entry,await readDelivered(entry.source.url));
 // Match a published URL back to its original input, including deduplicated URLs.
 // A distribution RGB transform must never become the source of a new preview.
 const originalsByURL=new Map();
@@ -103,5 +107,5 @@ for(const [pack,posters]of Object.entries(globals.SPRITEPOSTERS))for(const [name
   assert.equal(hash(originalPoster),hash(expected),pack+'/'+name+' original animation preview derives exactly from original master');
  }
 }
-const result={passed:true,checked,optimized,originalBytes,deliveredBytes,maxRGBError,minPsnr:Number.isFinite(minPsnr)?minPsnr:null,alphaChanges:0,allDrawingsPreserved:true,allReferencesValidated:true,remoteAvailabilityChecked:remoteByURL.size===0,allLinksLocalAndPresent:remoteByURL.size===0,immutableRemoteAssets:remoteByURL.size};
+const result={passed:true,checked,optimized,nativeCellBundles:nativeBundles.length,nativeDrawings,originalBytes,deliveredBytes,maxRGBError,minPsnr:Number.isFinite(minPsnr)?minPsnr:null,alphaChanges:0,allDrawingsPreserved:true,allReferencesValidated:true,remoteAvailabilityChecked:remoteByURL.size===0,allLinksLocalAndPresent:remoteByURL.size===0,immutableRemoteAssets:remoteByURL.size};
 if(report)await fs.writeFile(report,JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));

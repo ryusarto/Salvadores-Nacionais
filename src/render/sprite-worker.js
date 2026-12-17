@@ -91,6 +91,10 @@ function workerMain(keyOut, recolor, VS, FS) {
   async function strip(m) {
     if (!m.blob) throw Error('missing bounded asset blob');
     let src = await createImageBitmap(m.blob, { premultiplyAlpha: 'none' });
+    if(m.frameCell){
+      const cell=new OffscreenCanvas(m.frameCell.size,m.frameCell.size);
+      cell.getContext('2d').drawImage(src,m.frameCell.x,m.frameCell.y);src.close();src=cell;
+    }
     const w = src.width, h = src.height;
     if (m.keyOut) {
       const cv = new OffscreenCanvas(w, h), c = cv.getContext('2d', { willReadFrequently: true });
@@ -226,4 +230,9 @@ export function decodeStripOffThread(url,{strength=0,keyOut=false,...options}={}
 }
 export function decodeAltStripOffThread(url,{strength=0,keyOut=false,palette,blur,...options}={}) {
   return decode(url,{strength,keyOut,alt:{palette,blur},...options});
+}
+
+/** A native independent cell already fetched in its bounded action bundle. */
+export function decodeNativeCellOffThread(blob,{url,signal,palette,x,y,size=768}={}) {
+ return call({type:'strip',url,blob,strength:0,keyOut:false,frameCell:{x,y,size},alt:{palette,blur:Math.round(size/36)}},[],{signal,priority:'essential'});
 }

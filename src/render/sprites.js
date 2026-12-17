@@ -1,3 +1,4 @@
+import {nativeCellCache} from './native-cells.js';
 import { spriteAttachmentPoint } from './sprite-attachments.js';
 import { HERO_ART_ACTIONS } from '../data/hero-art-actions.js';
 import { FIGHTER_EXCLUSIVE_ART } from '../data/fighter-exclusive-art.js';
@@ -26,7 +27,7 @@ const WARM_PRIORITIES = {};
 const VISIBLE = {}; // native body actually painted while its requested replacement may still be pending
 const PREVIEW_VISIBLE = {}; // alternate preview last painted; P1's normal pose cannot replace this owner
 const DEMANDED = {}; // latest visible/requested strip per facing pack; bounded by the existing cache budget
-let access = 0;
+let access = 0, nativePaints=0;
 
 function trimDecoded(id, keep) {
   const group = GROUPS[id] || id;
@@ -76,11 +77,19 @@ const current=(s,job)=>!s.inactive && !job.signal.aborted && (s.generation||0)==
 function cancelStrip(s) {
   if(VISIBLE[s.id]===s)delete VISIBLE[s.id];
   if(DEMANDED[s.id]===s)delete DEMANDED[s.id];
+  if(s.nativeCells)nativeCellCache.release(s.nativeCells);
   s.controller?.abort();s.generation=(s.generation||0)+1;
   s.loading=s.posterLoading=null;s.loadJob=null;s.prefetched=false;
   s.posterJob=null;clearPosterPalette(s);
 }
 function loadStrip(s,priority=demandPriority(s)) {
+  if(s.nativeCells){
+    if(s.inactive)return Promise.resolve();
+    if(s.loading)return s.loading;
+    const generation=s.nativeCells.generation;
+    s.loading=nativeCellCache.get(s.nativeCells,0,{urgent:false}).then(()=>{if(generation===s.nativeCells.generation){s.failed=false;s.lastError=null;}},e=>{if(generation===s.nativeCells.generation){s.failed=true;s.lastError=assetErrorInfo(e);}throw e;}).finally(()=>{if(generation===s.nativeCells.generation)s.loading=null;});
+    return s.loading;
+  }
   if(s.inactive || s.cv)return Promise.resolve();
   if(s.failed && priority==='essential' && s.failurePriority==='background' && !s.demandRetried){
     // Opportunistic warming is not a real action request. The first demand can
@@ -333,12 +342,14 @@ export function registerSprites(id, sheets, options = {}) {
   const preload = new Set(options.preload || ['parado']);
   WARMUPS[id] = options.warmupNames ? [...options.warmupNames] : undefined;
   WARM_PRIORITIES[id] = options.warmupPriority;
-  for (const [name, url] of Object.entries(sheets)) {
-    REG[id][name] = { id, name, url, n: options.frames || 1, size: options.cellSize || CELL, cv: null, lazy: !!options.lazy, trueAlpha: !!options.trueAlpha, used: 0, inactive: false, pinIdle: options.pinIdle !== false, material: options.material !== false, warmAll: !!options.warmAll, warmRest: options.warmRest !== false, cacheWarmup: options.cacheWarmup !== false, optionalWarmup: !!options.optionalWarmup, preloadPoster: Array.isArray(options.preloadPosters) ? options.preloadPosters.includes(name) : options.preloadPosters !== false, posterUrl: options.posters?.[name] };
+  for (const [name, source] of Object.entries(sheets)) {
+    const nativeCells=source?.kind==='native-cells-v1'?nativeCellCache.register(source,id+'/'+name):null;
+    const url=nativeCells?source.url:source;
+    REG[id][name] = { id, name, url, nativeCells, n: options.frames || 1, size: options.cellSize || CELL, cv: null, lazy: !!options.lazy, trueAlpha: !!options.trueAlpha, used: 0, inactive: false, pinIdle: options.pinIdle !== false, material: options.material !== false, warmAll: !!options.warmAll, warmRest: options.warmRest !== false, cacheWarmup: options.cacheWarmup !== false, optionalWarmup: !!options.optionalWarmup, preloadPoster: Array.isArray(options.preloadPosters) ? options.preloadPosters.includes(name) : options.preloadPosters !== false, posterUrl: options.posters?.[name] };
   }
   if (options.lazy && options.prefetch !== false) {
     for (const s of Object.values(REG[id])) s.prefetched = true;
-    void cacheFiles(Object.values(sheets), id);
+    void cacheFiles(Object.values(sheets).filter(source=>typeof source==='string'), id);
   }
   return Promise.all(Object.values(REG[id]).filter(s => !options.lazy || preload.has(s.name)).map(s=>loadStrip(s,s.name==='parado'?demandPriority(s):'background')));
 }
@@ -367,21 +378,28 @@ export function prepareSprites(ids, names, { activate = true, retry = false } = 
       }
     }
   }
+  const selected=ids.filter(id=>REG[id]&&(activate||!Object.values(REG[id]).every(s=>s.inactive)));
+  for(const id of selected){const set=REG[id];
+    for(const s of Object.values(set)){
+      if(retry){if(s.nativeCells){nativeCellCache.retry(s.nativeCells);s.loading=null;}else cancelStrip(s);}
+      if(retry)s.altOnMainThread=false;
+      s.inactive=false;s.failed=false;s.posterFailed=false;s.failurePriority=null;s.demandRetried=false;
+    }
+  }
+  // Entry poses of every form/facing precede unrelated action cells on cold networks.
+  const nativeEntries=selected.flatMap(id=>Object.values(REG[id]).filter(s=>s.nativeCells));
+  nativeEntries.sort((a,b)=>(a.name==='parado'?0:a.name==='transformacao'?1:2)-(b.name==='parado'?0:b.name==='transformacao'?1:2));
+  for(const s of nativeEntries)jobs.push(loadStrip(s));
   // Baixa primeiro as tiras que toda luta usa, dos dois lados, e só depois o resto.
   const later = [];
   for (const id of ids) {
     const set = REG[id];
     if (!set || (!activate&&Object.values(set).every(s=>s.inactive))) continue;
-    for(const s of Object.values(set)){
-      if(retry)cancelStrip(s);
-      if(retry)s.altOnMainThread=false;
-      s.inactive=false;s.failed=false;s.posterFailed=false;s.failurePriority=null;s.demandRetried=false;
-    }
     // Essential bodies/previews enqueue before any compressed cache warmup.
     for(const s of Object.values(set))if(s.posterUrl&&s.preloadPoster)jobs.push(optionalWarmup(loadPoster(s,s.name==='parado'&&!effectPack(s)?'essential':'background')));
     const warmNames = names ?? WARMUPS[id] ?? ['parado', 'andar', 'golpe-5L', 'defesa-em-pe', 'dano-alto'];
     for(const name of warmNames)if(set[name]){const s=set[name],job=loadStrip(s,WARM_PRIORITIES[id]||(name==='parado'?demandPriority(s):'background'));jobs.push(s.optionalWarmup?optionalWarmup(job):job);}
-    const pending = Object.values(set).filter(s => s.lazy && s.cacheWarmup && !s.prefetched).sort((a, b) => warmRank(a.name) - warmRank(b.name));
+    const pending = Object.values(set).filter(s => s.lazy && !s.nativeCells && s.cacheWarmup && !s.prefetched).sort((a, b) => warmRank(a.name) - warmRank(b.name));
     const warmAll = Object.values(set).some(s => s.warmAll);
     const first = warmAll ? pending : pending.filter(s => warmRank(s.name) < WARM_FIRST.length);
     const rest = warmAll ? [] : pending.filter(s => !first.includes(s));
@@ -430,7 +448,7 @@ export function warmSprites(c, ids) {
   c.save();
   c.globalAlpha = 1;
   for (const id of ids) for (const s of Object.values(REG[id] || {})) {
-    for (const cv of [s.cv, s.cvAlt]) if (cv && cv.width > 0) c.drawImage(cv, 0, 0, 1, 1, 0, 0, 1, 1);
+    for (const cv of [s.cv, s.cvAlt, s.nativeCells&&nativeCellCache.peek(s.nativeCells,0)?.image]) if (cv && cv.width > 0) c.drawImage(cv, 0, 0, 1, 1, 0, 0, 1, 1);
   }
   c.restore();
 }
@@ -639,6 +657,8 @@ export function drawSprite(c, f, frame, presentation) {
     const n = set.agachar.n, index = Math.min(n - 1, f.ch.spriteCrouchHoldFrame ?? n - 1);
     a.p = (index + .001) / n;
   }
+  const native=nativeDemand(f,frame);
+  if(native)return drawNativeCell(c,f,owner,callerFace,native,a,presentation);
   let pick = pickStrip(set, a, f);
   // Enquanto uma tira ainda decodifica, repete o último quadro desenhado em vez
   // de pular para a pose parada ou para o boneco desenhado em código.
@@ -729,7 +749,7 @@ export function drawSprite(c, f, frame, presentation) {
 }
 
 /** Read-only diagnostics for art QA; never alters loading or simulation. */
-export function spriteLoadStatus(id) { return Object.fromEntries(Object.entries(REG[id] || {}).map(([name,s]) => [name, s.failed ? 'failed' : s.cv ? 'decoded' : s.loading ? 'loading' : 'registered'])); }
+export function spriteLoadStatus(id) { return Object.fromEntries(Object.entries(REG[id] || {}).map(([name,s]) => [name, s.failed ? 'failed' : (s.cv||s.nativeCells&&nativeCellCache.peek(s.nativeCells,0)) ? 'decoded' : s.loading ? 'loading' : 'registered'])); }
 
 /** The image that reached the canvas, including coherent low-resolution clips. */
 export function spritePresentationStatus(f) { const v=PRESENTATION.get(f.spriteSource || f);return v?{...v}:null; }
@@ -738,7 +758,7 @@ export function spritePresentationStatus(f) { const v=PRESENTATION.get(f.spriteS
 export function spriteReadiness(ids) {
   const packs=[...new Set(ids)].map(id=>{
     const s=REG[id]?.parado;
-    const native=!!s?.cv,preview=!!s?.posterCv&&s.posterSize>0;
+    const native=!!s?.cv||!!(s?.nativeCells&&nativeCellCache.peek(s.nativeCells,0)),preview=!!s?.posterCv&&s.posterSize>0;
     return {id,ready:native||preview,native,preview,degraded:!native&&preview,
       pending:!!(s?.loading||s?.posterLoading),failed:!!s&&(!!s.failed||!!s.posterFailed),
       errors:s?[s.lastError,s.posterError,s.workerError,s.cacheError].filter(Boolean):[],registered:!!s};
@@ -752,3 +772,55 @@ export function fighterSpriteReadiness(ch,face=1) {
   return {...summary,ready:summary.packs.some(p=>p.ready),degraded:!summary.packs.some(p=>p.native)&&summary.packs.some(p=>p.preview)};
 }
 export const spriteLoadingDiagnostics=()=>({transport:assetLoadStatus(),packs:Object.fromEntries(Object.keys(REG).map(id=>[id,{...spriteReadiness([id]).packs[0],strips:Object.fromEntries(Object.entries(REG[id]).map(([name,s])=>[name,{url:s.url,posterUrl:s.posterUrl,inactive:s.inactive,generation:s.generation||0,used:s.used,demanded:DEMANDED[s.id]===s,visible:VISIBLE[s.id]===s,priority:s.loadJob?.priority,failurePriority:s.failurePriority,demandRetried:!!s.demandRetried,warmError:s.warmError,prefetched:!!s.prefetched,decoded:!!s.cv,preview:!!s.posterCv,pending:!!(s.loading||s.posterLoading),failed:!!s.failed,posterFailed:!!s.posterFailed,errors:[s.lastError,s.posterError,s.workerError,s.cacheError].filter(Boolean)}]))}]))});
+
+
+/** Exact native request, shared by the draw and asynchronous presentation gate. */
+function nativeDemand(f,frame,presentation){
+ if(presentation?.sprite){const pose=presentation.sprite;f={...f,face:pose.face??f.face,spriteThrowPose:pose,...(pose.forwardArt?{throwDir:1}:{})};}
+ const set=REG[spriteSetId(f)];if(!set||!Object.values(set).some(s=>s.nativeCells))return null;
+ const a=paiAnimation(f,frame,animFor(f,frame));a.p=spriteProgress(f,a);
+ const alias=f.ch.spriteAlias?.[a.name],base=a.name.replace(/-turbo$/,'');
+ const s=set[alias]||set[a.name]||(base!==a.name&&set[base]);
+ if(!s?.nativeCells)throw Object.assign(Error('Missing exact native action: '+spriteSetId(f)+'/'+a.name),{code:'native-action-missing'});
+ const index=Math.min(11,Math.max(0,Math.floor(a.p*12)));
+ return{s,index,palette:f.alt?paletteFor(s.id):null,key:nativeCellCache.keyFor(s.nativeCells,index,!!f.alt),requested:a.name};
+}
+
+export function prepareNativeFighters(fighters,frame,poses=new Map()){
+ const requests=fighters.filter(f=>!(f.status?.banished>0)).map(f=>({f,request:nativeDemand(f,frame+(f.side||0)*17,poses.get(f))})).filter(x=>x.request);
+ if(!requests.length)return null;
+ nativeCellCache.pin(requests.map(x=>x.request.key));
+ const missing=requests.filter(x=>!nativeCellCache.peek(x.request.s.nativeCells,x.request.index,!!x.request.palette));
+ const ready=missing.length?Promise.all(missing.map(({request:r})=>nativeCellCache.get(r.s.nativeCells,r.index,{palette:r.palette}))):null;
+ // Enqueue actual demand before speculative cells can occupy both decode slots.
+ // Look ahead by cells, not game time. Exact requests always have priority.
+ for(const {f,request:r}of requests){
+  for(const i of [r.index+1,r.index+2])if(i<12)void nativeCellCache.get(r.s.nativeCells,i,{urgent:false,lookahead:true,palette:r.palette}).catch(()=>{});
+  if(!poses.get(f)?.sprite){const mirror=nativeDemand({...f,face:-f.face},frame+(f.side||0)*17);if(mirror)void nativeCellCache.get(mirror.s.nativeCells,mirror.index,{urgent:false,lookahead:true,palette:mirror.palette}).catch(()=>{});}
+ }
+ return ready;
+}
+function drawNativeCell(c,f,owner,callerFace,r,a,presentation){
+ const entry=nativeCellCache.peek(r.s.nativeCells,r.index,!!r.palette);
+ if(!entry)throw Object.assign(Error('Exact native drawing is still preparing'),{code:'native-cell-not-ready'});
+ const cell=entry.cell,size=CELL*(f.ch.spriteScale||1)*(f.ch.spriteStripScale?.[r.s.id]?.[r.s.name]||1),scale=size/CELL;
+ c.save();if(f.face!==callerFace)c.scale(-1,1);if(f.face<0&&f.ch.spriteFacingPacks?.left)c.scale(-1,1);
+ c.drawImage(entry.image,0,0,cell.width,cell.height,(-CELL*FOOT.x+cell.x)*scale,(-CELL*FOOT.y+cell.y)*scale,cell.width*scale,cell.height*scale);c.restore();
+ PRESENTATION.set(owner,{pack:r.s.id,action:r.s.name,index:r.index,requested:r.requested,requestedIndex:r.index,preview:false,nativeCell:true,serial:++nativePaints,paintedAt:performance.now(),state:f.state,sf:f.sf,face:f.face,cell:CELL,gripPhase:presentation?.phase});
+ return true;
+}
+export const nativeCellStatus=()=>nativeCellCache.status();
+const nativeStrips=ids=>ids.flatMap(id=>Object.values(REG[id]||{})).filter(s=>s.nativeCells&&!s.inactive);
+export function nativeSpriteReadiness(ids){
+ const strips=nativeStrips(ids),size=s=>s.nativeCells.meta.frames.at(-1).offset+s.nativeCells.meta.frames.at(-1).length;
+ return{ready:strips.every(s=>nativeCellCache.complete(s.nativeCells)),loaded:strips.filter(s=>nativeCellCache.complete(s.nativeCells)).length,total:strips.length,loadedBytes:strips.filter(s=>nativeCellCache.complete(s.nativeCells)).reduce((n,s)=>n+size(s),0),totalBytes:strips.reduce((n,s)=>n+size(s),0)};
+}
+/** Compressed drawings finish before combat: a cold network never pauses a new attack. */
+export async function prepareNativeAssets(ids){
+ const strips=nativeStrips(ids).map(s=>({s,generation:s.nativeCells.generation}));let next=0,failed=false;
+ await Promise.all(Array.from({length:2},async()=>{while(next<strips.length&&!failed){const {s,generation}=strips[next++];if(s.inactive||s.nativeCells.generation!==generation)throw Object.assign(Error('Native preparation cancelled'),{code:'aborted'});try{await nativeCellCache.bundle(s.nativeCells);}catch(e){failed=true;throw e;}}}));
+}
+
+/** Explicit release/retry boundaries; rendering itself never retries a failed asset. */
+export function retryNativeSprites(){for(const set of Object.values(REG))for(const s of Object.values(set))if(s.nativeCells&&!s.inactive){nativeCellCache.retry(s.nativeCells);s.failed=false;s.lastError=null;}}
+export function releaseNativeSprites(){for(const set of Object.values(REG))for(const s of Object.values(set))if(s.nativeCells&&!s.inactive){cancelStrip(s);s.inactive=true;}nativeCellCache.pin([]);}

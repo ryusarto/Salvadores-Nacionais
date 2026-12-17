@@ -4,7 +4,10 @@ let clips = {};
 
 export function configureFighterAudio(library) { clips = library; }
 const buffers = new Map(), voices = new Set();
+const retiring = new Set();
+const cuePriority = clip => /^(cue-|ko$|transform$|tremor-lock$)/.test(clip) ? 2 : /^(step|cloth|ui-tick)$/.test(clip) ? 0 : 1;
 let played = 0, lastCue = null;
+let dropped = 0, stolen = 0;
 const errors = [], counts = new Map();
 
 export function warmFighterAudio(a) {
@@ -40,21 +43,36 @@ export function setFighterAudioGain(value) {
   if (bus) bus.gain.setTargetAtTime(value, context.currentTime, .025);
 }
 
-function stopVoice(voice) {
-  if (!voices.delete(voice)) return;
-  voice.source.stop();
+function disconnectVoice(voice) {
+  if(voice.disconnected)return;voice.disconnected=true;
+  voices.delete(voice);retiring.delete(voice);
   voice.source.disconnect();
   voice.gain.disconnect();
   voice.pan?.disconnect();
 }
+function stopVoice(voice, fade = false) {
+  voices.delete(voice);
+  if(fade && voice.gain.gain.linearRampToValueAtTime){
+    // Stealing a nonzero waveform abruptly can add a click. Retire it briefly.
+    if(retiring.size>=VOICE_LIMIT)stopVoice(retiring.values().next().value);
+    retiring.add(voice);const at=context.currentTime;
+    voice.gain.gain.cancelScheduledValues(at);voice.gain.gain.setValueAtTime(voice.gain.gain.value,at);
+    voice.gain.gain.linearRampToValueAtTime(0,at+.006);voice.source.stop(at+.006);
+  }else{voice.source.stop();disconnectVoice(voice);}
+}
 
 export function stopFighterAudio() {
-  for (const voice of voices) stopVoice(voice);
+  for (const voice of [...voices,...retiring]) stopVoice(voice);
 }
 
 export function playFighterCue(cue) {
   if (!effectsGain || !context || context.state !== 'running' || !buffers.has(cue.clip)) return;
-  if (voices.size >= VOICE_LIMIT) stopVoice(voices.values().next().value);
+  const priority=cuePriority(cue.clip);
+  if (voices.size >= VOICE_LIMIT) {
+    const victim=[...voices].reduce((best,v)=>v.priority<best.priority?v:best);
+    if(priority<victim.priority){dropped++;return;}
+    stolen++;stopVoice(victim,true);
+  }
   const source = context.createBufferSource();
   const gain = context.createGain();
   const pan = context.createStereoPanner?.();
@@ -66,14 +84,9 @@ export function playFighterCue(cue) {
     pan.pan.value = cue.side === 0 ? -.18 : cue.side === 1 ? .18 : 0;
     gain.connect(pan).connect(bus);
   } else gain.connect(bus);
-  const voice = { source, gain, pan };
+  const voice = { source, gain, pan, priority };
   voices.add(voice);
-  source.onended = () => {
-    if (!voices.delete(voice)) return;
-    source.disconnect();
-    gain.disconnect();
-    pan?.disconnect();
-  };
+  source.onended = () => disconnectVoice(voice);
   source.start();
   played++;
   lastCue = cue.clip;
@@ -81,5 +94,5 @@ export function playFighterCue(cue) {
 }
 
 export function fighterAudioStatus() {
-  return { ready: fighterAudioReady(), decoded: buffers.size, active: voices.size, played, lastCue, counts: Object.fromEntries(counts), errors: [...errors] };
+  return { ready: fighterAudioReady(), decoded: buffers.size, active: voices.size, retiring:retiring.size, dropped, stolen, played, lastCue, counts: Object.fromEntries(counts), errors: [...errors] };
 }

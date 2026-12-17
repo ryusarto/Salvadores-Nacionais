@@ -1,9 +1,10 @@
+import {prepareNativeFighters,nativeCellStatus,retryNativeSprites,releaseNativeSprites,prepareNativeAssets,nativeSpriteReadiness} from '../render/sprites.js';
 import { fightCameraView } from '../render/fight-camera.js';
 import { arenaLighting } from '../render/scene-presentation.js';
 import { throwPresentation } from '../render/throw-presentation.js';
 import { drawStageBackdrop } from '../render/stage-posters.js';
 import { stagePosterStatus } from '../render/stage-posters.js';
-import { createMatchLoading } from './match-loading.js';
+import { createMatchLoading,matchLoadingLabel } from './match-loading.js';
 import { encounterStage, STAGES, stageName, canChooseStage } from '../data/stages.js';
 import { stageCard, stageConfirm, STAGE_COLUMNS } from './stage-select.js';
 import { createStageRoll, advanceStageRoll } from './stage-roulette.js';
@@ -184,16 +185,20 @@ export function createApp(canvas, devices, opts = {}) {
     ]);
     app.vsLoading = createMatchLoading({
       graceMs: 5000,
+      timeoutMs:ids.some(id=>/^djabo-(politico|demonio)(-esquerda)?$/.test(id))?180000:20000,
+      progressTimeoutMs:20000,
       tasks: [() => loadingArena, () => {
         const bodies=prepareSprites(ids, undefined, { retry });
+        const native=prepareNativeAssets(ids);
         const palette=mirrored?prepareAlternatePreviews(fighterSpriteReadiness(app.foe,-1).packs.map(p=>p.id)).then(ready=>{paletteReady=ready;}):Promise.resolve();
-        return Promise.all([bodies,palette]).then(effects);
+        return Promise.all([bodies,palette,native]).then(effects);
       }],
       canStart() {
         const fighters = opts.requireSprites ? [fighterSpriteReadiness(HEROES[app.hero], 1), fighterSpriteReadiness(app.foe, -1)] : [];
         const stage = stageId === 'belem' ? belemStageStatus() : stageArtStatus(stageId);
         const painted = stage.ready || stagePosterStatus(stageId).ready || !opts.requireStageArt;
-        return { ready: painted && paletteReady && fighters.every(f => f.ready),
+        const native=nativeSpriteReadiness(ids);
+        return { ready: painted && paletteReady && native.ready && fighters.every(f => f.ready),native,progress:native.loadedBytes,
           degraded: !stage.ready || fighters.some(f => f.degraded), stage: stageId,
           fighters, missing: fighters.map((f, i) => f.ready ? null : i).filter(i => i !== null) };
       },
@@ -202,6 +207,7 @@ export function createApp(canvas, devices, opts = {}) {
         app.vsLoad = status;
         app.vsReady = status.phase === 'ready';
       },
+      onProgress(status){if(app.vsToken===token&&app.screen==='vs')app.vsLoad=status;},
     });
   }
 
@@ -443,6 +449,12 @@ export function createApp(canvas, devices, opts = {}) {
     } catch { /* sem armazenamento: vale só nesta sessão */ }
   }
 
+  let combatAudioSink=null;
+  function emitCombatAudio(st,mode){
+    const play=audioEvents(st,mode,{defer:!!combatAudioSink});
+    if(combatAudioSink)combatAudioSink.push(play);
+  }
+
   /** Um passo lógico (1/60 s). */
   function tick() {
     syncControllerRecovery(app, devices);
@@ -675,7 +687,7 @@ export function createApp(canvas, devices, opts = {}) {
         return;
       }
       if (app.mode === 'tutorial' && (pr.skip || pr.level)) skipLesson(app.lesson);
-      if (pr.reset && st.training) { resetTraining(st); audioEvents(st, app.mode); app.playtest.note(st, { t: 'trainingReset', source: 'manual' }); app.demo = null; app.trial = null; app.brain = createBrain(app.level); }
+      if (pr.reset && st.training) { resetTraining(st); emitCombatAudio(st, app.mode); app.playtest.note(st, { t: 'trainingReset', source: 'manual' }); app.demo = null; app.trial = null; app.brain = createBrain(app.level); }
       // câmera lenta no nocaute
       if (st.phase === 'ko' && st.pf < 60 && app.frame % 2) return;
       let in0 = app.p1brain ? aiInput(st, 0, app.p1brain) : app.mode === 'vs2' ? readInputFrom(devices, app.slots[0]) : readInput(devices);
@@ -704,7 +716,7 @@ export function createApp(canvas, devices, opts = {}) {
         else if (e.t === 'super' && e.side === 0) rumble(devices, 0.5, 0.8, 220);
       }
       fxEvents(app.fx, st);
-      audioEvents(st, app.mode);
+      emitCombatAudio(st, app.mode);
       fxUpdate(app.fx);
       for (const e of st.events) {
         if (e.t === 'hit' && e.side === 0) {
@@ -1110,11 +1122,12 @@ export function createApp(canvas, devices, opts = {}) {
     } else if (app.screen === 'vs') {
       title = `${HEROES[app.hero].name} × ${app.foe.name}`; description = `Mapa: ${stageName(encounterStage(app))}. ${app.mode === 'story' ? 'Os Salvadores lutam juntos contra os chefes da turnê.' : app.foe.mechDesc}`;
       const ready = app.vsReady && app.arenaWarm;
+      if(!ready&&app.vsLoad?.readiness?.native?.total)description+=' '+matchLoadingLabel(app.vsLoad)+'. O carregamento completo evita downloads de quadros durante a luta.';
       if (app.vsLoad?.phase === 'failed') {
         description = 'Não foi possível preparar esta luta. Tente novamente ou volte para escolher.';
         add('retry-loading', 'Tentar novamente', 650, 800, 620, 200, () => enterVs(true));
       } else {
-        add('fight', ready ? 'Começar luta' : 'Carregando lutadores…', 650, 800, 620, 200, () => press('ok'));
+        add('fight', ready ? 'Começar luta' : matchLoadingLabel(app.vsLoad), 650, 800, 620, 200, () => press('ok'));
         items.at(-1).disabled = !ready; items.at(-1).busy = !ready;
       }
       add('back', 'Voltar', 40, 1005, 380, 60, () => press('back'));
@@ -1231,23 +1244,56 @@ export function createApp(canvas, devices, opts = {}) {
     drawNotice();
   }
 
-  let last = 0;
+  let last = 0, observedAt=0, runEpoch=0, nativeOwnsMatch=false;
   let acc = 0;
   const frameBudget = createFrameBudget();
   app.renderScale = 1;
+  app.nativeFrames={waits:0,totalWaitMs:0,maxWaitMs:0,waiting:false,error:null};
+  let resourcePanel=null;
+  function hideResourcePanel(){resourcePanel?.remove?.();resourcePanel=null;}
+  function resourcePanelFor(error,retry){
+    hideResourcePanel();const panel=document.createElement('div');resourcePanel=panel;
+    panel.setAttribute('role',error?'alert':'status');
+    panel.style.cssText='position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#14101eee;color:#fff8df;font:700 20px sans-serif;text-align:center;padding:30px';
+    const text=document.createElement('p');text.textContent=error?'Não foi possível preparar a luta. Tente novamente.':'Preparando luta…';panel.append(text);
+    if(error){const button=document.createElement('button');button.textContent='Tentar novamente';button.style.cssText='padding:16px 25px;min-height:48px';button.onclick=retry;panel.append(button);}
+    const back=document.createElement('button');back.textContent='Voltar ao menu';back.style.cssText='padding:16px 25px;min-height:48px';back.onclick=()=>{runEpoch++;releaseNativeSprites();nativeOwnsMatch=false;hideResourcePanel();app.nativeFrames.waiting=false;app.screen='title';clearCombatInput(devices);clearPressed(devices);app.run();};panel.append(back);document.body.append(panel);
+  }
+  function nativeRequest(){if(app.screen==='fight'||app.screen==='vs')nativeOwnsMatch=true;return app.screen==='fight'&&app.st?prepareNativeFighters(app.st.f,app.frame,throwPresentation(app.st)):null;}
   function loop(now) {
+    const epoch=runEpoch,audio=[];let finished=false;
     pollPad(devices);
-    app.renderScale = frameBudget.observe(now - last, app.touchUI && app.screen === 'fight' && !app.paused);
-    app.renderBudget = frameBudget.status();
-    acc += Math.min(100, now - last);
-    last = now;
-    let n = 0;
-    while (acc >= 1000 / 60 && n++ < 5) {
-      tick();
-      acc -= 1000 / 60;
+    app.renderScale = frameBudget.observe(observedAt?now-observedAt:1000/60, app.touchUI && app.screen === 'fight' && !app.paused);
+    observedAt=now;app.renderBudget = frameBudget.status();
+    acc += Math.min(100, now - last);last = now;
+    function finish(time=now){
+      if(finished||epoch!==runEpoch)return;finished=true;
+      hideResourcePanel();app.nativeFrames.waiting=false;app.nativeFrames.error=null;
+      if(nativeOwnsMatch&&!['fight','vs'].includes(app.screen)){releaseNativeSprites();nativeOwnsMatch=false;}
+      render(time);if(app.screen==='fight'&&!app.paused&&!app.systemPaused&&!document.hidden)for(const play of audio)play();
+      app.nativeFrames.cache=nativeCellStatus();app.raf=requestAnimationFrame(loop);
     }
-    render(now);
-    app.raf = requestAnimationFrame(loop);
+    function waitForCells(wait){
+      const started=performance.now();app.nativeFrames.waiting=true;app.nativeFrames.waits++;
+      const retry=()=>{if(epoch!==runEpoch)return;clearCombatInput(devices);clearPressed(devices);hideResourcePanel();retryNativeSprites();try{const next=nativeRequest();if(next)waitForCells(next);else finish(performance.now());}catch(e){failed(e);}};
+      const failed=e=>{if(epoch!==runEpoch)return;app.nativeFrames.error=String(e?.message||e);resourcePanelFor(e,retry);};
+      const timer=setTimeout(()=>{if(epoch===runEpoch)resourcePanelFor(null,retry);},150);
+      wait.then(()=>{
+        clearTimeout(timer);if(epoch!==runEpoch)return;
+        const elapsed=performance.now()-started;app.nativeFrames.totalWaitMs+=elapsed;app.nativeFrames.maxWaitMs=Math.max(app.nativeFrames.maxWaitMs,elapsed);
+        // Resource time is not simulation time: never replay accumulated ticks.
+        acc=0;last=performance.now();finish(last);
+      },e=>{clearTimeout(timer);failed(e);});
+    }
+    let n=0;
+    while(acc>=1000/60&&n++<5){
+      combatAudioSink=audio;try{tick();}finally{combatAudioSink=null;}acc-=1000/60;
+      try{const wait=nativeRequest();if(wait){waitForCells(wait);return;}}
+      catch(e){app.nativeFrames.waiting=true;app.nativeFrames.error=String(e?.message||e);resourcePanelFor(e,()=>{acc=0;last=performance.now();app.run();});return;}
+    }
+    try{const wait=nativeRequest();if(wait){waitForCells(wait);return;}}
+    catch(e){resourcePanelFor(e,()=>app.run());return;}
+    finish();
   }
 
   app.interrupt = reason => {
@@ -1257,13 +1303,16 @@ export function createApp(canvas, devices, opts = {}) {
   };
   app.releaseInterruption = () => { app.systemPaused = false; };
   app.tick = tick;
-  app.render = render;
+  app.render = now => {const wait=nativeRequest();return wait?wait.then(()=>render(now)):render(now);};
   app.startFight = startFight;
   app.enterVs = enterVs; // testes automáticos de desempenho
   app.pickFoe = pickFoe;
   app.startStory = startStory;
+  app.prepareRender=nativeRequest;
+  app.stop = () => {runEpoch++;cancelAnimationFrame(app.raf);app.raf=null;acc=0;};
   app.run = () => {
-    last = performance.now();
+    cancelAnimationFrame(app.raf);runEpoch++;acc=0;hideResourcePanel();
+    last = performance.now();observedAt=0;
     app.raf = requestAnimationFrame(loop);
   };
   return app;

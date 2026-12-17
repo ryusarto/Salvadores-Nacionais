@@ -1,4 +1,4 @@
-import { spritePresentationStatus } from './render/sprites.js';
+import { nativeCellStatus, spritePresentationStatus } from './render/sprites.js';
 import { createApp } from './ui/app.js';
 import { createDevices } from './ui/devices.js';
 import { registerSprites, spriteLoadStatus, spriteLoadingDiagnostics } from './render/sprites.js';
@@ -76,6 +76,7 @@ touch.bind(app);
 const playOptions = createPlayOptions(app, touch);
 app.onRender = () => { fit(); touch.sync(); playOptions.sync(); };
 window.__spritePresentationStatus = spritePresentationStatus;
+window.__nativeCellStatus=nativeCellStatus;
 window.__cameraStatus = () => app.camera;
 window.__app = app; // acesso para testes automáticos
 window.__roster = { HEROES, BOSSES };
