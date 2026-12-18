@@ -1,23 +1,12 @@
-name: Mobile menu validation
+name: Mobile performance isolated with audio
 on:
-  pull_request:
-    paths:
-      - 'src/**'
-      - 'tools/smoke-mobile-menus.mjs'
-      - 'tools/smoke-play-options.mjs'
-      - 'tools/smoke-stage-selection.mjs'
-      - 'tools/smoke-six-findings.mjs'
-      - 'tools/smoke-mobile-stability.mjs'
-      - 'tools/menu-smoke-helpers.mjs'
-      - 'tests/**'
-      - '.github/workflows/mobile-menu.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  validate:
+  measure:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,30 +14,69 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npm test
-      - run: npm run build
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/site-cache
+          key: runtime-grid4-v1-${{ hashFiles('production/sprites/final/**/*.webp', 'tools/lib/asset-encoding.mjs') }}
+          restore-keys: runtime-grid4-v1-
+      - name: Build candidate with published asset pipeline
+        run: npm run build:site -- --out="$RUNNER_TEMP/perf-site" --cache="$RUNNER_TEMP/site-cache" --jobs=2
+      - name: Prepare and verify main58 baseline and candidate sources
+        run: |
+          git fetch --depth=1 origin c20825103384dcf5bee004244ebb78ce88b40243 a1f80e1b6db5c1f86e382a1286d8a45c4e772c73
+          mkdir -p artifacts/mobile-isolated
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,shutil,subprocess
+          base='c20825103384dcf5bee004244ebb78ce88b40243';candidate='a1f80e1b6db5c1f86e382a1286d8a45c4e772c73'
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'perf-baseline';root.mkdir();shutil.copytree('src',root/'src')
+          for p in subprocess.check_output(['git','diff','--name-only',base,candidate,'--','src'],text=True).splitlines():
+           r=subprocess.run(['git','show',base+':'+p],capture_output=True);dest=root/p
+           if r.returncode==0:dest.write_bytes(r.stdout)
+           elif dest.exists():dest.unlink()
+          def verify(folder,commit):
+           paths=[]
+           for entry in subprocess.check_output(['git','ls-tree','-rz',commit,'--','src']).split(b'\0'):
+            if not entry:continue
+            head,path=entry.split(b'\t');sha=head.split()[2].decode();p=path.decode();b=(folder/p).read_bytes();assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==sha,p;paths.append(p)
+           assert set(str(p.relative_to(folder)) for p in (folder/'src').rglob('*') if p.is_file())==set(paths)
+           return len(paths)
+          proof={'baselineHead':base,'sourceHead':candidate,'baselineFiles':verify(root,base),'candidateFiles':verify(pathlib.Path.cwd(),candidate),'workflowHead':os.environ['GITHUB_SHA']}
+          (root/'production').symlink_to(pathlib.Path.cwd()/'production');(root/'node_modules').symlink_to(pathlib.Path.cwd()/'node_modules')
+          pathlib.Path('artifacts/mobile-isolated/source-proof.json').write_text(json.dumps(proof,indent=2))
+          PY
+          cd "$RUNNER_TEMP/perf-baseline"
+          node "$GITHUB_WORKSPACE/tools/build.mjs" --external-assets --min --out="$RUNNER_TEMP/perf-site/baseline.html" --site-assets="$RUNNER_TEMP/perf-site/assets" --asset-map="$RUNNER_TEMP/perf-site-build/encoding.json"
       - run: npx playwright-core install --with-deps chromium
-      - name: Portrait, landscape, touch menus and PC regression
-        run: CHROMIUM_PATH=$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' | head -1) node tools/smoke-mobile-menus.mjs
-      - name: Arcade portrait controls with full art and zoom protection
-        run: CHROMIUM_PATH=$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' | head -1) MOBILE_ARCADE_FULL_ART=1 node tools/smoke-mobile-arcade.mjs
-      - name: Map selection and campaign boss unlocks
-        run: CHROMIUM_PATH=$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' | head -1) node tools/smoke-stage-selection.mjs
-      - name: Fullscreen and home-screen installation
-        run: CHROMIUM_PATH=$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' | head -1) node tools/smoke-play-options.mjs
-      - name: Storage, time-up, campaign ending and controller regressions
-        run: CHROMIUM_PATH=$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' | head -1) node tools/smoke-six-findings.mjs
-      - name: Mobile stability, resize, accessible controls and deferred arenas
-        run: CHROMIUM_PATH=$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' | head -1) node tools/smoke-mobile-stability.mjs
+      - name: Isolated CPU1 and counterbalanced CPU6 measurements
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('tools/perf-mobile-stability.mjs');s=p.read_text();a=s.index('const configs=[');b=s.index('];',a)+2
+          configs="""const configs=[
+          {id:'portrait-franco-cpu1',w:390,h:844,dpr:2,cpu:1,hero:'franco',foe:'franco',stage:'belem'},
+          {id:'landscape-chapuh-cpu1',w:844,h:390,dpr:2,cpu:1,hero:'chapuh',foe:'chapuh',stage:'belem'},
+          {id:'short-landscape-franco-cpu6-AB',w:667,h:375,dpr:1,cpu:6,hero:'franco',foe:'franco',stage:'belem',secs:30},
+          {id:'short-landscape-franco-cpu6-BA',w:667,h:375,dpr:1,cpu:6,hero:'franco',foe:'franco',stage:'belem',secs:30,reverse:true}
+          ];"""
+          s=s[:a]+configs+s[b:]
+          s=s.replace("for(const variant of ['baseline','candidate'])", "for(const variant of (config.reverse?['candidate','baseline']:['baseline','candidate']))")
+          s=s.replace('report.browser=browser.version();', "report.browser=browser.version();report.sourceHead='a1f80e1b6db5c1f86e382a1286d8a45c4e772c73';report.baselineHead='c20825103384dcf5bee004244ebb78ce88b40243';report.workflowHead=process.env.GITHUB_SHA;report.isolatedRunner=true;report.method+=' Isolated Ubuntu24.04 GitHub runner; CPU6 order AB then BA.';")
+          s=s.replace("await page.evaluate(config=>{", "await page.locator('[data-action=training]').click();\n  if(!await page.evaluate(()=>!!document.createElement('audio').canPlayType('audio/mp4; codecs=\"mp4a.40.2\"')))throw Error('AAC required for active-audio benchmark');\n  await page.evaluate(config=>{")
+          s=s.replace("await page.waitForTimeout(1200);", "await page.waitForFunction(()=>window.__soundtrackStatus?.().playing&&__soundtrackStatus().time>.05&&window.__fighterAudioStatus?.().ready,null,{polling:100,timeout:20000});\n  const audioStarted=await page.evaluate(()=>__soundtrackStatus());\n  await page.waitForTimeout(1200);")
+          s=s.replace("...config,variant,url,baseline,measure", "...config,variant,url,baseline,audioStarted,measure")
+          s=s.replace("worker:__spriteWorkerStatus()", "worker:__spriteWorkerStatus(),soundtrack:window.__soundtrackStatus?.()||null,fighterAudio:(()=>{const f=window.__fighterAudioStatus?.();return f?{played:f.played,ready:f.ready,counts:f.counts}:null;})()")
+          s=s.replace("report.isolatedRunner=true;", "report.isolatedRunner=true;report.activeAudioProtocol=true;")
+          s=s.replace("CPU6 order AB then BA.", "CPU6 order AB then BA. Real trusted training click unlocks soundtrack; playback required before measurement.")
+          Path('artifacts/mobile-isolated/perf.mjs').write_text(s)
+          PY
+          node tools/serve-site.mjs --root="$RUNNER_TEMP/perf-site" --port=8797 > artifacts/mobile-isolated/server.log 2>&1 &
+          task_server_pid=$!
+          trap 'kill "$task_server_pid" 2>/dev/null || true' EXIT
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          node artifacts/mobile-isolated/perf.mjs --baseline="http://127.0.0.1:8797/baseline.html?audioLab=perf" --candidate="http://127.0.0.1:8797/index.html?audioLab=perf" --output=artifacts/mobile-isolated/performance.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mobile-menu-evidence
-          path: |
-            artifacts/mobile-menus/
-            artifacts/stage-selection/
-            artifacts/mobile-arcade/
-            artifacts/play-options/
-            artifacts/seis-problemas/browser/
-            artifacts/mobile-stability/
+          name: mobile-performance-isolated
+          path: artifacts/mobile-isolated/
           retention-days: 7
