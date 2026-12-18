@@ -1,0 +1,28 @@
+name: Isolated sky raster Linux diagnostic
+on:
+  push:
+    branches: ['codex/probe-raster-linux-20261218']
+permissions:
+  contents: read
+jobs:
+  raster:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Fetch only the exact renderer and test inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in package.json package-lock.json src/render/stage-viewport.js tests/browser/stage-sky-small-canvas.test.mjs tests/fixtures/stage-viewport-before-device-padding-20261217.js; do
+            mkdir -p "$(dirname "$file")"
+            curl --fail --retry 5 --retry-all-errors --retry-delay 1 --location --silent --show-error "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/$file" --output "$file"
+          done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - name: Run all raster cases on the pinned Chromium
+        run: |
+          CHROMIUM_PATH="$(node -p "require('playwright-core').chromium.executablePath()")" node --test tests/browser/stage-sky-small-canvas.test.mjs
