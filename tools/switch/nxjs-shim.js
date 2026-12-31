@@ -38,7 +38,7 @@ globalThis.__setSwitchLoadText = (sub) => {
     screenCtx.fillStyle = '#f5c518';
     screenCtx.font = 'bold 42px sans-serif';
     screenCtx.textAlign = 'center';
-    screenCtx.fillText('SALVADORES NACIONAIS v1.1', sw / 2, sh / 2 - 24);
+    screenCtx.fillText('SALVADORES NACIONAIS v1.2', sw / 2, sh / 2 - 24);
     screenCtx.fillStyle = '#cbd5e1';
     screenCtx.font = '22px sans-serif';
     screenCtx.fillText(String(sub || 'Carregando...'), sw / 2, sh / 2 + 28);
@@ -67,7 +67,7 @@ globalThis.__showSwitchError = (err) => {
   } catch {}
 };
 
-globalThis.__setSwitchLoadText('v1.1 — Inicializando motor 720p...');
+globalThis.__setSwitchLoadText('v1.2 — Inicializando motor 720p...');
 
 try {
   Object.defineProperty(screenCanvas, 'orientation', {
@@ -308,6 +308,13 @@ if (OrigImage) {
     'createPanner',
     'createChannelSplitter',
     'createChannelMerger',
+    'createMediaElementSource',
+    'createMediaStreamSource',
+    'createMediaStreamDestination',
+    'createAnalyser',
+    'createScriptProcessor',
+    'createIIRFilter',
+    'createConstantSource',
   ];
   for (const proto of protos) {
     for (const m of methods) {
@@ -319,5 +326,19 @@ if (OrigImage) {
         return makePassThrough(this);
       };
     }
+  }
+  if (typeof globalThis.Audio !== 'function') {
+    globalThis.Audio = class FakeAudio {
+      constructor() { this.preload = 'none'; this.loop = false; this._src = ''; }
+      get src() { return this._src; }
+      set src(v) { this._src = String(v || ''); }
+      getAttribute(k) { return k === 'src' ? (this._src || null) : null; }
+      setAttribute(k, v) { if (k === 'src') this._src = String(v || ''); }
+      load() {}
+      pause() {}
+      play() { return Promise.reject(new Error('Audio element unavailable')); }
+      addEventListener() {}
+      removeEventListener() {}
+    };
   }
 })();

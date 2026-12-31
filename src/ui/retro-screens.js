@@ -90,7 +90,7 @@ function title(c, a, menu, keys) {
   const logo = goldLogo();
   if (logo) blitPx(logo, (W - logo.width * 3.6) / 2, 36, logo.width * 3.6, logo.height * 3.6);
   else { ptext(c, 'SALVADORES', W / 2, 150, 16, 'gold'); ptext(c, 'NACIONAIS', W / 2, 330, 16, 'gold'); }
-  ptext(c, globalThis.__SWITCH_MODE ? 'THE GAME  v1.1' : 'THE GAME', W / 2 - 40, 486, 8, 'silver');
+  ptext(c, globalThis.__SWITCH_MODE ? 'THE GAME  v1.2' : 'THE GAME', W / 2 - 40, 486, 8, 'silver');
   menu.forEach(([, name], i) => {
     const sel = a.cur === i;
     const y = TITLE_MENU.y + i * TITLE_MENU.step;

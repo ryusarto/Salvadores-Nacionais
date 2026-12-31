@@ -40,16 +40,21 @@ export function createSoundtrackPlayer({ context, createMedia = () => new Audio(
   function ensure() {
     const a = context();
     if (!a || media) return !!media;
-    audioContext = a;
-    media = createMedia(); media.preload = 'none'; media.loop = false;
-    source = a.createMediaElementSource(media); gain = a.createGain(); gain.gain.value = 0;
-    source.connect(gain).connect(a.destination);
-    media.addEventListener('ended', () => { playing = false; advance(); });
-    media.addEventListener('error', () => {
-      if (!current || rejected.has(current.id)) return;
-      errors.push(current.id); rejected.add(current.id); playing = false; advance();
-    });
-    return true;
+    try {
+      audioContext = a;
+      media = createMedia(); media.preload = 'none'; media.loop = false;
+      source = a.createMediaElementSource(media); gain = a.createGain(); gain.gain.value = 0;
+      source.connect(gain).connect(a.destination);
+      media.addEventListener('ended', () => { playing = false; advance(); });
+      media.addEventListener('error', () => {
+        if (!current || rejected.has(current.id)) return;
+        errors.push(current.id); rejected.add(current.id); playing = false; advance();
+      });
+      return true;
+    } catch {
+      media = null; source = null; gain = null; failed = true;
+      return false;
+    }
   }
   function resume() {
     if (!output() || !current || failed || pending || !ensure()) return;
