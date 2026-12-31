@@ -26,7 +26,7 @@ configureSoundtrack(window.__SOUNDTRACK || {});
 const canvas = document.getElementById('game');
 const devices = createDevices(window);
 const q = new URLSearchParams(location.search);
-configureFighterMaterial(q.get('material')!=='off');
+configureFighterMaterial(!globalThis.__SWITCH_MODE && q.get('material')!=='off');
 window.__fighterMaterialStatus=fighterMaterialStatus;
 const touch = createTouch(devices);
 if (q.has('touch')) touch.show();
@@ -66,8 +66,8 @@ function fit() {
   // Match the backing store to the displayed arena; simulation stays at 1920×1080 / 60Hz.
   const resolution=app.touchUI?mobileBackingSize(1920*r,1080*r,{dpr:devicePixelRatio,scale:app.renderScale,portrait:true}):null;
   app.renderResolution=resolution;
-  const backingWidth=resolution?.width||1920;
-  if(canvas.width!==backingWidth||canvas.height!==backingWidth*9/16){canvas.width=backingWidth;canvas.height=backingWidth*9/16;
+  const backingWidth=globalThis.__SWITCH_MODE?(innerWidth||1280):(resolution?.width||1920);
+  if(canvas.width!==backingWidth||canvas.height!==Math.round(backingWidth*9/16)){canvas.width=backingWidth;canvas.height=Math.round(backingWidth*9/16);
     const c=canvas.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';}
   canvas.style.width = `${Math.floor(1920 * r)}px`;
   canvas.style.height = `${Math.floor(1080 * r)}px`;
@@ -90,7 +90,7 @@ window.__persistentImageStatus=persistentImageStatus;
 const stagePostersReady = loadStagePosters(window.__STAGEPOSTERS || {});
 window.__stagePosterStatus = stagePosterStatus;
 const uiReady=window.__COMIC_UI?loadComicUi(window.__COMIC_UI):Promise.resolve();
-if(window.__COMIC_UI)void comicUiLoaded().then(()=>prewarmPixelArt([...HEROES,...BOSSES].map(ch=>ch.id))).catch(()=>{});
+if(window.__COMIC_UI && !globalThis.__SWITCH_MODE)void comicUiLoaded().then(()=>prewarmPixelArt([...HEROES,...BOSSES].map(ch=>ch.id))).catch(()=>{});
 
 // Sprites embutidos pelo empacotador (production/sprites/final). ?sprites=off força o manequim.
 window.__spriteLoadStatus = spriteLoadStatus;

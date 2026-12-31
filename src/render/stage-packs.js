@@ -31,7 +31,26 @@ export function requestStageArt(id, {retry = false} = {}) {
 const finite = (v, fallback) => Number.isFinite(v) ? v : fallback;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 /** Explicit loaders keep editable layers for art previews; runtime requests opt into baking. */
+function releaseStageItem(item) {
+  if (!item) return;
+  const close = img => { if (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) img.close(); };
+  for (const img of item.images?.values() || []) close(img);
+  if (item.fast) {
+    for (const l of item.fast.layers || []) close(l.img);
+    close(item.fast.ground);
+    item.fast.groundCache = null;
+    item.fast.objects = [];
+    item.fast.foreground = [];
+  }
+}
+
 export async function loadStageArt(all, { prepare = false, isCurrent = () => true } = {}) {
+  if (globalThis.__SWITCH_MODE) {
+    const incoming = new Set(Object.keys(all));
+    for (const [oldId, oldItem] of [...packs.entries()]) {
+      if (!incoming.has(oldId)) { releaseStageItem(oldItem); packs.delete(oldId); requests.delete(oldId); }
+    }
+  }
   await Promise.all(Object.entries(all).filter(([id]) => id !== 'belem').map(async ([id, pack]) => {
     packs.delete(id);
     if (!Array.isArray(pack.layers) || !pack.layers.length || !pack.assets) return;
@@ -128,18 +147,21 @@ export function planStageObjects(list, assets, sizes) {
 /** Pré-monta uma lista de objetos: camadas paradas juntas e tiras animadas no tamanho da tela. */
 export async function prepareStageObjects(list, assets, images) {
   const ops = planStageObjects(list, assets, images);
+  const sc = globalThis.__SWITCH_MODE ? (2 / 3) : 1;
   for (const op of ops) {
     if (op.type === 'bake') {
-      const cv = makeCanvas(op.box.w, op.box.h), g = cv.getContext('2d');
+      const bw = Math.max(1, Math.ceil(op.box.w * sc)), bh = Math.max(1, Math.ceil(op.box.h * sc));
+      const cv = makeCanvas(bw, bh), g = cv.getContext('2d');
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      if (sc !== 1) g.scale(sc, sc);
       for (const i of op.items) { g.globalAlpha = i.alpha; g.drawImage(images.get(i.key), i.sx, i.sy, i.sw, i.sh, i.x - op.box.x, i.y - op.box.y, i.w, i.h); }
       op.cv = cv;
     } else {
-      const cw = Math.max(1, Math.ceil(op.w)), ch = Math.max(1, Math.ceil(op.h));
+      const cw = Math.max(1, Math.ceil(op.w * sc)), ch = Math.max(1, Math.ceil(op.h * sc));
       const cv = makeCanvas(cw * op.frames, ch), g = cv.getContext('2d');
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-      for (let f = 0; f < op.frames; f++) g.drawImage(images.get(op.key), op.sx + f * op.cellW, op.sy, op.sw, op.sh, f * cw, 0, op.w, op.h);
-      op.cv = cv; op.cw = cw;
+      for (let f = 0; f < op.frames; f++) g.drawImage(images.get(op.key), op.sx + f * op.cellW, op.sy, op.sw, op.sh, f * cw, 0, cw, ch);
+      op.cv = cv; op.cw = cw; op.ch = ch;
     }
     op.items = null;
     await yieldTask();
@@ -160,13 +182,13 @@ export function drawPrepared(c, ops, camera, frame, reducedEffects, warm = false
       const x = Math.round(op.box.x - camera * op.factor);
       if (!warm && (x + op.box.w < 0 || x > viewportWidth)) continue;
       c.globalAlpha = 1;
-      c.drawImage(op.cv, x, op.box.y);
+      c.drawImage(op.cv, 0, 0, op.cv.width, op.cv.height, x, op.box.y, op.box.w, op.box.h);
     } else {
       const x = Math.round(op.x - camera * op.factor);
       if (!warm && (x + op.w < 0 || x > viewportWidth)) continue;
       const f = stageAnimationFrame(reducedEffects ? 0 : frame, op.fps, op.frames, op.phase);
       c.globalAlpha = op.alpha;
-      c.drawImage(op.cv, f * op.cw, 0, op.w, op.h, x, Math.round(op.y), op.w, op.h);
+      c.drawImage(op.cv, f * op.cw, 0, op.cw, op.ch || op.h, x, Math.round(op.y), op.w, op.h);
     }
   }
   c.globalAlpha = 1;
@@ -195,16 +217,21 @@ function drawPreparedGround(c, pack, fast, camera, viewportWidth = 1920, bottom 
     return;
   }
   const pixel = Math.round(camera);
-  fast.groundCache ??= makeCanvas(5120, 768);
+  const sc = globalThis.__SWITCH_MODE ? (2 / 3) : 1;
+  const needW = Math.max(1, Math.ceil(viewportWidth * sc)), needH = Math.max(1, Math.ceil((bottom - GROUND_TOP) * sc));
+  if (!fast.groundCache || (globalThis.__SWITCH_MODE && (fast.groundCache.width < needW || fast.groundCache.height < needH))) {
+    fast.groundCache = globalThis.__SWITCH_MODE ? makeCanvas(needW, needH) : makeCanvas(5120, 768);
+    fast.groundCam = null;
+  }
   if (fast.groundCam !== pixel || fast.groundWidth !== viewportWidth || fast.groundBottom !== bottom) {
     const g = fast.groundCache.getContext('2d');
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 5120, 768);
-    g.setTransform(1, 0, 0, 1, 0, -GROUND_TOP);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, fast.groundCache.width, fast.groundCache.height);
+    g.setTransform(sc, 0, 0, sc, 0, -GROUND_TOP * sc);
     drawPackGround(g, pack, fast.ground, pixel, viewportWidth, bottom);
     fast.groundCam = pixel;
     fast.groundWidth = viewportWidth; fast.groundBottom = bottom;
   }
-  c.drawImage(fast.groundCache, 0, 0, viewportWidth, bottom-GROUND_TOP, 0, GROUND_TOP, viewportWidth, bottom-GROUND_TOP);
+  c.drawImage(fast.groundCache, 0, 0, needW, needH, 0, GROUND_TOP, viewportWidth, bottom - GROUND_TOP);
 }
 
 function drawFast(c, item, camera, frame, options) {

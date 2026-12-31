@@ -43,8 +43,8 @@ export function comicText(c,str,x,y,size,color=COMIC.ink,align='left',maxWidth){
 }
 export function comicPanel(c,x,y,w,h,fill=COMIC.paper,skew=16,line=4){c.beginPath();c.moveTo(x+skew,y);c.lineTo(x+w,y);c.lineTo(x+w-skew,y+h);c.lineTo(x,y+h);c.closePath();c.fillStyle=fill;c.fill();if(line){c.strokeStyle=COMIC.ink;c.lineWidth=line;c.stroke();}}
 export function comicBackground(c,frame=0,dark=false){
- if(!paperCache){const cv=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(1920,1080):Object.assign(document.createElement('canvas'),{width:1920,height:1080});const g=cv.getContext('2d');g.fillStyle=COMIC.yellow;g.fillRect(0,0,1920,1080);comicImage(g,'paper',0,0,1920,1080);halftone(g,1100,0,820,1080,'rgba(25,16,25,.12)',20,5,'up');paperCache=cv;}
- c.drawImage(paperCache,0,0);c.fillStyle=COMIC.ink;c.beginPath();c.moveTo(1510,0);c.lineTo(1920,0);c.lineTo(1920,1080);c.lineTo(1120,1080);c.closePath();c.fill();
+ if(!paperCache){const scale=globalThis.__SWITCH_MODE?0.5:1;const cv=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(Math.round(1920*scale),Math.round(1080*scale)):Object.assign(document.createElement('canvas'),{width:Math.round(1920*scale),height:Math.round(1080*scale)});const g=cv.getContext('2d');if(scale!==1)g.scale(scale,scale);g.fillStyle=COMIC.yellow;g.fillRect(0,0,1920,1080);comicImage(g,'paper',0,0,1920,1080);halftone(g,1100,0,820,1080,'rgba(25,16,25,.12)',20,5,'up');paperCache=cv;}
+ c.drawImage(paperCache,0,0,1920,1080);c.fillStyle=COMIC.ink;c.beginPath();c.moveTo(1510,0);c.lineTo(1920,0);c.lineTo(1920,1080);c.lineTo(1120,1080);c.closePath();c.fill();
  c.strokeStyle=COMIC.ink;c.lineWidth=10;c.beginPath();c.moveTo(0,1015);c.lineTo(1920,1015);c.stroke();
  if(dark){c.fillStyle='rgba(23,19,27,.92)';c.fillRect(0,0,1920,1080);}
 }

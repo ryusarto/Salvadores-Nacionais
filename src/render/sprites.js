@@ -220,6 +220,7 @@ export async function prepareAlternatePreviews(ids) {
 
 /** Remove o fundo liso de uma tira: apaga, a partir das bordas, a cor do canto. */
 function keyOut(img) {
+  if (globalThis.__SWITCH_MODE) return img;
   const cv = document.createElement('canvas');
   cv.width = img.naturalWidth || img.width;
   cv.height = img.naturalHeight || img.height;
@@ -278,6 +279,7 @@ function stripDrawable(s, alt) {
 }
 
 function altCanvas(s) {
+  if (globalThis.__SWITCH_MODE) return s.cv;
   if (s.cvAlt && s.cvAltOf === s.cv) return s.cvAlt;
   if (typeof document === 'undefined') return s.cv;
   const cv = document.createElement('canvas');
@@ -305,6 +307,7 @@ function altCanvas(s) {
 // Dense strips stay as compressed images. Recolor only a visible cell, avoiding
 // a 9216-pixel canvas and a second full atlas for a mirrored costume.
 function denseAltFrame(s, index) {
+  if (globalThis.__SWITCH_MODE) return s.cv;
   s.framePalettes ??= new Map();
   const cached = s.framePalettes.get(index);
   if (cached) { cached.used = ++access; return cached.cv; }
@@ -329,14 +332,16 @@ function denseAltFrame(s, index) {
  */
 export function registerSprites(id, sheets, options = {}) {
   REG[id] ??= {};
+  const sw = !!globalThis.__SWITCH_MODE;
   const group = GROUPS[id] = options.cacheGroup || id;
-  const limit = options.maxDecoded || Infinity;
+  const rawLimit = options.maxDecoded || Infinity;
+  const limit = sw ? Math.min(rawLimit, (id.startsWith('fx-') || id.endsWith('-fx')) ? 4 : 3) : rawLimit;
   LIMITS[group] = options.cacheGroup ? Math.min(LIMITS[group] || Infinity, limit) : limit;
   const preload = new Set(options.preload || ['parado']);
   WARMUPS[id] = options.warmupNames ? [...options.warmupNames] : undefined;
   WARM_PRIORITIES[id] = options.warmupPriority;
   for (const [name, url] of Object.entries(sheets)) {
-    REG[id][name] = { id, name, url, n: options.frames || 1, size: options.cellSize || CELL, cv: null, lazy: !!options.lazy, trueAlpha: !!options.trueAlpha, used: 0, inactive: false, pinIdle: options.pinIdle !== false, material: options.material !== false, warmAll: !!options.warmAll, warmRest: options.warmRest !== false, cacheWarmup: options.cacheWarmup !== false, optionalWarmup: !!options.optionalWarmup, preloadPoster: Array.isArray(options.preloadPosters) ? options.preloadPosters.includes(name) : options.preloadPosters !== false, posterUrl: options.posters?.[name] };
+    REG[id][name] = { id, name, url, n: options.frames || 1, size: options.cellSize || CELL, cv: null, lazy: !!options.lazy, trueAlpha: sw ? true : !!options.trueAlpha, used: 0, inactive: false, pinIdle: sw ? false : options.pinIdle !== false, material: sw ? false : options.material !== false, warmAll: sw ? false : !!options.warmAll, warmRest: sw ? false : options.warmRest !== false, cacheWarmup: sw ? false : options.cacheWarmup !== false, optionalWarmup: !!options.optionalWarmup, preloadPoster: sw ? false : (Array.isArray(options.preloadPosters) ? options.preloadPosters.includes(name) : options.preloadPosters !== false), posterUrl: options.posters?.[name] };
   }
   if (options.lazy && options.prefetch !== false) {
     for (const s of Object.values(REG[id])) s.prefetched = true;
@@ -652,7 +657,7 @@ export function drawSprite(c, f, frame, presentation) {
   if (!pick?.s) return false;
   let count = pick.poster ? pick.s.posterFrames || 1 : pick.s.n;
   let i = pick.i ?? Math.min(count - 1, Math.max(0, Math.floor(pick.p * count)));
-  let denseAlt = !pick.poster && f.alt && pick.s.n >= 12 && pick.s.material === false && typeof document !== 'undefined' && !altOffThread(pick.s);
+  let denseAlt = !globalThis.__SWITCH_MODE && !pick.poster && f.alt && pick.s.n >= 12 && pick.s.material === false && typeof document !== 'undefined' && !altOffThread(pick.s);
   let source = pick.poster ? posterSource(pick.s, f.alt) : denseAlt ? denseAltFrame(pick.s, i) : f.alt ? altSource(pick.s) : pick.s.cv;
   // An alternate-color native bitmap can arrive later than its normal one.
   // Keep advancing this action's recolored preview rather than showing the
@@ -706,7 +711,16 @@ export function drawSprite(c, f, frame, presentation) {
   if (f.face < 0 && f.ch.spriteFacingPacks?.left) c.scale(-1, 1);
   if (s.name === 'recuo' && f.state === 'backdash') c.translate(0, retreatOffset(s.id, i, size));
   const sourceCell = pick.poster ? s.posterSize || s.size : s.size;
-  c.drawImage(source, denseAlt ? 0 : i * sourceCell, 0, sourceCell, sourceCell, -size * FOOT.x, -size * FOOT.y, size, size);
+  if (globalThis.__SWITCH_MODE && f.alt) {
+    // GPU-only mirror distinction on Switch: zero CPU getImageData and zero duplicate 28MB atlas.
+    c.save();
+    c.shadowColor = 'rgba(70, 200, 255, 0.9)';
+    c.shadowBlur = 10;
+    c.drawImage(source, denseAlt ? 0 : i * sourceCell, 0, sourceCell, sourceCell, -size * FOOT.x, -size * FOOT.y, size, size);
+    c.restore();
+  } else {
+    c.drawImage(source, denseAlt ? 0 : i * sourceCell, 0, sourceCell, sourceCell, -size * FOOT.x, -size * FOOT.y, size, size);
+  }
   if(f.alt){if(pick.poster)PREVIEW_VISIBLE[s.id]=s;else delete PREVIEW_VISIBLE[s.id];}
   VISIBLE[s.id]=s;
   PRESENTATION.set(owner, { pack: s.id, action: s.name, index: i, preview: !!pick.poster,

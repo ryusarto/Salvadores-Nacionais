@@ -81,7 +81,7 @@ export function controlsHint(c, y, keys, okLabel = 'CONFIRMAR', backLabel = 'VOL
 // ───────────────────────────── título ─────────────────────────────
 function title(c, a, menu, keys) {
   c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
-  c.drawImage(backdropSN(), 0, 0);
+  c.drawImage(backdropSN(), 0, 0, 1920, 640);
   const sw = fireSwoosh();
   const s = 3;
   // rastro de fogo e "THE GAME" atrás/embaixo do logo
@@ -309,7 +309,7 @@ function storyMap(c, a, keys) {
 // ───────────────────────────── opções ─────────────────────────────
 function optionsScreen(c, a, options, keys) {
   c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
-  c.globalAlpha = 0.45; c.drawImage(backdropSN(), 0, 220); c.globalAlpha = 1;
+  c.globalAlpha = 0.45; c.drawImage(backdropSN(), 0, 220, 1920, 640); c.globalAlpha = 1;
   ptext(c, 'OPÇÕES', W / 2, 105, 10, 'gold');
   options.forEach(([id, label], i) => {
     const sel = a.kcur === i;

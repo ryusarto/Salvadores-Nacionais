@@ -5,10 +5,14 @@ import {prepareStageObjects,drawPrepared,canPrepare,loadPersistentImage} from '.
 const state={pack:null,images:new Map(),errors:[],ready:false,fast:null};
 const cache={background:null,backgroundCam:null,ground:null,groundCam:null};
 const canvas=(w,h)=>typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h});
+const switchScale=()=>globalThis.__SWITCH_MODE?(2/3):1;
 function surface(name,width,height){
- const old=cache[name];if(old&&old.width>=width&&old.height>=height)return old;
- const w=Math.min(5120,Math.ceil(Math.max(width,(old?.width||0)*1.5)/256)*256);
- const h=name==='background'?1080:Math.min(768,Math.ceil(Math.max(height,(old?.height||0)*1.5)/128)*128);
+ const sc=switchScale();
+ const tw=Math.ceil(width*sc),th=Math.ceil(height*sc);
+ const old=cache[name];if(old&&old.width>=tw&&old.height>=th)return old;
+ const maxW=globalThis.__SWITCH_MODE?2048:5120;
+ const w=Math.min(maxW,Math.ceil(Math.max(tw,(old?.width||0)*1.25)/128)*128);
+ const h=name==='background'?Math.ceil(1080*sc):Math.min(Math.ceil(768*sc),Math.ceil(Math.max(th,(old?.height||0)*1.25)/64)*64);
  cache[name]=canvas(w,h);cache[name+'Cam']=null;return cache[name];
 }
 export function belemStageStatus(){return{ready:state.ready,loaded:state.images.size,errors:[...state.errors],groups:state.pack?.groups??0,prepared:!!state.fast};}
@@ -79,11 +83,12 @@ function object(c,o,cam,frame,viewportWidth=1920){
 }
 export function drawBelemGround(c,texture,cam,viewportWidth=1920,bottom=1080){
  const top=826;
+ const step=globalThis.__SWITCH_MODE?3:2;
  // Each scanline samples the same tiled plane in world coordinates.
- for(let y=top;y<bottom;y+=2){const q=(y-top)/(1080-top),scale=1+(y-930)/260,tile=1024*scale;
+ for(let y=top;y<bottom;y+=step){const q=(y-top)/(1080-top),scale=1+(y-930)/260,tile=1024*scale;
   const row=Math.floor(1024*(1-1/(1+q*2)))%1024;
   const offset=((cam*scale+(viewportWidth/2)*(scale-1))%tile+tile)%tile;
-  for(let x=-offset;x<viewportWidth;x+=tile)c.drawImage(texture,0,row,1024,2,x,y,tile,2);
+  for(let x=-offset;x<viewportWidth;x+=tile)c.drawImage(texture,0,row,1024,step,x,y,tile,step);
  }
  const shade=c.createLinearGradient(0,top,0,1080);shade.addColorStop(0,'rgba(27,17,43,.25)');shade.addColorStop(1,'rgba(27,17,43,.12)');c.fillStyle=shade;c.fillRect(0,top,viewportWidth,bottom-top);
  c.fillStyle='#353139';c.fillRect(0,top-2,viewportWidth,3);
@@ -108,10 +113,12 @@ export function drawBelemStage(c,cam,frame=0,warm=false,options={}){
  const pixelCam=Math.round(safeCam);
  // Cache only pixels that will be sampled. Oversized mutable canvases forced
  // full multi-megapixel surface uploads during camera movement.
+ const sc=switchScale();
+ const bgW=Math.ceil(vw*sc),bgH=Math.ceil(1080*sc);
  surface('background',vw,1080);
- if(cache.backgroundCam!==pixelCam||cache.width!==vw){const bg=cache.background.getContext('2d');bg.clearRect(0,0,vw,1080);for(const L of BELEM_LAYERS.slice(0,5))layer(bg,L.id,pixelCam,L.factor,vw);cache.backgroundCam=pixelCam;cache.width=vw;}
+ if(cache.backgroundCam!==pixelCam||cache.width!==vw){const bg=cache.background.getContext('2d');bg.setTransform(sc,0,0,sc,0,0);bg.clearRect(0,0,vw,1080);for(const L of BELEM_LAYERS.slice(0,5))layer(bg,L.id,pixelCam,L.factor,vw);cache.backgroundCam=pixelCam;cache.width=vw;}
  if(view.top<0)drawBelemSkyOverscan(c,image('ceu'),image('ceu').width,1080,view);
- c.drawImage(cache.background,0,0,vw,1080,0,0,vw,1080);
+ c.drawImage(cache.background,0,0,bgW,bgH,0,0,vw,1080);
  if(state.fast){drawPrepared(c,state.fast.back,safeCam,frame,false,warm,vw);layer(c,'feira',safeCam,.78,vw);drawPrepared(c,state.fast.front,safeCam,frame,false,warm,vw);}
  else{
  for(const band of['water','boats'])for(const o of BELEM_OBJECTS)if(o.band===band)object(c,o,safeCam,frame,vw);
@@ -119,12 +126,13 @@ export function drawBelemStage(c,cam,frame=0,warm=false,options={}){
  for(const band of BELEM_BANDS.slice(2))for(const o of BELEM_OBJECTS)if(o.band===band)object(c,o,safeCam,frame,vw);
  }
  const groundHeight=Math.ceil(view.bottom-826);
+ const gW=Math.ceil(vw*sc),gH=Math.ceil(groundHeight*sc);
  surface('ground',vw,groundHeight);
- if(cache.groundCam!==pixelCam||cache.groundWidth!==vw||cache.groundBottom!==view.bottom){const floor=cache.ground.getContext('2d');floor.setTransform(1,0,0,1,0,-826);drawBelemGround(floor,image('calcamento'),pixelCam,vw,view.bottom);cache.groundCam=pixelCam;cache.groundWidth=vw;cache.groundBottom=view.bottom;}
- c.drawImage(cache.ground,0,0,vw,view.bottom-826,0,826,vw,view.bottom-826);
+ if(cache.groundCam!==pixelCam||cache.groundWidth!==vw||cache.groundBottom!==view.bottom){const floor=cache.ground.getContext('2d');floor.setTransform(sc,0,0,sc,0,-826*sc);floor.clearRect(0,826,vw,groundHeight);drawBelemGround(floor,image('calcamento'),pixelCam,vw,view.bottom);cache.groundCam=pixelCam;cache.groundWidth=vw;cache.groundBottom=view.bottom;}
+ c.drawImage(cache.ground,0,0,gW,gH,0,826,vw,view.bottom-826);
  layer(c,'primeiro-plano',safeCam,1.05,vw);
  return true;
 }
 /** Decodifica e prepara as camadas antes da luta (tela de versus), fora de um quadro de jogo. */
-export function warmBelemStage(cam){if(!state.ready)return false;const cv=canvas(1920,1080);return drawBelemStage(cv.getContext('2d'),cam,0);}
+export function warmBelemStage(cam){if(!state.ready)return false;if(globalThis.__SWITCH_MODE)return true;const cv=canvas(1920,1080);return drawBelemStage(cv.getContext('2d'),cam,0);}
 export function drawBelemPresentation(c,id,x,y,w,h){const img=image(id);if(!img)return false;c.drawImage(img,x,y,w,h);return true;}

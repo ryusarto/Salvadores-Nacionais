@@ -31,6 +31,7 @@ export function shadeRyuchi(pixels, width, height) {
 
 // Cache once with the other menu assets. The fighter renderer never uses this palette.
 export function portraitPalette(id, image) {
+  if (globalThis.__SWITCH_MODE) return image;
   if (id !== 'portrait-ryuchi' && id !== 'icon-ryuchi') return image;
   const { width, height } = image;
   const canvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(width, height)

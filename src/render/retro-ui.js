@@ -203,6 +203,7 @@ function pixelateFrom(image, id, cols, rows, kind) {
   g.imageSmoothingEnabled = true;
   g.imageSmoothingQuality = 'high';
   drawFramedImage(g, image, id, 0, 0, cols, rows, false, kind);
+  if (globalThis.__SWITCH_MODE) return cv;
   try {
     const d = g.getImageData(0, 0, cols, rows), q = v => Math.round(v / 51) * 51;
     const ryuchi = id === 'portrait-ryuchi' || id === 'icon-ryuchi';
@@ -228,6 +229,7 @@ function pixelated(id, cols, kind = id.startsWith('icon-') ? 'icon' : 'portrait'
 
 /** Warm the same framed portraits used on demand, one background job at a time. */
 export function prewarmPixelArt(ids) {
+  if (globalThis.__SWITCH_MODE) return Promise.resolve();
   const variants = [...new Set(ids.flatMap(id => id === 'djabo' ? [id, 'djabo-demonio'] : [id]))];
   const jobs = variants.flatMap(id => [
     ['portrait-' + id, 112, 'portrait'], ['icon-' + id, 64, 'icon'], ['portrait-' + id, 96, 'icon'],
@@ -630,7 +632,7 @@ export function goldLogo() {
   g.globalCompositeOperation = 'destination-in';
   g.drawImage(img, 0, 0, w, h);
   g.globalCompositeOperation = 'source-over';
-  try {
+  if (!globalThis.__SWITCH_MODE) try {
     const d = g.getImageData(0, 0, w, h);
     for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 100 ? 255 : 0;
     g.putImageData(d, 0, 0);
@@ -648,7 +650,7 @@ export function fireSwoosh() {
   const arc = (y0, y1, wdt, col) => { g.strokeStyle = col; g.lineWidth = wdt; g.beginPath(); g.moveTo(10, y0); g.quadraticCurveTo(150, y1, 292, y0 - 14); g.stroke(); };
   arc(40, 64, 9, '#e04010'); arc(38, 60, 6, '#ff9020'); arc(36, 56, 3, '#ffe060');
   arc(22, 0, 5, '#e04010'); arc(21, 2, 3, '#ffb030');
-  try {
+  if (!globalThis.__SWITCH_MODE) try {
     const d = g.getImageData(0, 0, 300, 60);
     for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 90 ? 255 : 0;
     g.putImageData(d, 0, 0);
@@ -661,8 +663,10 @@ let bigSN = null;
 /** "S" e "N" gigantes em retícula vermelho-escura no fundo do título. */
 export function backdropSN() {
   if (bigSN) return bigSN;
-  const u = 62, cv = makeCanvas(1920, 640);
+  const scale = globalThis.__SWITCH_MODE ? 0.5 : 1;
+  const u = 62, cv = makeCanvas(Math.round(1920 * scale), Math.round(640 * scale));
   const g = cv.getContext('2d');
+  if (scale !== 1) g.scale(scale, scale);
   const draw = (ch, ox) => {
     for (const [px, py] of glyph(ch).px) {
       for (let dy = 0; dy < 4; dy++) for (let dx = 0; dx < 4; dx++) {

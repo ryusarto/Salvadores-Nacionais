@@ -150,6 +150,7 @@ const pending = new Map(), queue = [];
 const MAX_DECODERS = 2;
 
 export function spriteWorkerAvailable() {
+  if (globalThis.__SWITCH_MODE) return false;
   return !disabled && typeof Worker === 'function' && typeof OffscreenCanvas === 'function'
     && typeof createImageBitmap === 'function' && typeof Blob === 'function' && typeof URL?.createObjectURL === 'function'
     && typeof document !== 'undefined';
