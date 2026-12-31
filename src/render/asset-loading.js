@@ -84,12 +84,13 @@ export function createAssetLoader({maxConcurrent=6,fetchImpl=(...args)=>globalTh
       const failed=()=>finish(problem(url,'image-error','Asset image failed to load or decode',{retryable:true}));
       const cancel=()=>{const error=aborted(url,signal);finish(error);try{image.src='';}catch{}};
       signal.addEventListener('abort',cancel,{once:true});image.crossOrigin='anonymous';
-      // decode() is initiated exactly once. onload alone is the compatibility
-      // path only for browsers/mocks without an explicit decode API.
-      image.onload=()=>{if(typeof image.decode!=='function')ready();};image.onerror=failed;
+      // On Switch (nx.js), Image.onload is the reliable path; decode() can stall on local/data URLs.
+      const useDecode = !globalThis.__SWITCH_MODE && typeof image.decode === 'function';
+      image.onload=()=>{if(!useDecode)ready();};image.onerror=failed;
       if(signal.aborted)cancel();else {
         image.src=url;
-        if(typeof image.decode==='function'&&!settled&&!decodeStarted){decodeStarted=true;try{Promise.resolve(image.decode()).then(ready,failed);}catch{failed();}}
+        if(!useDecode&&image.complete&&(image.naturalWidth>0||image.width>0)){ready();}
+        else if(useDecode&&!settled&&!decodeStarted){decodeStarted=true;try{Promise.resolve(image.decode()).then(ready,failed);}catch{failed();}}
       }
     }),options);
   }

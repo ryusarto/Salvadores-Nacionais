@@ -87,9 +87,13 @@ window.__comicUiStatus=comicUiStatus;
 window.__spriteWorkerStatus=spriteWorkerStatus;
 window.__assetLoadStatus=assetLoadStatus;
 window.__persistentImageStatus=persistentImageStatus;
-const stagePostersReady = loadStagePosters(window.__STAGEPOSTERS || {});
+const stagePostersReady = globalThis.__SWITCH_MODE
+  ? (void loadStagePosters(window.__STAGEPOSTERS || {}).catch(() => {}), Promise.resolve())
+  : loadStagePosters(window.__STAGEPOSTERS || {});
 window.__stagePosterStatus = stagePosterStatus;
-const uiReady=window.__COMIC_UI?loadComicUi(window.__COMIC_UI):Promise.resolve();
+const uiReady = window.__COMIC_UI
+  ? (globalThis.__SWITCH_MODE ? (void loadComicUi(window.__COMIC_UI).catch(() => {}), Promise.resolve()) : loadComicUi(window.__COMIC_UI))
+  : Promise.resolve();
 if(window.__COMIC_UI && !globalThis.__SWITCH_MODE)void comicUiLoaded().then(()=>prewarmPixelArt([...HEROES,...BOSSES].map(ch=>ch.id))).catch(()=>{});
 
 // Sprites embutidos pelo empacotador (production/sprites/final). ?sprites=off força o manequim.
@@ -110,9 +114,11 @@ registerStageArt(window.__STAGEPACKS || {});
 const soundButton=document.getElementById('sound');
 soundButton?.addEventListener('click',()=>{const muted=sfx.toggleMute();soundButton.textContent=muted?'SOM: DESLIGADO':'SOM: LIGADO';soundButton.setAttribute('aria-pressed',String(muted));});
 window.__startupStatus={phase:'loading',errors:[]};
+globalThis.__setSwitchLoadText?.('Registrando personagens e fases...');
 Promise.all(Object.entries(packs).map(([id, sheets]) => {
   return registerSprites(id, sheets, { ...spriteOptions(id, [...HEROES, ...BOSSES]), posters: (window.__SPRITEPOSTERS || {})[id] });
 })).then(()=>Promise.all([uiReady, stagePostersReady])).then(() => {
+  globalThis.__setSwitchLoadText?.('Abrindo Salvadores Nacionais...');
   window.__startupStatus={phase:'ready',errors:[]};
   document.getElementById('loading')?.remove();
   const labHero = q.get('audioLab');
@@ -127,6 +133,7 @@ Promise.all(Object.entries(packs).map(([id, sheets]) => {
   app.run();
 }).catch(error=>{
   window.__startupStatus={phase:'failed',errors:[String(error?.message||error)]};
+  globalThis.__showSwitchError?.(error);
   const loading=document.getElementById('loading');
   if(loading){
     loading.textContent='Não foi possível abrir o jogo. ';

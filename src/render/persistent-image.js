@@ -25,7 +25,7 @@ export function decodePersistentBitmap(blob, options, {timeoutMs=8000,signal}={}
 /** Prefer a persistent off-thread bitmap, retaining bounded HTML-image recovery. */
 export async function loadPersistentImage(url,options,request={}) {
   const settings={priority:'background',...request};
-  if(typeof createImageBitmap==='function'&&typeof fetch==='function'&&typeof document!=='undefined'){
+  if(!globalThis.__SWITCH_MODE&&typeof createImageBitmap==='function'&&typeof fetch==='function'&&typeof document!=='undefined'){
     try{
       const blob=await fetchAssetBlob(url,settings);
       return await decodePersistentBitmap(blob,options,settings);

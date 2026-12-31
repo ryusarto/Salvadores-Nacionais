@@ -221,6 +221,11 @@ globalThis.getComputedStyle = () => ({ getPropertyValue: () => '0px' });
 if (typeof globalThis.addEventListener !== 'function') {
   globalThis.addEventListener = () => {};
   globalThis.removeEventListener = () => {};
+} else {
+  try {
+    globalThis.addEventListener('error', (e) => globalThis.__showSwitchError?.(e?.error || e?.message || e));
+    globalThis.addEventListener('unhandledrejection', (e) => globalThis.__showSwitchError?.(e?.reason || e));
+  } catch {}
 }
 
 function resolveLocalUrl(val) {

@@ -275,8 +275,10 @@ writeFileSync(join(outDir, 'game-bundle.js'), bundleOut.outputFiles[0].text);
 const entryJs =
   `// Entrypoint automatically executed by salvadores-nacionais.nro (nx.js)\n` +
   `import './nxjs-shim.js';\n` +
-  `import './assets-manifest.js';\n` +
   `try {\n` +
+  `  globalThis.__setSwitchLoadText?.('Carregando manifesto de assets...');\n` +
+  `  await import('./assets-manifest.js');\n` +
+  `  globalThis.__setSwitchLoadText?.('Carregando motor do jogo...');\n` +
   `  await import('./game-bundle.js');\n` +
   `} catch (err) {\n` +
   `  if (typeof globalThis.__showSwitchError === 'function') globalThis.__showSwitchError(err);\n` +
