@@ -262,3 +262,62 @@ if (OrigImage) {
     });
   }
 }
+
+// Polyfill unimplemented Web Audio nodes in nx.js (e.g. createDynamicsCompressor, createStereoPanner, createBiquadFilter)
+// using pass-through GainNodes so audio plays cleanly without throwing "Not implemented".
+(function patchWebAudio() {
+  const makeParam = (init = 0) => ({
+    value: init,
+    setValueAtTime(v) { this.value = v; return this; },
+    linearRampToValueAtTime(v) { this.value = v; return this; },
+    exponentialRampToValueAtTime(v) { this.value = v; return this; },
+    setTargetAtTime(v) { this.value = v; return this; },
+    setValueCurveAtTime() { return this; },
+    cancelScheduledValues() { return this; },
+    cancelAndHoldAtTime() { return this; },
+  });
+  const makePassThrough = (ctx) => {
+    let node;
+    try { node = ctx.createGain(); } catch {
+      node = { connect(dest) { return dest; }, disconnect() {} };
+    }
+    const defaults = {
+      threshold: -16, knee: 10, ratio: 4, attack: 0.003, release: 0.09,
+      pan: 0, frequency: 1000, Q: 1, detune: 0, delayTime: 0,
+    };
+    for (const [k, v] of Object.entries(defaults)) {
+      if (!(k in node)) node[k] = makeParam(v);
+    }
+    if (!('type' in node)) node.type = 'lowpass';
+    if (!('curve' in node)) node.curve = null;
+    if (!('oversample' in node)) node.oversample = 'none';
+    return node;
+  };
+  const protos = [
+    globalThis.BaseAudioContext?.prototype,
+    globalThis.AudioContext?.prototype,
+    globalThis.webkitAudioContext?.prototype,
+  ].filter(Boolean);
+  const methods = [
+    'createDynamicsCompressor',
+    'createStereoPanner',
+    'createBiquadFilter',
+    'createWaveShaper',
+    'createDelay',
+    'createConvolver',
+    'createPanner',
+    'createChannelSplitter',
+    'createChannelMerger',
+  ];
+  for (const proto of protos) {
+    for (const m of methods) {
+      const orig = proto[m];
+      proto[m] = function (...args) {
+        if (typeof orig === 'function') {
+          try { return orig.apply(this, args); } catch {}
+        }
+        return makePassThrough(this);
+      };
+    }
+  }
+})();

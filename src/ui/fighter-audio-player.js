@@ -13,13 +13,17 @@ export function warmFighterAudio(a) {
   context = a;
   bus = a.createGain();
   bus.gain.value = effectsGain;
-  const limiter = a.createDynamicsCompressor();
-  limiter.threshold.value = -16;
-  limiter.knee.value = 10;
-  limiter.ratio.value = 4;
-  limiter.attack.value = .003;
-  limiter.release.value = .09;
-  bus.connect(limiter).connect(a.destination);
+  try {
+    const limiter = a.createDynamicsCompressor();
+    limiter.threshold.value = -16;
+    limiter.knee.value = 10;
+    limiter.ratio.value = 4;
+    limiter.attack.value = .003;
+    limiter.release.value = .09;
+    bus.connect(limiter).connect(a.destination);
+  } catch {
+    bus.connect(a.destination);
+  }
   loading = Promise.all(Object.entries(clips).map(async ([id, url]) => {
     try {
       // Build embeds the WAV bytes. Decoding never waits for a request mid-match.
@@ -73,7 +77,8 @@ export function playFighterCue(cue) {
   if (voices.size >= VOICE_LIMIT) stopVoice(voices.values().next().value);
   const source = context.createBufferSource();
   const gain = context.createGain();
-  const pan = context.createStereoPanner?.();
+  let pan = null;
+  try { pan = context.createStereoPanner?.() || null; } catch { pan = null; }
   source.buffer = buffers.get(cue.clip);
   source.playbackRate.value = cue.rate ?? 1;
   gain.gain.value = cue.gain;
