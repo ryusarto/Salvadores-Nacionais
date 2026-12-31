@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spriteWorkerAvailable } from '../../src/render/sprite-worker.js';
 import { portraitPalette } from '../../src/render/portrait-palette.js';
 import { backdropSN, prewarmPixelArt } from '../../src/render/retro-ui.js';
-import { registerSprites, spriteLoadingDiagnostics } from '../../src/render/sprites.js';
+import { registerSprites, spriteLoadingDiagnostics, evictUnusedSprites } from '../../src/render/sprites.js';
 
 test('Switch mode disables Web Workers and CPU portrait readback', async () => {
   const prev = globalThis.__SWITCH_MODE;

@@ -152,14 +152,14 @@ export async function prepareStageObjects(list, assets, images) {
     if (op.type === 'bake') {
       const bw = Math.max(1, Math.ceil(op.box.w * sc)), bh = Math.max(1, Math.ceil(op.box.h * sc));
       const cv = makeCanvas(bw, bh), g = cv.getContext('2d');
-      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = globalThis.__SWITCH_MODE ? 'low' : 'high';
       if (sc !== 1) g.scale(sc, sc);
       for (const i of op.items) { g.globalAlpha = i.alpha; g.drawImage(images.get(i.key), i.sx, i.sy, i.sw, i.sh, i.x - op.box.x, i.y - op.box.y, i.w, i.h); }
       op.cv = cv;
     } else {
       const cw = Math.max(1, Math.ceil(op.w * sc)), ch = Math.max(1, Math.ceil(op.h * sc));
       const cv = makeCanvas(cw * op.frames, ch), g = cv.getContext('2d');
-      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = globalThis.__SWITCH_MODE ? 'low' : 'high';
       for (let f = 0; f < op.frames; f++) g.drawImage(images.get(op.key), op.sx + f * op.cellW, op.sy, op.sw, op.sh, f * cw, 0, cw, ch);
       op.cv = cv; op.cw = cw; op.ch = ch;
     }

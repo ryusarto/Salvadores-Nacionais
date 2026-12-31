@@ -68,7 +68,7 @@ function fit() {
   app.renderResolution=resolution;
   const backingWidth=globalThis.__SWITCH_MODE?(innerWidth||1280):(resolution?.width||1920);
   if(canvas.width!==backingWidth||canvas.height!==Math.round(backingWidth*9/16)){canvas.width=backingWidth;canvas.height=Math.round(backingWidth*9/16);
-    const c=canvas.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';}
+    const c=canvas.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality=globalThis.__SWITCH_MODE?'low':'high';}
   canvas.style.width = `${Math.floor(1920 * r)}px`;
   canvas.style.height = `${Math.floor(1080 * r)}px`;
 }

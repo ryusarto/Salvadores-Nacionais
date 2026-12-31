@@ -271,8 +271,18 @@ const manifestJs =
 writeFileSync(join(outDir, 'assets-manifest.js'), manifestJs);
 writeFileSync(join(outDir, 'game-bundle.js'), bundleOut.outputFiles[0].text);
 
-// Entry point principal do nx.js: carrega shim -> manifest -> bundle
-const entryJs = `import './nxjs-shim.js';\nimport './assets-manifest.js';\nimport './game-bundle.js';\n`;
+// Entrypoint executado automaticamente por salvadores-nacionais.nro (nx.js)
+const entryJs =
+  `// Entrypoint automatically executed by salvadores-nacionais.nro (nx.js)\n` +
+  `import './nxjs-shim.js';\n` +
+  `import './assets-manifest.js';\n` +
+  `try {\n` +
+  `  await import('./game-bundle.js');\n` +
+  `} catch (err) {\n` +
+  `  if (typeof globalThis.__showSwitchError === 'function') globalThis.__showSwitchError(err);\n` +
+  `  else console.error('[SN-Switch] Fatal startup error:', err);\n` +
+  `}\n`;
+writeFileSync(join(outDir, 'salvadores-nacionais.js'), entryJs);
 writeFileSync(join(outDir, 'main.js'), entryJs);
 
 const mb = (n) => `${(n / (1024 * 1024)).toFixed(1)} MB`;

@@ -451,12 +451,24 @@ export function drawEntities(c, st) {
       }
     } else {
       c.fillStyle = e.color;
-      c.shadowColor = e.color;
-      c.shadowBlur = 24;
-      c.beginPath();
-      c.ellipse(x, y, e.w / 2, e.h / 2, 0, 0, Math.PI * 2);
-      c.fill();
-      c.shadowBlur = 0;
+      if (globalThis.__SWITCH_MODE) {
+        c.save();
+        c.globalAlpha = 0.28;
+        c.beginPath();
+        c.ellipse(x, y, e.w / 2 + 14, e.h / 2 + 14, 0, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+        c.beginPath();
+        c.ellipse(x, y, e.w / 2, e.h / 2, 0, 0, Math.PI * 2);
+        c.fill();
+      } else {
+        c.shadowColor = e.color;
+        c.shadowBlur = 24;
+        c.beginPath();
+        c.ellipse(x, y, e.w / 2, e.h / 2, 0, 0, Math.PI * 2);
+        c.fill();
+        c.shadowBlur = 0;
+      }
       c.stroke();
     }
     c.restore();

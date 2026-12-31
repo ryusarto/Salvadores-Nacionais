@@ -8,6 +8,7 @@ try { globalThis.Worker = undefined; } catch {}
 const screenCanvas = globalThis.screen;
 const screenCtx = screenCanvas.getContext('2d');
 screenCtx.imageSmoothingEnabled = true;
+screenCtx.imageSmoothingQuality = 'low';
 
 // Usa o proprio screenCanvas 1280x720 do Switch (ZERO OffscreenCanvas 1080p, 2.25x mais leve)
 screenCanvas.id = 'game';

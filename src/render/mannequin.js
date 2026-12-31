@@ -335,6 +335,17 @@ function whip(c, J, f, kind = 'whip') {
 let glowLayer = null;
 /** Desenha `draw` numa camada do tamanho do lutador e aplica o brilho uma vez só. */
 function withGlow(c, f, tint, draw) {
+  if (globalThis.__SWITCH_MODE) {
+    // Zero-blur armor/stun aura on Switch: avoids OffscreenCanvas + 34px Gaussian blur per frame.
+    c.save();
+    c.globalAlpha = 0.35;
+    c.fillStyle = tint;
+    c.beginPath();
+    c.ellipse(0, -10, 95, 22, 0, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+    return draw(c);
+  }
   // O contexto já está na origem do lutador (pé no chão): a área é local.
   const m = c.getTransform();
   const left = -560, top = -980, right = 560, bottom = 120;
@@ -448,7 +459,7 @@ export function drawFighter(c, f, frame, options = {}) {
   // Brilho de armadura/atordoamento: um único desfoque sobre o corpo inteiro. Com
   // shadowBlur direto, cada membro do boneco ganhava o próprio desfoque (~30 por quadro).
   c.save();
-  if (options.lighting && 'filter' in c) c.filter = options.lighting.filter;
+  if (!globalThis.__SWITCH_MODE && options.lighting && 'filter' in c) c.filter = options.lighting.filter;
   const compression = bodyCompression(f);
   c.scale(compression.x, compression.y);
   const sprite = tint ? withGlow(c, f, tint, drawBody) : drawBody(c);

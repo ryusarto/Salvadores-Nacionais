@@ -3,6 +3,16 @@ import{COMIC as P,comicIcon,comicPanel,comicText}from'./comic-ui.js';
 import {portraitId} from './portrait-framing.js';
 import {COMPACT_RESOURCE_OFFSET,mechanicHudLayout} from './hud-layout.js';
 const W=SYS.VIEW_W,clamp=v=>Math.max(0,Math.min(1,v));
+const hudGradCache=new WeakMap();
+function hudGradients(c){
+ let g=hudGradCache.get(c);
+ if(g)return g;
+ const hpOk=c.createLinearGradient(163,0,844,0);hpOk.addColorStop(0,'#b6e446');hpOk.addColorStop(1,'#f6e74d');
+ const hpLow=c.createLinearGradient(163,0,844,0);hpLow.addColorStop(0,'#ff944b');hpLow.addColorStop(1,P.red);
+ const spOk=c.createLinearGradient(118,0,719,0);spOk.addColorStop(0,'#d7ee51');spOk.addColorStop(1,'#7bd46b');
+ const spMax=c.createLinearGradient(118,0,719,0);spMax.addColorStop(0,'#d7ee51');spMax.addColorStop(1,P.yellow);
+ g={hpOk,hpLow,spOk,spMax};hudGradCache.set(c,g);return g;
+}
 export function createHud(){return{lag:[1,1],lastFrame:null,combo:[{n:0,t:0,dmg:0},{n:0,t:0,dmg:0}]};}
 export function hudValues(f){const meter=Math.max(0,Math.min(SYS.SUPER.max,f.super));return{hp:clamp(f.hp/f.maxHp),super:meter/SYS.SUPER.max,stocks:Math.floor(meter/SYS.SUPER.stock),ginga:Array.from({length:6},(_,k)=>clamp((f.ginga-k*SYS.GINGA.pip)/SYS.GINGA.pip))};}
 export function updateHud(st,hud){
@@ -22,7 +32,8 @@ function geometry(c,st,hud,i,v,resourceOffset){
  const f=st.f[i];c.save();if(i){c.translate(W,0);c.scale(-1,1);}
  comicPanel(c,22,23,848,126,P.ink,22,0);comicPanel(c,151,60,711,43,P.cyan,12,0);comicPanel(c,160,66,690,31,'#302b32',9,0);
  clippedBar(c,163,69,681,25,hud.lag[i],P.red);
- const gradient=c.createLinearGradient(163,0,844,0);gradient.addColorStop(0,v.hp<.25?'#ff944b':'#b6e446');gradient.addColorStop(1,v.hp<.25?P.red:'#f6e74d');
+ const grads=hudGradients(c);
+ const gradient=v.hp<.25?grads.hpLow:grads.hpOk;
  clippedBar(c,163,69,681,25,v.hp,gradient);c.fillStyle='#fff8';c.fillRect(174,71,Math.max(0,663*v.hp-8),3);
  c.fillStyle=P.red;c.fillRect(162,105,78,3);
  for(let k=0;k<6;k++){comicPanel(c,260+k*66,112,58,12,'#39343b',3,0);clippedBar(c,260+k*66,112,58,12,v.ginga[k],f.burnout?'#8e8b91':P.cyan);}
@@ -30,7 +41,7 @@ function geometry(c,st,hud,i,v,resourceOffset){
  for(let k=0;k<SYS.ROUNDS_TO_WIN;k++)star(c,800-k*34,123,12,k<f.rounds?P.yellow:'#534953');
  c.translate(0,resourceOffset);
  comicPanel(c,24,981,735,66,P.ink,22,0);comicPanel(c,118,1000,601,29,'#39343b',10,0);
- const superGradient=c.createLinearGradient(118,0,719,0);superGradient.addColorStop(0,'#d7ee51');superGradient.addColorStop(1,v.stocks===3?P.yellow:'#7bd46b');
+ const superGradient=v.stocks===3?grads.spMax:grads.spOk;
  clippedBar(c,118,1000,601,29,v.super,superGradient);
  for(let k=1;k<3;k++){c.fillStyle=P.ink;c.fillRect(118+k*601/3-2,1000,4,29);}
  c.fillStyle=P.red;c.fillRect(128,1034,575,4);

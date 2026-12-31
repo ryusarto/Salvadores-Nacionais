@@ -60,6 +60,17 @@ function releaseDecoded(s) {
   s.framePalettes = null;
 }
 
+/** Libera da VRAM todas as tiras decodificadas de personagens fora de `keepIds`. */
+export function evictUnusedSprites(keepIds = []) {
+  const keep = new Set(keepIds);
+  for (const [packId, set] of Object.entries(REG)) {
+    if (keep.has(packId)) continue;
+    for (const s of Object.values(set)) {
+      if (s.cv || s.cvAlt) releaseDecoded(s);
+    }
+  }
+}
+
 function setDecoded(s, cv, w, h) {
   s.used=++access; // completion order, not request order, determines cache recency
   s.cv = cv;
@@ -712,12 +723,18 @@ export function drawSprite(c, f, frame, presentation) {
   if (s.name === 'recuo' && f.state === 'backdash') c.translate(0, retreatOffset(s.id, i, size));
   const sourceCell = pick.poster ? s.posterSize || s.size : s.size;
   if (globalThis.__SWITCH_MODE && f.alt) {
-    // GPU-only mirror distinction on Switch: zero CPU getImageData and zero duplicate 28MB atlas.
+    // Zero-blur GPU mirror marker on Switch: avoids per-frame Gaussian blur and duplicate 28MB atlas.
     c.save();
-    c.shadowColor = 'rgba(70, 200, 255, 0.9)';
-    c.shadowBlur = 10;
-    c.drawImage(source, denseAlt ? 0 : i * sourceCell, 0, sourceCell, sourceCell, -size * FOOT.x, -size * FOOT.y, size, size);
+    c.globalAlpha = 0.42;
+    c.fillStyle = '#46c8ff';
+    c.beginPath();
+    c.ellipse(0, -6, 86, 18, 0, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = '#d8f6ff';
+    c.lineWidth = 4;
+    c.stroke();
     c.restore();
+    c.drawImage(source, denseAlt ? 0 : i * sourceCell, 0, sourceCell, sourceCell, -size * FOOT.x, -size * FOOT.y, size, size);
   } else {
     c.drawImage(source, denseAlt ? 0 : i * sourceCell, 0, sourceCell, sourceCell, -size * FOOT.x, -size * FOOT.y, size, size);
   }

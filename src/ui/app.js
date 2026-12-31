@@ -24,7 +24,7 @@ import { HEROES, BOSSES, ALL } from '../data/characters/index.js';
 import { createMatch, step, resetTraining, BAN_LABEL } from '../core/match.js';
 import { createBrain, aiInput } from '../core/ai.js';
 import { EMPTY_INPUT } from '../core/input.js';
-import { drawEffect, prepareSprites, prepareAlternatePreviews, spritePacksFor, hasSprites, spriteSetId, warmSprites, fighterSpriteReadiness } from '../render/sprites.js';
+import { drawEffect, prepareSprites, prepareAlternatePreviews, spritePacksFor, hasSprites, spriteSetId, warmSprites, fighterSpriteReadiness, evictUnusedSprites } from '../render/sprites.js';
 import { laranjaoClone, drawLaranjaoStatus, drawLaranjaoHeadline, drawLaranjaoBanish } from '../render/laranjao-art.js';
 import { drawFighter, drawBoxes } from '../render/mannequin.js';
 import { drawLivePhone, drawBanStamp, drawAnkleZone, drawFired, drawWings } from '../render/boss-art.js';
@@ -96,7 +96,7 @@ const ALL_KEY_LABEL = {
 /** Cria o jogo sobre um canvas. Retorna o objeto do app (útil para testes). */
 export function createApp(canvas, devices, opts = {}) {
   const c = canvas.getContext('2d');
-  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality=globalThis.__SWITCH_MODE?'low':'high';
   const syncMenu = createMenuAccess(canvas);
   const preferences = loadPreferences();
   const progress = loadProgress(), foes = rivalRoster();
@@ -181,6 +181,7 @@ export function createApp(canvas, devices, opts = {}) {
     app.vsLoad = { phase: 'loading', degraded: false, errors: [] };
     app.screen = 'vs';
     const ids = [HEROES[app.hero], app.foe].flatMap(spritePacksFor);
+    if (globalThis.__SWITCH_MODE) evictUnusedSprites(ids);
     const mirrored=HEROES[app.hero]?.id===app.foe?.id;
     let paletteReady=!mirrored;
     const token = app.vsToken = (app.vsToken || 0) + 1;
