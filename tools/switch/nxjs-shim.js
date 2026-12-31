@@ -38,7 +38,7 @@ globalThis.__setSwitchLoadText = (sub) => {
     screenCtx.fillStyle = '#f5c518';
     screenCtx.font = 'bold 42px sans-serif';
     screenCtx.textAlign = 'center';
-    screenCtx.fillText('SALVADORES NACIONAIS', sw / 2, sh / 2 - 24);
+    screenCtx.fillText('SALVADORES NACIONAIS v1.1', sw / 2, sh / 2 - 24);
     screenCtx.fillStyle = '#cbd5e1';
     screenCtx.font = '22px sans-serif';
     screenCtx.fillText(String(sub || 'Carregando...'), sw / 2, sh / 2 + 28);
@@ -67,7 +67,7 @@ globalThis.__showSwitchError = (err) => {
   } catch {}
 };
 
-globalThis.__setSwitchLoadText('Inicializando motor 720p...');
+globalThis.__setSwitchLoadText('v1.1 — Inicializando motor 720p...');
 
 try {
   Object.defineProperty(screenCanvas, 'orientation', {
