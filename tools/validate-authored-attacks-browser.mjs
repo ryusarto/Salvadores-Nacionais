@@ -64,7 +64,7 @@ export function moveFamily(id, key, move = ALL[id].moves[key]) {
 }
 
 export function attackCatalog() {
-  return ATTACK_HEROES.flatMap(id => Object.entries(ALL[id].moves).filter(([key]) => key !== '5L').flatMap(([key, base]) =>
+  return ATTACK_HEROES.flatMap(id => Object.entries(ALL[id].moves).filter(([key, m]) => key !== '5L' && !m.art).flatMap(([key, base]) =>
     [false, ...(base.turbo ? [true] : [])].flatMap(turbo => [1, -1].map(face => {
       const move = turbo ? base.turbo : base, direction = face > 0 ? 'right' : 'left', action = 'golpe-' + key + (turbo ? '-turbo' : '');
       return { id, key, action, face, direction, turbo, family: moveFamily(id, key, move), duration: move.total,

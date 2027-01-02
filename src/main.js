@@ -41,12 +41,12 @@ function fit() {
   const portrait = app.touchUI && innerHeight > innerWidth && app.screen === 'fight';
   const landscape = app.touchUI && innerWidth >= innerHeight && app.screen === 'fight';
   const insets = app.touchUI ? touchSafeInsets() : {};
-  const key = `${innerWidth}|${innerHeight}|${portrait}|${landscape}|${app.screen}|${app.touchUI}|${app.renderScale || 1}|${devicePixelRatio || 1}|${app.preferences.leftHanded}|${app.preferences.largeButtons}|${JSON.stringify(insets)}`;
+  const key = `${innerWidth}|${innerHeight}|${portrait}|${landscape}|${app.screen}|${app.touchUI}|${app.renderScale || 1}|${devicePixelRatio || 1}|${app.preferences.leftHanded}|${app.preferences.largeButtons}|${app.preferences.wideArena}|${JSON.stringify(insets)}`;
   if (key === fitKey) return; fitKey = key;
   app.mobilePortrait = portrait;
   app.touchLandscape = landscape;
   app.touchLandscapeLayout = landscape ? landscapeTouchLayout(innerWidth,innerHeight,
-    {leftHanded:app.preferences.leftHanded,largeButtons:app.preferences.largeButtons,insets}) : null;
+    {leftHanded:app.preferences.leftHanded,largeButtons:app.preferences.largeButtons,wide:app.preferences.wideArena,insets}) : null;
   if (landscape) {
     const arena=app.touchLandscapeLayout.arena;
     const resolution=mobileBackingSize(arena.width,arena.height,{dpr:devicePixelRatio,scale:app.renderScale});

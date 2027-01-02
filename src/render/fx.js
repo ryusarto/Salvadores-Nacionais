@@ -9,6 +9,7 @@ import { SYS } from '../data/system.js';
 import { beginDjaboTransform } from './djabo-timing.js';
 import { djaboEventArt, drawDjaboEntity, drawDjaboParticle } from './djabo-art.js';
 import { text, burst, slab } from './draw.js';
+import { impactStyle, drawImpact, drawSuperEntrance } from './impact-fx.js';
 import { drawSpriteEffect, hasSpriteStrip, drawEffect } from './sprites.js';
 import { drawChapuhEntity } from './chapuh-art.js';
 import { drawMajisEntity } from './majis-art.js';
@@ -119,11 +120,10 @@ export function fxEvents(fx, st) {
     switch (e.t) {
       case 'hit': {
         const r = POWER[e.power] || 50;
-        if (!illustratedImpact && !['ryuchi','zanata'].includes(actor?.ch.id)) fx.parts.push({ k: 'spark', x: e.x, y: sy, r: e.super ? 130 : r, t: 0, dur: 14, color: e.super ? '#fff' : e.power === 'L' ? '#ffe98a' : '#ffb13d', rot: Math.random() * 3 });
-        fx.shake = Math.max(fx.shake, e.super ? 22 : r / 5);
+        if (!illustratedImpact && !['ryuchi','zanata'].includes(actor?.ch.id)) fx.parts.push({ k: 'impact', ...impactStyle(actor?.ch.id, e), x: e.x, y: sy, t: 0, rot: Math.random() * 3 });
+        fx.shake = Math.max(fx.shake, e.super ? 22 : ({ L: 4, M: 8, H: 17, S: 15 })[e.power] ?? r / 5);
         if (e.ctr) pop(fx, e.ctr === 'punish' ? 'PUNIÇÃO!' : 'CONTRA!', e.x, sy - 120, '#ff5a4a', 50);
         else if (e.power !== 'L' && e.power !== 'M' && !e.super) pop(fx, WORDS[fx.n++ % WORDS.length], e.x + 40, sy - 90, '#ffe14a', 58, 30);
-        if (!illustratedImpact && !['ryuchi','zanata'].includes(actor?.ch.id)) for (let i = 0; i < 5; i++) fx.parts.push({ k: 'line', x: e.x, y: sy, a: Math.random() * 6.28, r: r, t: 0, dur: 12 });
         break;
       }
       case 'block': if (!['ryuchi','zanata'].includes(actor?.ch.id)) fx.parts.push({ k: 'ring', x: e.x, y: sy, r: 46, t: 0, dur: 12, color: '#bfe6ff' }); fx.shake = Math.max(fx.shake, 3); break;
@@ -172,7 +172,7 @@ export function fxEvents(fx, st) {
         }
         break;
       case 'splash': dust(fx, e.x, 4, 0.6); break;
-      case 'super': fx.dark = st.freeze + 14; fx.banner = { name: e.name, side: e.side, level: e.level, t: 0, dur: st.freeze + 30 }; break;
+      case 'super': fx.dark = st.freeze + 14; fx.banner = { name: e.name, side: e.side, level: e.level, ch: actor?.ch, freeze: st.freeze, t: 0, dur: st.freeze + (e.level === 3 ? 12 : 30) }; break;
       case 'ko': fx.big = { str: 'K.O.', t: 0, dur: 130, color: '#ff2f2f' }; fx.flash = 1; fx.shake = 26; break;
       case 'timeup': fx.big = { str: 'TEMPO!', t: 0, dur: 120, color: '#ffe14a' }; break;
       case 'fight': fx.big = { str: 'LUTEM!', t: 0, dur: 42, color: '#ff2f2f', y: .27, size: 165 }; break;
@@ -476,7 +476,7 @@ export function drawEntities(c, st) {
 }
 
 /** Efeitos na frente dos lutadores (mundo). */
-export function fxDrawFront(c, fx, st) {
+export function fxDrawFront(c, fx, st, { largeText = false } = {}) {
   for (const p of fx.parts) {
     resolveNativeMuzzle(p, st);
     if (p.k === 'djabo') { if (!p.back) drawDjaboParticle(c, p, st); continue; }
@@ -524,6 +524,7 @@ export function fxDrawFront(c, fx, st) {
     }
     c.globalAlpha = 1 - t * t;
     if (p.k === 'sprite') drawSpriteEffect(c, p.id, p.name, t, p.x, p.y, p.r);
+    else if (p.k === 'impact') drawImpact(c, p, t);
     else if (p.k === 'spark') burst(c, p.x, p.y, p.r * (0.6 + t * 0.9), 8, p.color, 0.42, p.rot);
     else if (p.k === 'ring') {
       c.strokeStyle = p.color;
@@ -590,7 +591,7 @@ export function fxDrawFront(c, fx, st) {
     c.save();
     c.translate(p.x, p.y - t * 30);
     c.rotate(-0.1);
-    text(c, p.str, 0, 0, p.size * s, p.color);
+    text(c, p.str, 0, 0, p.size * s * (largeText ? 1.3 : 1), p.color);
     c.restore();
   }
   c.globalAlpha = 1;
@@ -620,7 +621,8 @@ export function fxDrawScreen(c, fx, when, options = {}) {
     c.fillStyle = `rgba(255,255,255,${fx.flash})`;
     c.fillRect(0, 0, W, H);
   }
-  if (fx.banner) {
+  if (fx.banner?.level === 3 && fx.banner.ch) drawSuperEntrance(c, fx.banner, W, H, options.still);
+  else if (fx.banner) {
     const b = fx.banner;
     const t = Math.min(1, b.t / 8);
     const x = b.side === 0 ? -900 + 960 * t : W + 60 - 960 * t;

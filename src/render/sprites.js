@@ -5,7 +5,7 @@ import { HERO_ART_ACTIONS } from '../data/hero-art-actions.js';
 import { FIGHTER_EXCLUSIVE_ART } from '../data/fighter-exclusive-art.js';
 import { authoredActionPacks, authoredActionView, authoredCrouchHoldView, createAuthoredActionSelector } from './authored-actions.js';
 import { ALTERNATE_PALETTES } from '../data/alternate-palettes.js';
-import { animFor, CELL, FOOT } from './anim.js';
+import { borrowedArtView, animFor, CELL, FOOT } from './anim.js';
 import { characterSpriteBases } from './sprite-pack-ids.js';
 import { spriteProgress } from './sprite-timing.js';
 import { paiAnimation } from './pai-fujao-timing.js';
@@ -622,6 +622,37 @@ function pickStrip(set, a, f) {
 }
 
 /**
+ * Contorno por trás do corpo. A silhueta é uma cópia pequena e pintada do quadro,
+ * guardada por pose: desenhar o contorno custa quatro cópias, sem filtro nem desfoque.
+ */
+const OUTLINE_CELL = 256, OUTLINE_MAX = 48;
+let outline = null;
+const silhouettes = new Map(), sourceIds = new WeakMap();
+let sourceSerial = 0;
+export function setSpriteOutline(value) { outline = value; }
+function silhouette(source, i, cell, color) {
+  if (!sourceIds.has(source)) sourceIds.set(source, ++sourceSerial);
+  const key = `${sourceIds.get(source)}|${i}|${color}`;
+  let cv = silhouettes.get(key);
+  if (cv) { silhouettes.delete(key); silhouettes.set(key, cv); return cv; }
+  if (silhouettes.size >= OUTLINE_MAX) { const [old, reused] = silhouettes.entries().next().value; silhouettes.delete(old); cv = reused; }
+  else { cv = document.createElement('canvas'); cv.width = cv.height = OUTLINE_CELL; }
+  const g = cv.getContext('2d');
+  g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, OUTLINE_CELL, OUTLINE_CELL);
+  g.drawImage(source, i * cell, 0, cell, cell, 0, 0, OUTLINE_CELL, OUTLINE_CELL);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = color; g.fillRect(0, 0, OUTLINE_CELL, OUTLINE_CELL);
+  silhouettes.set(key, cv);
+  return cv;
+}
+function drawOutline(c, source, i, cell, x, y, size) {
+  if (typeof document === 'undefined' || globalThis.__SWITCH_MODE) return;
+  const cv = silhouette(source, i, cell, outline.color), d = outline.width;
+  for (const [dx, dy] of [[-d, 0], [d, 0], [0, -d], [0, d]]) c.drawImage(cv, x + dx, y + dy, size, size);
+}
+
+/**
  * Desenha o lutador com sprite, se o personagem tiver tiras registradas.
  * O contexto deve estar na origem do lutador (pés), já espelhado pelo lado.
  * @returns {boolean} true se desenhou
@@ -649,6 +680,7 @@ export function getSpriteAttachment(f, name, expectedAction) {
 }
 
 export function drawSprite(c, f, frame, presentation) {
+  f = borrowedArtView(f);
   if (!presentation) f = evadeView(f);
   if (!presentation && f.ch.spritePushSteps) f = pushedWalkView(f);
   const callerFace=f.face;
@@ -780,6 +812,7 @@ export function drawSprite(c, f, frame, presentation) {
     c.restore();
     c.drawImage(source, denseAlt ? 0 : i * sourceCell, 0, sourceCell, sourceCell, -size * FOOT.x, -size * FOOT.y, size, size);
   } else {
+    if (outline) drawOutline(c, source, denseAlt ? 0 : i, sourceCell, -size * FOOT.x, -size * FOOT.y, size);
     c.drawImage(source, denseAlt ? 0 : i * sourceCell, 0, sourceCell, sourceCell, -size * FOOT.x, -size * FOOT.y, size, size);
   }
   if(f.alt){if(pick.poster)PREVIEW_VISIBLE[s.id]=s;else delete PREVIEW_VISIBLE[s.id];}

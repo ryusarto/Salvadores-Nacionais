@@ -1,11 +1,11 @@
 import { drawPaintSpeech } from '../render/paint-speech.js';
 import { fightCameraView } from '../render/fight-camera.js';
-import { arenaLighting } from '../render/scene-presentation.js';
+import { arenaLighting, drawArenaVeil, fighterOutline } from '../render/scene-presentation.js';
 import { throwPresentation } from '../render/throw-presentation.js';
 import { drawStageBackdrop } from '../render/stage-posters.js';
 import { stagePosterStatus } from '../render/stage-posters.js';
 import { createMatchLoading } from './match-loading.js';
-import { assetsCompleted } from '../render/asset-loading.js';
+import { assetsCompleted, assetsPending } from '../render/asset-loading.js';
 import { encounterStage, STAGES, stageName, canChooseStage } from '../data/stages.js';
 import { stageCard, stageConfirm, STAGE_COLUMNS } from './stage-select.js';
 import { createStageRoll, advanceStageRoll } from './stage-roulette.js';
@@ -37,24 +37,27 @@ import { PAI } from '../data/characters/pai-fujao.js';
 import { createFx, fxEvents, fxUpdate, fxDrawBack, fxDrawFront, fxDrawScreen, drawEntities } from '../render/fx.js';
 import { createHud, drawHud } from '../render/hud.js';
 import { text, slab, halftone } from '../render/draw.js';
-import { readInput, takePressed, pollPad, clearCombatInput, glyphs, rumble, remapPad, resetPad, PS_NAMES, readInputFrom, takePressedFrom, clearPressed, rumbleOn, padLabel } from './devices.js';
+import { readInput, takePressed, pollPad, clearCombatInput, glyphs, rumble, remapPad, resetPad, remapKey, resetKeys, setKeyboardSplit, PS_NAMES, readInputFrom, takePressedFrom, clearPressed, rumbleOn, padLabel } from './devices.js';
 import { COMBOS } from '../data/combos.js';
 import { createTracker, trackCombo, createRunner, runnerInput, runnerDone, stepLabel } from '../core/combos.js';
-import { audioEvents, audioVolume, adjustAudioVolume, sfx, setMenuAudioActive, setStageAudioActive, selectStageAudio, warmAudio, selectSoundtrack, setSoundtrackActive, unlockAudio } from './audio.js';
+import { audioEvents, audioVolume, adjustAudioVolume, sfx, setMenuAudioActive, setStageAudioActive, selectStageAudio, warmAudio, selectSoundtrack, setSoundtrackActive, soundtrackStatus, unlockAudio } from './audio.js';
 import { banterEvents } from './banter.js';
-import {drawComicScreen,drawComicPause,FOE_COLS} from './comic-screens.js';
+import {drawComicScreen,vsTips,drawComicPause,FOE_COLS} from './comic-screens.js';
 import {comicBackground} from '../render/comic-ui.js';
 import { AUDIO_CHANNELS } from './audio-settings.js';
-import { titleItem, optionItem, heroCards, moveHero, foeCards, chapterBox } from './retro-screens.js';
+import { loadRecords, recordFight, recordRows, drawRecords, unlocked, ACHIEVEMENTS, hasPrizeColor } from './records.js';
+import { createSurvival, survivalDifficulty, nextSurvivalFight, surviveFight } from './survival.js';
+import { drawCredits, creditTracks, createNowPlaying } from './credits.js';
+import { titleItem, optionItem, OPTION_ROWS, heroCards, moveHero, foeCards, chapterBox } from './retro-screens.js';
 import { RETRO as R, ptext, ptextWidth, pwrap, pixelBox, navyBackground, headerBar } from '../render/retro-ui.js';
-import { createRun, createRunAt, moveChapter, nextChapter, currentFight, fightLevel, winFight, continueFight, openingPages, closingPages, talkLines, loadProgress, saveCleared, saveCheckpoint, resumeRun, readSeenScenes, saveSeenScene, sceneKey, STORY_SCENE_LABELS, chapterCompletionMessage } from './story.js';
+import { createRun, createRunAt, moveChapter, nextChapter, currentFight, fightLevel, winFight, openSecretFight, continueFight, openingPages, closingPages, talkLines, loadProgress, saveCleared, saveCheckpoint, resumeRun, readSeenScenes, saveSeenScene, sceneKey, STORY_SCENE_LABELS, chapterCompletionMessage } from './story.js';
 
 const W = SYS.VIEW_W;
 const H = SYS.VIEW_H;
-const MENU = [['story', 'MODO HISTÓRIA'], ['tutorial', 'APRENDER A LUTAR'], ['versus', 'VS'], ['training', 'TREINO'], ['settings', 'OPÇÕES']];
+const MENU = [['story', 'MODO HISTÓRIA'], ['tutorial', 'APRENDER A LUTAR'], ['versus', 'VS'], ['survival', 'SOBREVIVÊNCIA'], ['training', 'TREINO'], ['settings', 'OPÇÕES']];
 // Dentro de OPÇÕES: dificuldade, acessibilidade e o que saiu do menu principal.
-const OPTIONS = [['diff', 'DIFICULDADE'], ['reducedEffects', 'REDUZIR TREMOR E CLARÕES'], ['leftHanded', 'CONTROLES PARA CANHOTOS'], ['largeButtons', 'BOTÕES MAIORES'], ['controls', 'CONTROLES'], ['audio', 'SOM'], ['gallery', 'FINAIS E CENAS']];
-const menuMusicScreens = new Set(['title', 'settings', 'audioSettings', 'controls', 'select', 'select2', 'selectFoe', 'selectStage', 'gallery', 'sceneGallery']);
+const OPTIONS = [['diff', 'DIFICULDADE'], ['reducedEffects', 'REDUZIR TREMOR E CLARÕES'], ['leftHanded', 'CONTROLES PARA CANHOTOS'], ['largeButtons', 'BOTÕES MAIORES'], ['highContrast', 'DESTACAR LUTADORES (DALTÔNICOS)'], ['largeText', 'TEXTO MAIOR NA LUTA'], ['wideArena', 'ARENA INTEIRA NO CELULAR'], ['controls', 'CONTROLES'], ['audio', 'SOM'], ['gallery', 'FINAIS E CENAS'], ['records', 'RECORDES'], ['credits', 'CRÉDITOS']];
+const menuMusicScreens = new Set(['title', 'settings', 'audioSettings', 'controls', 'select', 'select2', 'selectFoe', 'selectStage', 'gallery', 'sceneGallery', 'credits', 'records']);
 const audioOptionIndex = OPTIONS.findIndex(([id]) => id === 'audio');
 const audioRow = i => ({ x: 360, y: 300 + i * 120, w: 1200, h: 98 });
 const comboCard = i => ({ y: 144 + i * 169, h: 157 });
@@ -62,8 +65,10 @@ const STORY_SCENES = Object.keys(STORY_SCENE_LABELS);
 const DEFAULT_DIFF = 1; // MÉDIO
 const loadDiff = () => {
   try {
-    const n = +localStorage.getItem('sn-dificuldade');
-    const raw = localStorage.getItem('sn-dificuldade');
+    // Antes havia três níveis: o antigo DIFÍCIL (2) agora é o último da lista.
+    const old = localStorage.getItem('sn-dificuldade');
+    const raw = localStorage.getItem('sn-dificuldade-4') ?? (old === '2' ? '3' : old);
+    const n = +raw;
     return raw !== null && Number.isInteger(n) && n >= 0 && n < SYS.DIFFICULTY.length ? n : DEFAULT_DIFF;
   } catch {
     return DEFAULT_DIFF;
@@ -109,7 +114,7 @@ export function createApp(canvas, devices, opts = {}) {
     cam: (SYS.STAGE_W - W) / 2, frame: 0, paused: false, pcur: 0, sub: null, ccur: 0, kcur: 0, remap: 0, trial: null, demo: null, demoT: 0, inputLog: [], lastIn: null,
     boxes: !!opts.boxes, dummy: 0, level: SYS.DIFFICULTY[loadDiff()].level, diff: loadDiff(), stats: null, overT: 0, vsT: 0,
     autoplay: opts.autoplay || null,
-    slots: [null, null], ready: [false, false], hero2: 1, p1src: 'kb',
+    slots: [null, null], ready: [false, false], hero2: 1, p1src: 'kb', heroColors: {}, survival: createSurvival(),
   };
 
   app.playtest = createPlaytestRecorder({ getRules: () => ({ system: SYS, characters: [...HEROES, ...BOSSES].map(ch => ({ id: ch.id, hpScale: ch.hpScale, walkF: ch.walkF, walkB: ch.walkB, moves: ch.moves })) }) });
@@ -147,20 +152,24 @@ export function createApp(canvas, devices, opts = {}) {
     app.vsLoading?.cancel();
     clearCombatInput(devices);
     const hero = HEROES[app.hero];
-    const D = SYS.DIFFICULTY[app.diff];
+    const D = app.mode === 'survival' ? survivalDifficulty(app.survival.wins) : SYS.DIFFICULTY[app.diff];
     app.level = app.mode === 'story' && app.story ? fightLevel(app.story, D.level) : D.level;
     const fair = ['training', 'tutorial', 'vs2'].includes(app.mode);
     if (app.mode === 'vs2') app.foe = HEROES[app.hero2];
     const matchSeed = (Date.now() & 0xffff) + 1;
-    app.st = createMatch({ chars: [hero, app.foe], seed: matchSeed, training: ['training', 'tutorial'].includes(app.mode), dmgMul: fair ? [1, 1] : app.foe?.boss ? D.bossDmg : D.dmg });
+    app.st = createMatch({ chars: [hero, app.foe], seed: matchSeed, training: ['training', 'tutorial'].includes(app.mode), roundsToWin: app.mode === 'survival' ? 1 : undefined, dmgMul: fair ? [1, 1] : app.foe?.boss ? D.bossDmg : D.dmg });
     // Luta espelhada: o lado 2 usa a paleta alternativa para dar para distinguir.
-    if (app.st.f[0].ch.id === app.st.f[1].ch.id) app.st.f[1].alt = true;
+    // A cor de prêmio do 1P troca com a do rival espelhado.
+    app.st.f[0].alt = prizeColor();
+    if (app.st.f[0].ch.id === app.st.f[1].ch.id) app.st.f[1].alt = !app.st.f[0].alt;
+    if (app.mode === 'survival' && app.survival.hp != null) Object.assign(app.st.f[0], { hp: app.survival.hp, super: app.survival.super });
     app.brain = createBrain(app.level);
     app.p1brain = app.autoplay ? createBrain(2) : null;
     app.fx = createFx();
     app.hud = createHud();
-    app.stats = { maxCombo: 0, dmg: 0, frames: 0 };
+    app.stats = { maxCombo: 0, dmg: 0, frames: 0, taken: 0, supers: 0, maxDamage: 0 };
     app.banter = {};
+    app.nowPlaying = createNowPlaying();
     app.paused = false;
     app.sub = null;
     app.trial = null;
@@ -171,6 +180,30 @@ export function createApp(canvas, devices, opts = {}) {
     app.lesson = app.mode === 'tutorial' ? createLesson(app.st.f[0].x) : null;
     if (app.mode === 'story') saveCheckpoint(app.story);
     app.playtest.startMatch(app.st, { partial: false, seed: matchSeed, mode: app.mode, difficulty: app.diff, cpuLevel: app.level, stageId: encounterStage(app), chapter: app.story?.chapter ?? null });
+  }
+
+  /** A cor alternativa só vale para quem terminou a História com aquele Salvador. */
+  function prizeColor() {
+    const id = HEROES[app.hero].id;
+    return app.mode !== 'vs2' && app.mode !== 'tutorial' && !!app.heroColors[id] && hasPrizeColor(app.progress, id);
+  }
+  function startSurvival() {
+    app.survival = createSurvival();
+    nextSurvival();
+  }
+  function nextSurvival() {
+    const next = nextSurvivalFight(app.survival, availableRivals(app.progress).filter(Boolean), STAGES, HEROES[app.hero].id);
+    app.foe = next.foe;
+    app.stageId = next.stage;
+    enterVs();
+  }
+  /** Lutas de verdade contam para os recordes; treino, tutorial e dois jogadores não. */
+  function saveFightRecord(st) {
+    if (!['story', 'versus', 'survival'].includes(app.mode) || app.autoplay) return;
+    const won = st.winner === 0;
+    const { opened } = recordFight({ won, perfect: app.stats.taken === 0, seconds: Math.round(app.stats.frames / 60), maxCombo: app.stats.maxCombo,
+      maxDamage: app.stats.maxDamage, supers: app.stats.supers, survival: app.mode === 'survival' ? app.survival.wins + (won ? 1 : 0) : 0 }, app.progress);
+    if (opened.length) devices.notice = { text: `CONQUISTA: ${opened.map(x => x.name.toUpperCase()).join(' • ')}`, t: 300 };
   }
 
   // Entra na tela de versus e prepara os sprites só dos dois lutadores.
@@ -184,7 +217,8 @@ export function createApp(canvas, devices, opts = {}) {
     const ids = [HEROES[app.hero], app.foe].flatMap(spritePacksFor);
     if (globalThis.__SWITCH_MODE) evictUnusedSprites(ids);
     const mirrored=HEROES[app.hero]?.id===app.foe?.id;
-    let paletteReady=!mirrored;
+    const prize=prizeColor(), painted=prize?[HEROES[app.hero],1]:mirrored?[app.foe,-1]:null;
+    let paletteReady=!painted;
     const token = app.vsToken = (app.vsToken || 0) + 1;
     // A arena pintada baixa e é pré-montada durante a tela de versus, não no meio da luta.
     setTimeout(warmAudio, 0);
@@ -200,11 +234,12 @@ export function createApp(canvas, devices, opts = {}) {
     app.vsLoading = createMatchLoading({
       graceMs: 5000,
       progress: assetsCompleted,
+      pending: assetsPending,
       tasks: [() => loadingArena, () => {
         const bodies=prepareSprites(ids, undefined, { retry });
         const pair=[{ch:HEROES[app.hero],face:1},{ch:app.foe,face:-1}];
         void openingArt(pair[0].ch, pair[1].ch, loadingArena).finally(()=>{releaseWarmup();if(app.vsToken===token)void decodeAhead(pair);});
-        const palette=mirrored?prepareAlternatePreviews(fighterSpriteReadiness(app.foe,-1).packs.map(p=>p.id)).then(ready=>{paletteReady=ready;}):Promise.resolve();
+        const palette=painted?prepareAlternatePreviews(fighterSpriteReadiness(...painted).packs.map(p=>p.id)).then(ready=>{paletteReady=ready;}):Promise.resolve();
         return Promise.all([bodies,palette]).then(effects);
       }],
       canStart() {
@@ -212,9 +247,9 @@ export function createApp(canvas, devices, opts = {}) {
         const stage = stageId === 'belem' ? belemStageStatus() : stageArtStatus(stageId);
         // A 640×360 menu poster would otherwise stay locked for the entire
         // match when the Ver-o-Peso layers take longer than the sprite grace period.
-        const painted = stage.ready || !opts.requireStageArt ||
+        const arenaPainted = stage.ready || !opts.requireStageArt ||
           (stageId !== 'belem' && stagePosterStatus(stageId).ready);
-        return { ready: painted && paletteReady && fighters.every(f => f.ready),
+        return { ready: arenaPainted && paletteReady && fighters.every(f => f.ready),
           degraded: !stage.ready || fighters.some(f => f.degraded), stage: stageId,
           fighters, missing: fighters.map((f, i) => f.ready ? null : i).filter(i => i !== null) };
       },
@@ -272,7 +307,8 @@ export function createApp(canvas, devices, opts = {}) {
 
   /** Nome curto de uma fonte de entrada (teclado ou controle). */
   function srcName(src) {
-    if (src === 'kb') return 'TECLADO';
+    if (src === 'kb') return devices.split ? 'WASD + F G H R T Y V' : 'TECLADO';
+    if (src === 'kb2') return 'SETAS + J K L I U O P';
     const p = devices.pads[src];
     return p ? `CONTROLE ${src + 1} — ${padLabel(p.id)}` : `CONTROLE ${src + 1}`;
   }
@@ -292,6 +328,18 @@ export function createApp(canvas, devices, opts = {}) {
    * aperta START e a partida vira 2 jogadores, já na escolha simultânea.
    */
   function versusJoinTick() {
+    if (!app.touchUI && ['Digit2', 'Numpad2'].includes(devices.lastKey)) {
+      devices.lastKey = null;
+      setKeyboardSplit(devices, true);
+      app.mode = 'vs2';
+      app.slots = ['kb', 'kb2'];
+      app.ready = [false, false];
+      app.hero2 = (app.hero + 1) % HEROES.length;
+      clearPressed(devices);
+      sfx.ok();
+      app.screen = 'select2';
+      return true;
+    }
     for (const src of sources()) {
       const p = takePressedFrom(devices, src);
       if (src === app.p1src || !p.start) continue;
@@ -314,8 +362,8 @@ export function createApp(canvas, devices, opts = {}) {
       const src = app.slots[i];
       const p = takePressedFrom(devices, src);
       const key = i === 0 ? 'hero' : 'hero2';
-      const okp = p.ok || p.S || p.start || (src === 'kb' && p.L);
-      const backp = p.cancel || p.back || (src === 'kb' && p.M);
+      const okp = p.ok || p.S || p.start || (['kb', 'kb2'].includes(src) && p.L);
+      const backp = p.cancel || p.back || (['kb', 'kb2'].includes(src) && p.M);
       if (!app.ready[i]) {
         const next = moveHero(app[key], p);
         if (next !== app[key]) {
@@ -378,20 +426,27 @@ export function createApp(canvas, devices, opts = {}) {
   function controlsTick(pr, ok, back) {
     const rows = ACTIONS.length + 1;
     if (app.remap) {
-      if (app.frame > app.remap && devices.lastRaw != null) {
+      if (!devices.padName) {
+        if (devices.lastKey === 'Escape') { app.remap = 0; devices.lastKey = null; }
+        else if (app.frame > app.remap && devices.lastKey && remapKey(devices, ACTIONS[app.kcur][0], devices.lastKey)) { app.remap = 0; sfx.ok(); }
+        else if (app.frame > app.remap) devices.lastKey = null;
+      } else if (app.frame > app.remap && devices.lastRaw != null) {
         remapPad(devices, ACTIONS[app.kcur][0], devices.lastRaw);
         app.remap = 0;
         sfx.ok();
-      } else if (pr.back && !devices.padName) app.remap = 0;
+      }
       return false;
     }
     if (pr.up) app.kcur = (app.kcur + rows - 1) % rows;
     if (pr.down) app.kcur = (app.kcur + 1) % rows;
     if (back) return true;
     if (ok) {
-      if (app.kcur === ACTIONS.length) resetPad(devices);
+      if (app.kcur === ACTIONS.length) { if (devices.padName) resetPad(devices); else resetKeys(devices); }
       else if (devices.padName) {
         devices.lastRaw = null;
+        app.remap = app.frame + 8;
+      } else if (app.kcur < 7) {
+        devices.lastKey = null;
         app.remap = app.frame + 8;
       }
     }
@@ -455,7 +510,9 @@ export function createApp(canvas, devices, opts = {}) {
   /** Fim de uma luta da turnê: próxima luta, fechamento do capítulo ou "Continuar?". */
   function storyAfterFight(won) {
     const run = app.story;
-    if (!won) {
+    const secret = currentFight(run).kind === 'secret';
+    // O capítulo já foi salvo antes do rival secreto: perder dele não pede Continuar.
+    if (!won && !secret) {
       app.screen = 'storyLose';
       return;
     }
@@ -468,6 +525,10 @@ export function createApp(canvas, devices, opts = {}) {
     for (const [id, done] of Object.entries(app.progress)) saved[id] = Math.max(saved[id] || 0, done);
     app.progress = saved;
     refreshRivals();
+    if (!secret && openSecretFight(run)) {
+      app.screen = 'storyTalk';
+      return;
+    }
     app.storyPages = closingPages(run, shortName(HEROES[app.hero]));
     app.screen = 'storyEnd';
   }
@@ -475,7 +536,7 @@ export function createApp(canvas, devices, opts = {}) {
   function setDiff(i) {
     app.diff = (i + SYS.DIFFICULTY.length) % SYS.DIFFICULTY.length;
     try {
-      localStorage.setItem('sn-dificuldade', String(app.diff));
+      localStorage.setItem('sn-dificuldade-4', String(app.diff));
     } catch { /* sem armazenamento: vale só nesta sessão */ }
   }
 
@@ -489,6 +550,7 @@ export function createApp(canvas, devices, opts = {}) {
     // Quem está mexendo no menu vira o 1P; fora das telas por jogador, os apertos por fonte são descartados.
     const src = freshSource();
     if (src !== undefined && app.screen !== 'select2' && !(app.mode === 'versus' && ['select', 'selectFoe'].includes(app.screen))) app.p1src = src;
+    if (devices.split && app.mode !== 'vs2') setKeyboardSplit(devices, false);
     const pr = takePressed(devices);
     if (app.mode === 'versus' && ['select', 'selectFoe'].includes(app.screen)) { if (versusJoinTick()) return; }
     else if (app.screen !== 'select2') clearPressed(devices);
@@ -519,10 +581,14 @@ export function createApp(canvas, devices, opts = {}) {
       const id = OPTIONS[app.kcur][0];
       if (back) { app.screen = 'title'; app.cur = MENU.findIndex(([m]) => m === 'settings'); }
       else if (id === 'diff' && (ok || pr.left || pr.right)) setDiff(app.diff + (pr.left ? -1 : 1));
+      else if (pr.left || pr.right) { const other = app.kcur + (app.kcur < OPTION_ROWS ? OPTION_ROWS : -OPTION_ROWS); app.kcur = Math.min(OPTIONS.length - 1, other); }
+      else if (ok && (id === 'credits' || id === 'records')) app.screen = id;
       else if (ok && id === 'controls') { app.screen = 'controls'; app.kcur = 0; app.remap = 0; }
       else if (ok && id === 'audio') { app.screen = 'audioSettings'; app.kcur = 0; }
       else if (ok && id === 'gallery') { app.hero = Math.max(0, HEROES.findIndex(hero => app.progress[hero.id] > 0)); app.screen = 'gallery'; }
       else if (ok) { preferences[id] = !preferences[id]; savePreferences(preferences); }
+    } else if (app.screen === 'credits' || app.screen === 'records') {
+      if (back || ok) { app.kcur = OPTIONS.findIndex(([o]) => o === app.screen); app.screen = 'settings'; }
     } else if (app.screen === 'audioSettings') {
       if (back) { app.screen = 'settings'; app.kcur = audioOptionIndex; }
       else {
@@ -559,10 +625,12 @@ export function createApp(canvas, devices, opts = {}) {
       if (controlsTick(pr, ok, back)) { app.screen = 'settings'; app.kcur = OPTIONS.findIndex(([o]) => o === 'controls'); }
     } else if (app.screen === 'select') {
       app.hero = moveHero(app.hero, pr);
+      if ((pr.T || pr.prizeColor) && app.mode !== 'training' && hasPrizeColor(app.progress, HEROES[app.hero].id)) { app.heroColors[HEROES[app.hero].id] = !app.heroColors[HEROES[app.hero].id]; sfx.ok(); }
       if (back) app.screen = 'title';
       else if ((pr.T || pr.fundamentals) && app.mode === 'training') startFundamentals();
       else if (ok && ['versus', 'training'].includes(app.mode)) enterRivalSelect();
       else if (ok && app.mode === 'story') startStory();
+      else if (ok && app.mode === 'survival') startSurvival();
       else if (ok) {
         pickFoe();
         enterVs();
@@ -667,7 +735,7 @@ export function createApp(canvas, devices, opts = {}) {
         if (pr.boxes) app.boxes = !app.boxes;
         if (pr.dummy) { app.dummy = (app.dummy + 1) % DUMMY.length; app.playtest.note(st, { t: 'dummyChanged', mode: DUMMY[app.dummy] }); }
         if (pr.level) {
-          app.level = (app.level + 1) % 3;
+          app.level = SYS.DIFFICULTY[(SYS.DIFFICULTY.findIndex(d => d.level === app.level) + 1) % SYS.DIFFICULTY.length].level;
           app.brain.level = app.level;
           app.playtest.note(st, { t: 'cpuLevelChanged', level: app.level });
         }
@@ -751,18 +819,24 @@ export function createApp(canvas, devices, opts = {}) {
         if (e.t === 'hit' && e.side === 0) {
           app.stats.maxCombo = Math.max(app.stats.maxCombo, e.combo);
           app.stats.dmg += e.dmg;
-        }
+          app.stats.maxDamage = Math.max(app.stats.maxDamage, st.f[1].comboDmg || 0);
+        } else if (e.t === 'hit') app.stats.taken += e.dmg;
+        else if (e.t === 'super' && e.side === 0 && e.level === 3) app.stats.supers++;
       }
       if (st.phase === 'fight') app.stats.frames++;
+      app.nowPlaying?.tick(soundtrackStatus());
       if (st.phase === 'over' && ++app.overT > 100) {
         app.cur = 0;
-        if (app.mode === 'story' && app.story) storyAfterFight(st.winner === 0);
+        saveFightRecord(st);
+        if (app.mode === 'survival' && st.winner === 0) { surviveFight(app.survival, st.f[0]); nextSurvival(); }
+        else if (app.mode === 'story' && app.story) storyAfterFight(st.winner === 0);
         else app.screen = 'result';
       }
     } else if (app.screen === 'result') {
       nav('cur', RESULT.length);
       if (ok) {
-        if (app.cur === 0) startFight();
+        if (app.cur === 0 && app.mode === 'survival') startSurvival();
+        else if (app.cur === 0) startFight();
         else if (app.cur === 1) {
           app.ready = [false, false];
           clearPressed(devices);
@@ -839,6 +913,7 @@ export function createApp(canvas, devices, opts = {}) {
     drawArena(encounterStage(app), st.frame, false,
       { ...camera, width: camera.width + padding * 2, top: camera.top - padding, bottom: camera.bottom + padding },
       app.cam - padding); c.restore();
+    drawArenaVeil(c, encounterStage(app), viewportWidth, { contrast: preferences.highContrast });
     fxDrawScreen(c, fx, 'under', { width: viewportWidth });
     c.save(); c.translate(sx, sy + camera.offsetY); c.scale(camera.zoom, camera.zoom);
     c.translate(-app.cam, 0);
@@ -852,7 +927,7 @@ export function createApp(canvas, devices, opts = {}) {
       if (e.dead || owner.status.banished > 0) continue;
       const clone = laranjaoClone(owner, e, app.frame);
       drawLaranjaoStatus(c, clone.fighter, app.frame, 'back');
-      drawFighter(c, clone.fighter, clone.frame, { lighting });
+      drawFighter(c, clone.fighter, clone.frame, { lighting, outline: fighterOutline(owner.side, preferences.highContrast) });
       drawLaranjaoStatus(c, clone.fighter, app.frame, 'front');
       drawLaranjaoHeadline(c, clone.fighter, e.headline, app.frame);
     }
@@ -876,7 +951,7 @@ export function createApp(canvas, devices, opts = {}) {
         c.globalAlpha = Math.max(.1, 1 - t);
       }
       drawPaiStatus(c, f, app.frame, 'back');
-      drawFighter(c, f, app.frame + f.side * 17, { lighting, presentation });
+      drawFighter(c, f, app.frame + f.side * 17, { lighting, presentation, outline: fighterOutline(f.side, preferences.highContrast) });
       if (f.ch.id === 'chupetinha') drawLivePhone(c, f, app.frame);
       drawBanStamp(c, f, BAN_LABEL);
       drawPavanassiStatus(c, f, app.frame);
@@ -892,15 +967,15 @@ export function createApp(canvas, devices, opts = {}) {
       c.restore();
     }
     drawEntities(c, st);
-    fxDrawFront(c, fx, st);
+    fxDrawFront(c, fx, st, { largeText: preferences.largeText });
     if (app.boxes) for (const f of st.f) drawBoxes(c, f);
     c.restore();
-    if (!app.mobilePortrait && !app.touchLandscape) drawHud(c, st, app.hud, app.touchUI);
+    if (!app.mobilePortrait && !app.touchLandscape) drawHud(c, st, app.hud, app.touchUI, preferences.largeText);
     if (app.mode === 'vs2') {
       text(c, '1P', 90, 168, 34, '#ffcf2a');
       text(c, '2P', viewportWidth - 90, 168, 34, '#35d6c0');
     }
-    fxDrawScreen(c, fx, 'over', { width: viewportWidth });
+    fxDrawScreen(c, fx, 'over', { width: viewportWidth, still: preferences.reducedEffects });
     if (!fx.banner && !fx.big) for (const f of st.f) drawPaintSpeech(c, f, camera);
     if (app.mode === 'tutorial' && !fx.big && !document.documentElement.classList.contains('touch')) {
       const lesson = LESSONS[app.lesson.index];
@@ -914,6 +989,7 @@ export function createApp(canvas, devices, opts = {}) {
       drawInputLog();
       drawTrainingReadout(a.move);
     }
+    if (!app.paused && app.nowPlaying) app.nowPlaying.draw(c, soundtrackStatus(), app.mobilePortrait || app.touchLandscape ? { y: 400, scale: 1.5 } : { y: app.mode === 'tutorial' ? 330 : 205 });
     if (app.paused) drawPause();
   }
 
@@ -1025,7 +1101,7 @@ export function createApp(canvas, devices, opts = {}) {
     const g = devices.padName;
     navyBackground(c);
     headerBar(c, 'CONTROLES', g ? 'CONTROLE CONECTADO' : 'TECLADO');
-    ptext(c, g ? `CONECTADO: ${g.slice(0, 70)}` : 'NENHUM CONTROLE: CONECTE (USB OU BLUETOOTH) E APERTE QUALQUER BOTÃO NELE.', 160, 172, 3, g ? 'green' : 'yellow', 'left', 1700);
+    ptext(c, g ? `CONECTADO: ${g.slice(0, 70)}` : 'TECLADO: ESCOLHA UM GOLPE PARA TROCAR A TECLA. CONTROLE: CONECTE E APERTE UM BOTÃO.', 160, 172, 3, g ? 'green' : 'yellow', 'left', 1700);
     const held = { ...(devices.pad || {}) };
     for (const [k, v] of Object.entries(devices.held || {})) if (v) held[k] = true;
     const row = (i, label, value, waiting) => {
@@ -1035,9 +1111,9 @@ export function createApp(canvas, devices, opts = {}) {
       if (value != null) ptext(c, value, r.x + r.w - 30, r.y + r.h / 2, 4, waiting ? 'gold' : 'cyan', 'right', 420);
     };
     ACTIONS.forEach(([a, label], i) => {
-      const btn = Object.entries(devices.padMap).filter(([, v]) => v === a).map(([b]) => PS_NAMES[b] || `B${b}`).join(' / ') || '—';
+      const btn = !g ? glyphs(devices)[a] || '—' : Object.entries(devices.padMap).filter(([, v]) => v === a).map(([b]) => PS_NAMES[b] || `B${b}`).join(' / ') || '—';
       const waiting = i === app.kcur && app.remap;
-      row(i, label.toUpperCase(), waiting ? 'APERTE O BOTÃO NOVO…' : btn.toUpperCase(), waiting);
+      row(i, label.toUpperCase(), waiting ? (g ? 'APERTE O BOTÃO NOVO…' : 'APERTE A TECLA NOVA…') : btn.toUpperCase(), waiting);
     });
     row(ACTIONS.length, 'RESTAURAR PADRÃO', null, false);
     // teste de botões: tudo que está apertado acende
@@ -1053,7 +1129,7 @@ export function createApp(canvas, devices, opts = {}) {
       pixelBox(c, x, yy - 34, 114, 68, held[a] ? '#7dff8a' : '#1c1c66', held[a] ? '#ffffff' : '#5878ff', 4);
       ptext(c, label.split(' ')[0].toUpperCase(), x + 57, yy, 3, held[a] ? 'ink' : 'creamOut', 'center', 100);
     });
-    ptext(c, g ? '✕ TROCA O BOTÃO DA AÇÃO ESCOLHIDA   •   ○ VOLTAR' : 'TECLADO: J K L I GOLPES • U DEFESA • O AGARRÃO • P SUPER • ENTER PAUSA • ESC VOLTAR', W / 2, 1040, 4, 'blue', 'center', 1840);
+    ptext(c, g ? '✕ TROCA O BOTÃO DA AÇÃO ESCOLHIDA   •   ○ VOLTAR' : 'ENTER TROCA A TECLA DO GOLPE ESCOLHIDO   •   MOVER: WASD OU SETAS   •   ESC VOLTAR', W / 2, 1040, 4, 'blue', 'center', 1840);
   }
 
   /** Painel do desafio de combo (Treino). */
@@ -1079,7 +1155,7 @@ export function createApp(canvas, devices, opts = {}) {
     const center = (app.fightViewportWidth || W) / 2;
     slab(c, center - 190, 963, 380, 84, 'rgba(18,8,12,.86)', 9);
     if (!app.touchUI) {
-      text(c, `F1 caixas ${app.boxes ? 'SIM' : 'NÃO'} · F2 ${DUMMY[app.dummy]} · F3 CPU ${app.level + 1}`, center, 982, 18, '#fff');
+      text(c, `F1 caixas ${app.boxes ? 'SIM' : 'NÃO'} · F2 ${DUMMY[app.dummy]} · F3 CPU ${SYS.DIFFICULTY.find(d => d.level === app.level)?.name}`, center, 982, 18, '#fff');
     }
     if (move) {
       text(c, move.name, center, 1008, 22, '#ffe14a');
@@ -1129,6 +1205,8 @@ export function createApp(canvas, devices, opts = {}) {
         if (!blocked) item.icon = globalThis.__COMIC_UI?.assets['icon-' + ch?.id]?.url;
       });
       if (!rival && app.mode === 'training') add('fundamentals', 'Fundamentos com Franco', 640, 911, 640, 62, () => press('fundamentals'));
+      if (!rival && !app.touchUI && app.mode === 'versus') add('two-keyboard', '2 jogadores no teclado', 560, 925, 800, 50, () => { devices.lastKey = 'Digit2'; });
+      if (!rival && app.mode !== 'training' && hasPrizeColor(app.progress, HEROES[app.hero].id)) add('prize-color', app.heroColors[HEROES[app.hero].id] ? 'Cor: prêmio' : 'Cor: original', 1480, 985, 400, 50, () => press('prizeColor'));
       add('confirm-selection', locked ? 'Chefe bloqueado' : 'Confirmar escolha', 660, 985, 600, 50, () => press('ok'));
       items.at(-1).disabled = locked;
     } else if (app.screen === 'selectStage') {
@@ -1158,21 +1236,29 @@ export function createApp(canvas, devices, opts = {}) {
       }
     } else if (app.screen === 'vs') {
       title = `${HEROES[app.hero].name} × ${app.foe.name}`; description = `Mapa: ${stageName(encounterStage(app))}. ${app.mode === 'story' ? 'Os Salvadores lutam juntos contra os chefes da turnê.' : app.foe.mechDesc}`;
-      const ready = app.vsReady && app.arenaWarm;
+      const ready = app.vsReady && app.arenaWarm, tips = vsTips(HEROES[app.hero], app.touchUI ? TOUCH_LESSON_KEYS : glyphs(devices)), tip = tips[Math.floor(app.vsT / 210) % tips.length];
+      if (tip) description += ` Dica: ${tip.name}. ${tip.how}.`;
       if (app.vsLoad?.phase === 'failed') {
         description = 'Não foi possível preparar esta luta. Tente novamente ou volte para escolher.';
         add('retry-loading', 'Tentar novamente', 650, 800, 620, 200, () => enterVs(true));
       } else {
-        add('fight', ready ? 'Começar luta' : 'Carregando lutadores…', 650, 800, 620, 200, () => press('ok'));
+        add('fight', ready ? 'Começar luta' : `Carregando lutadores… ${app.vsReady ? 99 : app.vsLoading?.percent?.() ?? 0}%`, 650, 800, 620, 200, () => press('ok'));
         items.at(-1).disabled = !ready; items.at(-1).busy = !ready;
       }
       add('back', 'Voltar', 40, 1005, 380, 60, () => press('back'));
     } else if (app.screen === 'result') {
-      title = app.st.winner === null ? 'Empate' : app.mode === 'vs2' ? `${app.st.winner + 1}P VENCE!` : app.st.winner === 0 ? 'Vitória!' : 'Derrota';
+      title = app.mode === 'survival' ? 'Fim da sequência' : app.st.winner === null ? 'Empate' : app.mode === 'vs2' ? `${app.st.winner + 1}P VENCE!` : app.st.winner === 0 ? 'Vitória!' : 'Derrota';
       RESULT.forEach((label, i) => add(`result-${i}`, label, 880, 681 + i * 91, 850, 64, () => choose('cur', i), app.cur === i));
     } else if (app.screen === 'settings') {
       title = 'Opções';
       OPTIONS.forEach(([id, label], i) => { const r = optionItem(i); add(id, optionLabel(id, label), r.x, r.y, r.w, r.h, () => choose('kcur', i), app.kcur === i, () => { app.kcur = i; }); });
+    } else if (app.screen === 'credits') {
+      title = 'Créditos';
+      description = `Trilha sonora: ${creditTracks().map(t => `${t.title} (${t.artist})`).join(', ')}. Projeto Salvadores Nacionais, Belém, Pará. Músicas usadas com autorização dos artistas.`;
+    } else if (app.screen === 'records') {
+      title = 'Recordes';
+      const records = loadRecords(), done = new Set(unlocked(records, app.progress).map(x => x.id));
+      description = `${done.size} de ${ACHIEVEMENTS.length} conquistas.`;
     } else if (app.screen === 'audioSettings') {
       title = 'Som';
       AUDIO_CHANNELS.forEach(([id, label], i) => {
@@ -1196,7 +1282,7 @@ export function createApp(canvas, devices, opts = {}) {
       add('chapter-next', 'Próximo capítulo', 1380, 280, 440, 67, () => press('right'));
       STORY_SCENES.forEach((scene, i) => add(`scene-${i}`, STORY_SCENE_LABELS[scene], 550, 365 + i * 150, 820, 105, () => choose('sceneCursor', i), i === app.sceneCursor));
     } else if (app.screen === 'controls' || (app.screen === 'fight' && app.paused && app.sub === 'controls')) {
-      title = 'Controles'; description = 'Toque: direcional e botões na luta. Teclado: WASD/setas, J/K/L, I especial, U defesa, O agarrão, P super. Conecte um controle para remapear.';
+      title = 'Controles'; description = 'Toque: direcional e botões na luta. Teclado: WASD ou setas para mover; escolha um golpe abaixo para trocar a tecla. Com um controle conectado, a troca vale para os botões dele.';
       ACTIONS.forEach(([key, label], i) => { const r = controlRow(i); add(`control-${key}`, label, r.x, r.y, r.w, r.h, () => choose('kcur', i), app.kcur === i); });
       { const r = controlRow(ACTIONS.length); add('control-reset', 'Restaurar padrão', r.x, r.y, r.w, r.h, () => choose('kcur', ACTIONS.length)); }
     } else if (app.screen === 'fight' && app.paused) {
@@ -1212,10 +1298,10 @@ export function createApp(canvas, devices, opts = {}) {
         });
       } else pauseLabels().forEach((label, i) => add(`pause-${i}`, label, 750, 355 + i * 76, 650, 64, () => choose('pcur', i), app.pcur === i));
     } else if (app.screen === 'select2') {
-      title = 'Versus 2 jogadores'; description = 'Cada jogador entra e escolhe com seu próprio controle. O teclado pode ser um dos jogadores.';
+      title = 'Versus 2 jogadores'; description = 'Cada jogador entra e escolhe com seu próprio controle. Os dois também podem dividir o teclado.';
     }
     const movesPage = app.screen === 'fight' && app.paused && app.sub === 'moves';
-    if (app.screen !== 'title' && (items.length || movesPage) && !['storyIntro', 'storyEnd', 'storyTalk', 'storyMap'].includes(app.screen)) add('back', 'Voltar', 20, 1018, 500, 62, () => press('back'));
+    if (app.screen !== 'title' && (items.length || movesPage || ['credits', 'records'].includes(app.screen)) && !['storyIntro', 'storyEnd', 'storyTalk', 'storyMap'].includes(app.screen)) add('back', 'Voltar', 20, 1018, 500, 62, () => press('back'));
     // A connected gamepad remains responsible for its own player slot; no synthetic joins.
     if (!items.length && app.screen === 'select2') add('back', 'Voltar', 20, 1018, 500, 62, () => press('back'));
     const endingPanel = app.screen === 'gallery' && (app.progress[HEROES[app.hero].id] || 0) >= CHAPTERS.length
@@ -1228,7 +1314,12 @@ export function createApp(canvas, devices, opts = {}) {
       { label: 'TEMPO DE LUTA', value: `${Math.round(app.stats.frames / 60)} s` },
       { label: 'COMBO MÁXIMO', value: `${app.stats.maxCombo} ${app.stats.maxCombo === 1 ? 'ACERTO' : 'ACERTOS'}` },
       { label: 'DANO CAUSADO', value: String(app.stats.dmg) },
-      { label: 'ROUNDS', value: `${app.st.f[0].rounds} × ${app.st.f[1].rounds}` });
+      app.mode === 'survival' ? { label: 'VITÓRIAS SEGUIDAS', value: String(app.survival.wins) } : { label: 'ROUNDS', value: `${app.st.f[0].rounds} × ${app.st.f[1].rounds}` });
+    if (app.screen === 'records') {
+      const records = loadRecords(), done = new Set(unlocked(records, app.progress).map(x => x.id));
+      for (const [label, value] of recordRows(records)) details.push({ label, value });
+      for (const x of ACHIEVEMENTS) details.push({ label: `${done.has(x.id) ? '✓' : '•'} ${x.name}`, value: x.how });
+    }
     if (app.screen === 'select2') {
       [app.hero, app.hero2].forEach((hero, i) => details.push({ label: `JOGADOR ${i + 1}`, value: `${HEROES[hero].name} · ${app.slots[i] == null ? 'Aguardando controle' : srcName(app.slots[i])} · ${app.ready[i] ? 'PRONTO' : 'Escolhendo'}` }));
     }
@@ -1242,7 +1333,7 @@ export function createApp(canvas, devices, opts = {}) {
       for (const item of items) if (item.id.startsWith('control-') && item.id !== 'control-reset') {
         const key = item.id.slice(8), i = ACTIONS.findIndex(([action]) => action === key);
         const pad = Object.entries(devices.padMap).filter(([, action]) => action === key).map(([b]) => PS_NAMES[b] || `B${b}`).join(' / ');
-        item.label += ` · ${app.remap && app.kcur === i ? 'Aperte o botão novo…' : devices.padName ? pad || '—' : g[key] || key}`;
+        item.label += ` · ${app.remap && app.kcur === i ? (devices.padName ? 'Aperte o botão novo…' : 'Aperte a tecla nova…') : devices.padName ? pad || '—' : g[key] || key}`;
       }
     }
     if (!storageStatus().persistent) description += ' Progresso somente nesta aba: não foi possível salvar no navegador.';
@@ -1273,11 +1364,15 @@ export function createApp(canvas, devices, opts = {}) {
     // same PC menu underneath it on every frame.
     if (touchMenu) return;
     app.lessonKey = glyphs(devices).T || 'L1';
+    app.vsGlyphs = glyphs(devices);
+    app.reducedEffects = preferences.reducedEffects;
     app.canSkipScene = !app.storyReplay && ['storyIntro', 'storyTalk', 'storyEnd'].includes(app.screen) && seenCurrentScene();
     if(drawComicScreen(c,app,{menu:MENU,options:OPTIONS.map(([id,label])=>[id,optionLabel(id,label)]),srcName,keys:{pad:devices.kind==='controle', glyphs:glyphs(devices)}})){drawNotice();return;}
     if (app.screen === 'fight') drawFight();
     else if (app.screen === 'controls') drawControls();
     else if (app.screen === 'audioSettings') drawAudioSettings();
+    else if (app.screen === 'records') drawRecords(c, app, { pad: devices.kind === 'controle' });
+    else if (app.screen === 'credits') drawCredits(c, { pad: devices.kind === 'controle' });
     else backdrop();
     drawNotice();
   }

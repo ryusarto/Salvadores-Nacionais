@@ -14,12 +14,13 @@ const mark = (o = {}) => ({
 });
 
 const moves = {
-  ...baseNormals({ reach: 1.05, dmg: 1.22, anims: { M: 'kickM', H: 'kickHigh', lowM: 'sweepM' } }),
+  ...baseNormals({ reach: 1.05, dmg: 1.36, anims: { M: 'kickM', H: 'kickHigh', lowM: 'sweepM' } }),
   // O botão Forte é a mordida com os super dentes.
   '5H': mv({ name: 'Mordida', btn: 'H', startup: 11, active: 5, recovery: 21, box: bx(30, 280, 240, 190), dmg: 1050, anim: ['heavyWind', 'overhead'], fx: 'bite', motion: [{ from: 5, to: 12, vx: 8 }], tags: ['poke', 'mid', 'heavy'] }),
   jH: mv({ name: 'Mordida Aérea', btn: 'H', air: true, startup: 8, active: 6, recovery: 6, guard: 'high', box: bx(10, 40, 200, 220), dmg: 900, hitstun: 24, anim: ['jumpUp', 'jHeavy'], fx: 'bite', cancel: [], tags: ['air', 'jumpin'] }),
   '2S': mv({ name: 'Chamada', startup: 16, active: 1, recovery: 18, anim: ['call', 'call'], spawn: [{ at: 16, ...mark() }], range: 1500, tags: ['zone', 'far', 'setup'],
     turbo: { spawn: [{ at: 12, ...mark({ delay: 80 }) }], startup: 12 } }),
+  '6H': mv({ name: 'Bote', btn: 'H', art: '5H', startup: 14, active: 5, recovery: 22, box: bx(20, 180, 220, 260), dmg: 1000, push: [90, 110], motion: [{ from: 4, to: 14, vx: 14 }], anim: ['heavyWind', 'overhead'], fx: 'bite', cancel: ['special', 'super'], tags: ['mid', 'advance'] }),
   '5S': mv({ name: 'Abocanhada', startup: 8, active: 3, recovery: 30, guard: 'throw', box: bx(20, 140, 190, 260), dmg: 1600, anim: ['throwReach', 'throwReach'], cancel: [], tags: ['throw', 'close'],
     turbo: { startup: 6, dmg: 1900, box: bx(20, 140, 240, 260) } }),
   '6S': mv({ name: 'Ombrada', startup: 15, active: 5, recovery: 24, box: bx(20, 190, 190, 230), dmg: 900, hitstun: 24, push: [430, 200], anim: ['blindWind', 'blindHit'], armor: { from: 3, to: 15, hits: 1 }, motion: [{ from: 6, to: 20, vx: 14 }], tags: ['mid', 'advance', 'armor'],
@@ -47,7 +48,7 @@ export default {
   mechDesc: 'A Chamada marca um ponto fixo no chão. O ataque cai ali após dois segundos. Use o Puxão para trazer o rival de volta à marca.',
   colors: { skin: '#9a6a48', top: '#4a2a7a', bottom: '#3a3a40', accent: '#ffdf50', hair: '#6b4a2a', shoe: '#e8e8e8' },
   look: { hair: 'dreads', weapon: 'phone', sleeves: 'long' },
-  walkF: 6.2, walkB: 4.8, jumpScale: 0.98, hpScale: 1.18,
+  walkF: 6.2, walkB: 4.8, jumpScale: 0.98, hpScale: 1.26,
   moves,
   // Qual tira do kit de sprites cada animação usa (production/sprites/final/trunks)
   spriteAlias: {},
@@ -55,7 +56,7 @@ export default {
   spriteScale: 0.7574,
   spriteRecovery: true,
   spriteStatePhases: true,
-  spritePhasedMoves: Object.keys(moves),
+  spritePhasedMoves: Object.keys(moves).filter(k => !moves[k].art),
   mech: {
     init(f) {
       f.res = {};

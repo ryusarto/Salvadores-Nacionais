@@ -91,9 +91,10 @@ export const SYS = {
   DIFFICULTY: [
     { name: 'FÁCIL', level: 0, dmg: [1.1, 0.6], bossDmg: [1, 1] },
     { name: 'MÉDIO', level: 1, dmg: [1, 0.85], bossDmg: [1.12, 0.6] },
+    { name: 'AVANÇADO', level: 1.5, dmg: [1.06, 0.75], bossDmg: [1.14, 0.53] },
     { name: 'DIFÍCIL', level: 2, dmg: [1.12, 0.65], bossDmg: [1.15, 0.45] },
   ],
 
-  // Super de 3 barras: +25% de dano e, dentro de combo, nunca cai abaixo de 80% (o de 1 barra cai até 50%).
-  SUPER: { max: 3000, stock: 1000, perDmgDealt: 0.1, perDmgTaken: 0.06, whiffSpecial: 30, bigDmg: 1.25, bigMinScale: 0.8 },
+  // Super de 3 barras: +5% de dano e, dentro de combo, nunca cai abaixo de 65% (o de 1 barra cai até 50%).
+  SUPER: { max: 3000, stock: 1000, perDmgDealt: 0.1, perDmgTaken: 0.06, whiffSpecial: 30, bigDmg: 1.05, bigMinScale: 0.65 },
 };

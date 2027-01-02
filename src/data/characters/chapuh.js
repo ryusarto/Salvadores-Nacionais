@@ -40,6 +40,7 @@ const moves = {
   '5M': mv({ name: 'Jato de Spray', btn: 'M', startup: 8, active: 5, recovery: 15, box: bx(50, 230, 330, 130), dmg: 620, anim: ['castWind', 'cast'], fx: 'spray', tags: ['poke', 'mid', 'far'] }),
   '2M': mv({ name: 'Jato Rasteiro', btn: 'M', startup: 9, active: 5, recovery: 16, crouch: true, guard: 'low', box: bx(50, 10, 320, 110), dmg: 560, anim: ['crouch', 'whipLow'], fx: 'spray', tags: ['poke', 'mid', 'low'] }),
   // Rajadão de pichação: um jato largo de spray que alcança longe e deixa poça no fim.
+  '6H': mv({ name: 'Latada', btn: 'H', art: '5H', startup: 19, active: 4, recovery: 21, guard: 'high', box: bx(20, 200, 220, 240), dmg: 850, push: [110, 100], motion: [{ from: 6, to: 16, vx: 9 }], anim: ['overWind', 'overhead'], cancel: ['super'], tags: ['mid', 'overhead'] }),
   '5S': mv({ name: 'Rajadão de Pichação', startup: 9, active: 18, recovery: 18, anim: ['castWind', 'cast'], fx: 'spray',
     hits: [0, 1, 2, 3].map((i) => ({ from: 10 + i * 5, to: 11 + i * 5, box: bx(40, 160, 560, 230), dmg: 240, hitstun: 22, push: i === 3 ? [130, 100] : [10, 18] })),
     spawn: [{ at: 26, ...puddle(430) }], flags: { mash: { btn: 'S', from: 10, to: 26, max: 2 } }, range: 600, tags: ['mid', 'far', 'pressure'],
@@ -82,7 +83,7 @@ export default {
   spriteStatePhases: true,
   spriteHurtByPosture: true,
   spriteLocalCycles: true,
-  spritePhasedMoves: Object.keys(moves),
+  spritePhasedMoves: Object.keys(moves).filter(k => !moves[k].art),
   mech: {
     init(f) {
       f.res = { dog: 0 };

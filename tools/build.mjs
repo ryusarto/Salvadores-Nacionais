@@ -96,9 +96,9 @@ const out = await build({ entryPoints: ['src/main.js'], bundle: true, format: 'i
 const soundtrack = {};
 if (existsSync('production/music/manifest.json')) {
   const manifest = JSON.parse(readFileSync('production/music/manifest.json'));
-  for (const { id, title, hero, path, duration } of manifest.tracks) {
+  for (const { id, title, artist, hero, path, duration } of manifest.tracks) {
     const file = join('production/music', path);
-    soundtrack[id] = { title, hero, duration, url: externalAssets ? assetURL(file) : `data:audio/mp4;base64,${readFileSync(file).toString('base64')}` };
+    soundtrack[id] = { title, artist, hero, duration, url: externalAssets ? assetURL(file) : `data:audio/mp4;base64,${readFileSync(file).toString('base64')}` };
   }
 }
 const js = `window.__SPRITES=${JSON.stringify(sprites)};window.__SPRITEPOSTERS=${JSON.stringify(spritePosters)};window.__STAGEPOSTERS=${JSON.stringify(stagePosters)};window.__STAGEPACKS=${JSON.stringify(stagePacks)};window.__COMIC_UI=${JSON.stringify(uiPack)};\nwindow.__SOUNDTRACK=${JSON.stringify(soundtrack)};\n${out.outputFiles[0].text}`.replace(/<\/script>/g, '<\\/script>');

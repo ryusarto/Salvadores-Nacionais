@@ -252,3 +252,21 @@ html:not(.touch) #accessible-menu #play-options[data-mobile="false"] #fullscreen
 .touch-landscape #touch .round-clock span {display:block;font-size:6px;line-height:11px;}
 .touch-landscape #touch .combat-feedback {position:absolute;top:72px;left:0;max-width:100%;max-height:22px;overflow:hidden;background:#0a0710;color:#fff090;font-size:9px;line-height:11px;}
 .touch-landscape #touch .fighter-1 .combat-feedback {left:auto;right:0;}
+
+/* Arena inteira no celular deitado: controles transparentes por cima da luta. */
+.wide-arena.touch-landscape #touch #dpad,.wide-arena.touch-landscape #touch #btns {opacity:.62;}
+.wide-arena.touch-landscape #touch #dpad:active,.wide-arena.touch-landscape #touch .tb.on {opacity:.95;}
+.wide-arena.touch-landscape #touch #mobile-hud {text-shadow:0 1px 3px #000,0 0 6px #000;}
+.wide-arena.touch-landscape #touch #tpause {opacity:.8;}
+/* Texto maior na luta (celular). */
+.large-text.touch-landscape #touch .fighter-meter strong {font-size:13px;}
+.large-text.touch-landscape #touch .meter-labels {font-size:11px;margin:3px 0 2px;}
+.large-text.touch-landscape #touch .fighter-meter small {font-size:10px;line-height:12px;max-height:24px;}
+.large-text.touch-landscape #touch .combat-feedback {font-size:12px;line-height:14px;max-height:28px;}
+.large-text #touch #lesson-panel {font-size:12px;}
+
+/* Seis opções no título do celular deitado: duas colunas, sem cortar a primeira. */
+@media (orientation:landscape) and (max-height:450px) {
+  .touch #accessible-menu[data-layout="title"] nav[aria-label="Escolhas"] {grid-template-columns:1fr 1fr;}
+  .touch #accessible-menu[data-layout="title"] nav[aria-label="Escolhas"] button {min-height:64px;}
+}

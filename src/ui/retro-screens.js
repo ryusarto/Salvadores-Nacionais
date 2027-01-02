@@ -21,12 +21,14 @@ const touch = () => typeof document !== 'undefined' && document.documentElement.
 const NATURAL = { franco: -1, belga: 1, majis: -1, dney: -1, ryuchi: 1, trunks: 1, mdep: -1, chapuh: -1, cica: 1 };
 /** Espelhar o retrato para ele olhar para `face` (1 = direita)? Chefes olham para a direita por natureza. */
 export const faceFlip = (id, face = 1) => (NATURAL[id] ?? 1) !== face;
-const MODE_LABEL = { versus: 'VERSUS CPU', training: 'TREINO', tutorial: 'APRENDER A LUTAR', story: 'MODO HISTÓRIA', vs2: '2 JOGADORES' };
+const MODE_LABEL = { versus: 'VERSUS CPU', training: 'TREINO', survival: 'SOBREVIVÊNCIA', tutorial: 'APRENDER A LUTAR', story: 'MODO HISTÓRIA', vs2: '2 JOGADORES' };
 
 // ───────────────────────────── layouts ─────────────────────────────
-export const TITLE_MENU = { x: 560, y: 600, w: 800, step: 68 };
+export const TITLE_MENU = { x: 560, y: 578, w: 800, step: 61 };
 export const titleItem = (i) => ({ x: TITLE_MENU.x, y: TITLE_MENU.y + i * TITLE_MENU.step - 37, w: TITLE_MENU.w, h: TITLE_MENU.step });
-export const optionItem = (i) => ({ x: 360, y: 250 + i * 92 - 40, w: 1200, h: 80 });
+/** Opções em duas colunas: cabem doze e cada uma tem área boa para o dedo. */
+export const OPTION_ROWS = 6;
+export const optionItem = (i) => ({ x: 60 + Math.floor(i / OPTION_ROWS) * 910, y: 190 + (i % OPTION_ROWS) * 128, w: 890, h: 112 });
 /** Shared card metrics keep both selection steps in the same visual system. */
 export const SELECTION_CARD = Object.freeze({ w: 180, h: 196, stepX: 196, stepY: 214, y: 490 });
 export function rosterCards(n, columns) {
@@ -79,9 +81,38 @@ export function controlsHint(c, y, keys, okLabel = 'CONFIRMAR', backLabel = 'VOL
 }
 
 // ───────────────────────────── título ─────────────────────────────
+const CAST_TURN = 240;
+/** Arena andando devagar no fundo e o elenco se revezando dos dois lados do menu. */
+function titleArena(c, a) {
+  const still = a.reducedEffects, t = still ? 0 : a.frame;
+  const back = backdropSN();
+  const sway = Math.sin(t / 260) * 40;
+  c.drawImage(back, sway, 0, 1920, 640);
+  // luzes do palco varrendo a plateia
+  if (!still) for (let i = 0; i < 4; i++) {
+    const x = 240 + i * 480 + Math.sin(t / 110 + i * 1.7) * 170;
+    const beam = c.createLinearGradient(0, 0, 0, 760);
+    beam.addColorStop(0, i % 2 ? 'rgba(90,150,255,.20)' : 'rgba(255,190,70,.20)'); beam.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = beam; c.beginPath(); c.moveTo(240 + i * 480 - 16, 0); c.lineTo(240 + i * 480 + 16, 0); c.lineTo(x + 150, 760); c.lineTo(x - 150, 760); c.closePath(); c.fill();
+  }
+  // plateia em silhueta, pulando
+  c.fillStyle = '#14060c';
+  for (let i = 0; i < 49; i++) { const hop = still ? 0 : Math.abs(Math.sin(t / 18 + i * 1.9)) * 12; c.fillRect(i * 40, 1012 - hop - (i * 17) % 22, 30, 90); }
+  const turn = Math.floor(a.frame / CAST_TURN), age = a.frame % CAST_TURN;
+  const fade = Math.min(1, age / 24, (CAST_TURN - age) / 24);
+  [0, 1].forEach((side) => {
+    const hero = HEROES[(turn * 2 + side) % HEROES.length], slide = still ? 0 : (1 - Math.min(1, age / 24)) * 70;
+    c.save(); c.globalAlpha = fade * .95;
+    pixelPortrait(c, hero.id, side ? 1410 + slide : 30 - slide, 470, 480, 560, faceFlip(hero.id, side ? -1 : 1));
+    c.restore();
+    c.save(); c.globalAlpha = fade;
+    ptext(c, (hero.shortName || hero.name.split(',')[0]).toUpperCase(), side ? 1650 : 270, 1045, 4, 'gold', 'center', 420);
+    c.restore();
+  });
+}
 function title(c, a, menu, keys) {
   c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
-  c.drawImage(backdropSN(), 0, 0, 1920, 640);
+  titleArena(c, a);
   const sw = fireSwoosh();
   const s = 3;
   // rastro de fogo e "THE GAME" atrás/embaixo do logo
@@ -90,14 +121,14 @@ function title(c, a, menu, keys) {
   const logo = goldLogo();
   if (logo) blitPx(logo, (W - logo.width * 3.6) / 2, 36, logo.width * 3.6, logo.height * 3.6);
   else { ptext(c, 'SALVADORES', W / 2, 150, 16, 'gold'); ptext(c, 'NACIONAIS', W / 2, 330, 16, 'gold'); }
-  ptext(c, globalThis.__SWITCH_MODE ? 'THE GAME  v1.2' : 'THE GAME', W / 2 - 40, 486, 8, 'silver');
+  ptext(c, globalThis.__SWITCH_MODE ? 'THE GAME  v1.2' : 'THE GAME', W / 2 - 40, 480, 7, 'silver');
   menu.forEach(([, name], i) => {
     const sel = a.cur === i;
     const y = TITLE_MENU.y + i * TITLE_MENU.step;
-    const w = ptext(c, name, W / 2, y, sel ? 8 : 7, sel ? 'gold' : 'silver');
-    if (sel && blink(a, 20, 30)) ptext(c, '▶', W / 2 - w / 2 - 50, y, 7, 'gold');
+    const w = ptext(c, name, W / 2, y, sel ? 7 : 6, sel ? 'gold' : 'silver');
+    if (sel && blink(a, 20, 30)) ptext(c, '▶', W / 2 - w / 2 - 50, y, 6, 'gold');
   });
-  if (blink(a)) ptext(c, touch() ? 'TOQUE PARA COMEÇAR' : 'APERTE START', W / 2, 935, 6, 'blue');
+  if (blink(a)) ptext(c, touch() ? 'TOQUE PARA COMEÇAR' : 'APERTE START', W / 2, 945, 5, 'blue');
   ptext(c, 'BELÉM • PARÁ', W / 2, 995, 5, 'yellow');
   c.fillStyle = R.yellow; c.fillRect(W / 2 - 300, 993, 110, 5); c.fillRect(W / 2 + 190, 993, 110, 5);
   ptext(c, '© PROJETO SALVADORES NACIONAIS', W / 2, 1045, 4, 'blue');
@@ -108,7 +139,7 @@ function title(c, a, menu, keys) {
 /** Convite para o segundo jogador entrar no VS. */
 function joinHint(c, a, y) {
   if (!blink(a, 45, 70)) return;
-  const label = touch() ? '2P: CONECTE UM CONTROLE E APERTE START' : '2P: APERTE START NO OUTRO CONTROLE';
+  const label = touch() ? '2P: CONECTE UM CONTROLE E APERTE START' : '2P: START NO OUTRO CONTROLE OU TECLA 2 PARA DIVIDIR O TECLADO';
   const w = ptextWidth(label, 4);
   playerTag(c, '2P', W / 2 - w / 2 - 110, y - 31, R.blue, 5);
   ptext(c, label.slice(4), W / 2 + 10, y, 4, 'blue');
@@ -137,6 +168,8 @@ function selectionPreview(c, ch, right, label, { lockedChapter = 0, pending = fa
 }
 function selectionFooter(c, a, keys, caption, okLabel = 'CONFIRMAR', backLabel = 'VOLTAR') {
   ptext(c, caption, W / 2, 453, 2, 'cream');
+  const prize = a.screen === 'select' && a.mode !== 'training' && (a.progress[HEROES[a.hero].id] || 0) >= CHAPTERS.length;
+  if (prize) ptext(c, `${keys.glyphs?.T || 'O'} • COR: ${a.heroColors[HEROES[a.hero].id] ? 'PRÊMIO' : 'ORIGINAL'}`, 1880, 905, 4, 'gold', 'right');
   if (a.mode === 'versus') joinHint(c, a, 955);
   controlsHint(c, 1030, keys, okLabel, backLabel);
 }
@@ -230,10 +263,11 @@ function selectStory(c, a, keys) {
 const SPOTS = [
   { lon: -48.5, lat: -1.45, label: 'BELÉM', chapters: [0, 1, 2], flag: true },
   { lon: -47.9, lat: -15.8, label: 'AEROPORTO', chapters: [3], left: true },
-  { lon: -45.5, lat: -24, label: 'MANSÃO', chapters: [4], left: true },
-  { lon: -77, lat: 38.9, label: 'WASHINGTON', chapters: [5] },
-  { lon: 18, lat: -50, label: 'INFERNO', chapters: [6], hell: true },
+  { lon: -45.5, lat: -23, label: 'MANSÃO', chapters: [4], left: true },
+  { lon: -77, lat: 38.9, label: 'WASHINGTON', chapters: [5], abroad: true },
+  { lon: 18, lat: -46, label: 'INFERNO', chapters: [6], hell: true, abroad: true },
 ];
+const BRAZIL = { lon0: -74, lon1: -33, lat0: 6, lat1: -34.6 };
 
 function chapterState(run, i) {
   const ch = CHAPTERS[i];
@@ -250,12 +284,22 @@ function storyMap(c, a, keys) {
   navyBackground(c);
   const run = a.story;
   storyTitle(c, 1150);
-  const map = drawWorldMap(c, 420, 95, 1460, 8);
-  const pts = SPOTS.map((s) => map.project(s.lon, s.lat));
-  // rota tracejada entre as paradas
+  // mundo à esquerda e o Brasil ampliado à direita: as cinco primeiras lutas são aqui
+  const world = drawWorldMap(c, 425, 190, 900, 5);
+  const [bx, by] = world.project(BRAZIL.lon0, BRAZIL.lat0), [ex, ey] = world.project(BRAZIL.lon1, BRAZIL.lat1);
+  c.strokeStyle = R.yellow; c.lineWidth = 4; c.strokeRect(bx, by, ex - bx, ey - by);
+  c.globalAlpha = .5; c.beginPath(); c.moveTo(ex, by); c.lineTo(1345, 112); c.moveTo(ex, ey); c.lineTo(1345, 652); c.stroke(); c.globalAlpha = 1;
+  pixelBox(c, 1345, 112, 545, 540, '#000a30', R.yellow, 6);
+  c.save(); c.beginPath(); c.rect(1351, 118, 533, 528); c.clip();
+  const brazil = drawWorldMap(c, 1351, 118, 533, 9, BRAZIL);
+  c.restore();
+  ptext(c, 'BRASIL', 1868, 622, 4, 'gold', 'right');
+  const pts = SPOTS.map((s) => (s.abroad ? world : brazil).project(s.lon, s.lat));
+  // rota tracejada entre as paradas; a saída para Washington parte do Brasil no mapa-múndi
   c.fillStyle = R.yellow;
   for (let k = 1; k < pts.length; k++) {
-    const [x0, y0] = pts[k - 1], [x1, y1] = pts[k];
+    const from = SPOTS[k].abroad && !SPOTS[k - 1].abroad ? world.project(SPOTS[k - 1].lon, SPOTS[k - 1].lat) : pts[k - 1];
+    const [x0, y0] = from, [x1, y1] = pts[k];
     const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 18);
     for (let t = 1; t < n; t += 2) c.fillRect(Math.round(x0 + ((x1 - x0) * t) / n) - 3, Math.round(y0 + ((y1 - y0) * t) / n) - 3, 6, 6);
   }
@@ -267,9 +311,12 @@ function storyMap(c, a, keys) {
     const allWon = states.every((st) => st.won);
     const locked = states.every((st) => st.locked);
     if (s.hell) { c.fillStyle = here ? '#ff5020' : '#a02010'; for (let f = 0; f < 5; f++) c.fillRect(x - 20 + f * 8, y - 10 - ((f * 7 + a.frame / 4) % 14), 6, 14); }
-    mapPin(c, x, y, here ? R.red : allWon ? R.yellow : locked ? '#7a7a8a' : '#ff8c20', 4, here ? pulse : 0);
-    ptext(c, s.label, s.left ? x - 16 : x + 16, s.left ? y - 14 : y - 44, 3, locked ? 'dim' : 'white', s.left ? 'right' : 'left');
-    if (s.flag) paraFlag(c, x + 18, y - 26, 3);
+    const u = s.abroad ? 4 : 6;
+    mapPin(c, x, y, here ? R.red : allWon ? R.yellow : locked ? '#9a9ab0' : '#ff8c20', u, here ? pulse : 0);
+    const size = s.abroad ? 3 : 4, lx = x + (s.left ? -1 : 1) * (s.abroad ? 20 : 30), lw = ptextWidth(s.label, size);
+    c.fillStyle = 'rgba(0,6,40,.82)'; c.fillRect((s.left ? lx - lw : lx) - 8, y - u * 6 - size * 6, lw + 16, size * 12);
+    ptext(c, s.label, lx, y - u * 6, size, locked ? 'cream' : 'white', s.left ? 'right' : 'left');
+    if (s.flag) paraFlag(c, x + 34, y + 2, 3);
   });
   // herói da turnê
   const hero = HEROES[a.hero];
@@ -284,12 +331,12 @@ function storyMap(c, a, keys) {
     const border = st.picked ? R.red : st.won ? R.yellow : st.locked ? '#4a4a66' : R.cream;
     pixelBox(c, b.x, b.y, b.w, b.h, st.picked ? '#3a0a10' : '#000428', border, 6);
     if (st.picked && blink(a, 20, 30)) { c.strokeStyle = R.yellow; c.lineWidth = 4; c.strokeRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8); }
-    c.save(); if (st.locked) c.globalAlpha = 0.45;
+    c.save(); if (st.locked) c.globalAlpha = 0.6;
     pixelIcon(c, ch.boss, b.x + 70, b.y + 12, 116, 108);
     c.restore();
     ptext(c, String(ch.n), b.x + 26, b.y + 30, 5, st.picked ? 'gold' : 'creamOut');
-    ptext(c, ch.bossName, b.x + b.w / 2, b.y + 140, 3, st.locked ? 'dim' : 'creamOut', 'center', b.w - 20);
-    ptext(c, st.tag, b.x + b.w / 2, b.y + 170, 2, st.picked ? 'yellow' : st.won ? 'gold' : 'dim', 'center', b.w - 20);
+    ptext(c, ch.bossName, b.x + b.w / 2, b.y + 140, 3, st.locked ? 'silver' : 'creamOut', 'center', b.w - 20);
+    ptext(c, st.tag, b.x + b.w / 2, b.y + 170, 2, st.picked ? 'yellow' : st.won ? 'gold' : 'silver', 'center', b.w - 20);
   });
   // painel do capítulo atual
   const ch = currentChapter(run);
@@ -312,16 +359,14 @@ function optionsScreen(c, a, options, keys) {
   c.globalAlpha = 0.45; c.drawImage(backdropSN(), 0, 220, 1920, 640); c.globalAlpha = 1;
   ptext(c, 'OPÇÕES', W / 2, 105, 10, 'gold');
   options.forEach(([id, label], i) => {
-    const sel = a.kcur === i;
-    const y = optionItem(i).y + 40;
+    const sel = a.kcur === i, r = optionItem(i), y = r.y + r.h / 2;
     const [name, value] = label.split(': ');
-    const u = sel ? 6 : 5;
+    pixelBox(c, r.x, r.y, r.w, r.h, sel ? '#14082c' : '#000428', sel ? R.yellow : '#5878ff', 4);
     if (value) {
-      ptext(c, name, 420, y, u, sel ? 'gold' : 'silver', 'left', 880);
       const v = id === 'diff' && sel ? `◀ ${value} ▶` : value;
-      ptext(c, v, 1500, y, u, sel ? 'gold' : value === 'NÃO' ? 'dim' : 'cyan', 'right');
-    } else ptext(c, name, 420, y, u, sel ? 'gold' : 'silver', 'left');
-    if (sel && blink(a, 20, 30)) ptext(c, '▶', 370, y, 6, 'gold');
+      const w = ptext(c, v, r.x + r.w - 28, y, 4, sel ? 'gold' : value === 'NÃO' ? 'silver' : 'cyan', 'right');
+      ptext(c, name, r.x + 28, y, 4, sel ? 'gold' : 'creamOut', 'left', r.w - w - 90);
+    } else ptext(c, name, r.x + 28, y, 4, sel ? 'gold' : 'creamOut', 'left', r.w - 56);
   });
   controlsHint(c, 1010, keys, 'ALTERAR');
 }

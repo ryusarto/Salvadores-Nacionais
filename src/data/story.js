@@ -208,9 +208,47 @@ const HERO_REPLIES = {
   dney: ['Você pode apagar as luzes. As cozinhas continuam abertas.', 'Dá pra ver a saída daqui. Quem você manteve no escuro vai sair primeiro.'],
 };
 
+/** Resposta de cada Salvador aos cinco chefes do meio da turnê. */
+const ROAD_REPLIES = {
+  cica: { chupetinha: 'Quer engajamento? Filma a fila da comida. Ali sim tem gente de verdade.', pavanassi: 'Carimbo nenhum me tira do palco. Nem do banheiro.', fujao: 'Foge não. O refrão ainda nem entrou.', 'pai-fujao': 'Desliga o telefone e escuta: a calçada inteira está cantando.', laranjao: 'Muito quente pra você? Então sai de perto do meu microfone.' },
+  franco: { chupetinha: 'Vira a câmera. O assunto da foto é quem está comendo.', pavanassi: 'Documento? Toma o retrato: todo mundo junto, na mesma fila.', fujao: 'Fica parado, que essa foto é pra processo.', 'pai-fujao': 'Bonito o retrato na parede. O próximo é o do povo na sua sala.', laranjao: 'Arte não paga tarifa. Essa tela aqui atravessou a fronteira de graça.' },
+  belga: { chupetinha: 'Sua live está fora do tempo. Aqui quem marca o compasso é o povo.', pavanassi: 'Você carimba, eu risco o disco. Vamos ver o que o povo escuta.', fujao: 'Corre no seu ritmo. Eu chego na batida certa.', 'pai-fujao': 'Esse telefone vai dar ocupado. O grave já entrou pela porta.', laranjao: 'Pode taxar o vinil. O som passa por cima do muro.' },
+  majis: { chupetinha: 'Cortou a música? Eu ligo a guitarra no talo e ninguém ouve a sua live.', pavanassi: 'Cada um usa a porta que quiser. Se reclamar, eu derrubo a cabine no riff.', fujao: 'Seu avião não sobe com o chão tremendo.', 'pai-fujao': 'Os lustres já estão balançando. Quer ouvir o resto da música?', laranjao: 'Rock e rap nunca pediram visto. Aumenta o som.' },
+  trunks: { chupetinha: 'Larga esse celular e olha em volta. Tem gente com fome aqui.', pavanassi: 'Fila aqui só tem uma: a da comida. E ela anda.', fujao: 'Farejei você desde o saguão. Daqui não passa.', 'pai-fujao': 'Seus seguranças conhecem rua? Porque a rua me conhece.', laranjao: 'Atravessei o continente a pé se precisar. Você não vai parar essa caravana.' },
+  ryuchi: { chupetinha: 'Você fala muito. Uma frase certa vale mais que a sua live inteira.', pavanassi: 'Papel se corta fácil. Direito, não.', fujao: 'Quem corre de costas não vê a lâmina chegar.', 'pai-fujao': 'Eu entrei pela frente. Você é que não consegue sair.', laranjao: 'Barulho não é força. Respira e presta atenção.' },
+  mdep: { chupetinha: 'Filma a bota chegando, então. Vai dar visualização.', pavanassi: 'Essa cabine fecha por fora ou por dentro? Vou testar com um chute.', fujao: 'Pista de avião é boa pra correr. Eu também corro.', 'pai-fujao': 'Seu portão era de ouro. Era.', laranjao: 'Cheguei sem passaporte e sem pedir licença. A mesa está posta.' },
+  chapuh: { chupetinha: 'O Antônio não gostou da sua live. E olha que ele gosta de todo mundo.', pavanassi: 'Essas placas ficaram feias. Vou pintar por cima: entra todo mundo.', fujao: 'O Antônio adora quem corre. Vai, pode correr.', 'pai-fujao': 'Parede branca desse tamanho? Isso é um convite.', laranjao: 'Seu palácio ganhou um mural novo. De nada.' },
+  dney: { chupetinha: 'A bateria do seu celular acaba. A nossa panela, não.', pavanassi: 'Decreto seu não vale aqui. Abre a porta e sai da frente.', fujao: 'Mirei no pneu do avião. Agora a conversa é com você.', 'pai-fujao': 'Acabou o sinal. Agora é olho no olho.', laranjao: 'Você está demitido também. Foi o povo que assinou.' },
+};
+
 export function heroReply(hero, boss) {
-  return HERO_REPLIES[hero]?.[boss === 'zanata' ? 0 : boss === 'djabo' ? 1 : -1];
+  const at = boss === 'zanata' ? 0 : boss === 'djabo' ? 1 : -1;
+  return HERO_REPLIES[hero]?.[at] ?? ROAD_REPLIES[hero]?.[boss];
 }
+
+/** Cada capítulo apresenta um sistema da luta. {G} etc. viram a tecla ou o botão em uso. */
+const CHAPTER_LESSONS = {
+  zanata: 'DEFESA. Segure {G} para defender. Defender bem gasta pouca Ginga.',
+  chupetinha: 'GANCHO. ↓ + {H} acerta quem está no alto. Segure ↑ quando acertar para continuar o combo no ar.',
+  pavanassi: 'AGARRÃO. {T} passa por cima da defesa. Se for você o agarrado, aperte {T} para escapar.',
+  fujao: 'ARRANCADA. Acertou um golpe? → + {G} corre atrás e emenda outro.',
+  'pai-fujao': 'GOLPE BLINDADO. {G} + {H} aguenta dois golpes e derruba.',
+  laranjao: 'DEFESA PERFEITA. Aperte {G} bem na hora do golpe: não gasta Ginga e abre o contra-ataque.',
+  djabo: 'SUPER. {X} com três barras é o golpe mais forte. Guarde um para a segunda forma.',
+};
+const TOUCH_KEYS = { G: 'DEF', H: 'FORTE', T: 'AGARRAR', X: 'SUPER' };
+const PLAIN_KEYS = { G: 'Defesa', H: 'Forte', T: 'Agarrão', X: 'Super' };
+export function chapterLesson(boss, keys = {}, touch = false) {
+  const text = CHAPTER_LESSONS[boss];
+  return text ? 'NOVO NESTE CAPÍTULO: ' + text.replace(/\{(\w)\}/g, (_, k) => (touch ? TOUCH_KEYS[k] : keys[k] ? `${keys[k]} (${PLAIN_KEYS[k]})` : PLAIN_KEYS[k])) : '';
+}
+
+/**
+ * Rival secreto: quem vence o chefe do capítulo 3 ou do 6 sem usar Continuar é
+ * chamado para uma roda de rima com outro Salvador. Perder não tira o capítulo.
+ */
+export const SECRET_RIVAL = { franco: 'chapuh', chapuh: 'franco', majis: 'cica', cica: 'majis', ryuchi: 'dney', dney: 'ryuchi', trunks: 'mdep', mdep: 'trunks', belga: 'ryuchi' };
+export const SECRET_CHAPTERS = [2, 5];
 
 /** Título, fundo e cor dos epílogos individuais. */
 export const ENDING_PANELS = {

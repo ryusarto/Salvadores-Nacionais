@@ -10,7 +10,7 @@ sharp.concurrency(1);sharp.cache({memory:8,items:8,files:0});
 const result={characters:[]};
 for(const id of ['majis','chapuh','dney']){
  const ch=HEROES.find(c=>c.id===id),dir='production/sprites/final/'+id,files=(await fs.readdir(dir)).filter(f=>f.endsWith('.webp')&&!f.startsWith('__first-')).sort();
- const expected=[...Object.keys(STATE_ANIMS),...Object.keys(ch.moves).map(k=>'golpe-'+k)],inventory=[];
+ const expected=[...Object.keys(STATE_ANIMS),...Object.keys(ch.moves).filter(k=>!ch.moves[k].art).map(k=>'golpe-'+k)],inventory=[];
  for(const name of files){
   const {data:raw,info}=await sharp(path.join(dir,name)).ensureAlpha().raw().toBuffer({resolveWithObject:true});
   const n=info.width/info.height,frames=[];

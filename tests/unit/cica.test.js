@@ -22,7 +22,7 @@ const commands={
 };
 test('Ciça cobre os comandos comuns e usa o perfil correto no agarrão',()=>{
  const shared=Object.keys(HEROES[0].moves).filter(k=>HEROES.filter(h=>h!==ch).every(h=>h.moves[k]));
- assert.deepEqual(Object.keys(ch.moves).sort(),[...shared,'6H'].sort());
+ assert.deepEqual(Object.keys(ch.moves).sort(),[...new Set([...shared,'6H'])].sort());
  assert.equal(throwArtProfile({ch,face:1}).frames,6);
 });
 for(const side of [0,1])for(const [key,cmd] of Object.entries(commands)){

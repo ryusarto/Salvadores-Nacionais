@@ -2,9 +2,10 @@ import{HEROES}from'../data/characters/index.js';
 import{RETRO as R,ptext,ptextWidth,pwrap,pixelPortrait,pixelBox,playerTag,navyBackground}from'../render/retro-ui.js';
 import{drawBelemPresentation}from'../render/belem-stage.js';
 import{drawStoryScreen,drawStoryVsTag,storyPlace,drawStageThumb,BOSS_STAGES,drawHeroEnding}from'./story-screens.js';
+import {stepLabel} from '../core/combos.js';
 import {encounterStage} from '../data/stages.js';
 import {HERO_ENDINGS,CHAPTERS,ENDING_PANELS} from '../data/story.js';
-import {loadProgress,STORY_SCENE_LABELS} from './story.js';
+import {loadProgress,currentFight,STORY_SCENE_LABELS} from './story.js';
 import {drawStageSelect} from './stage-select.js';
 import {portraitId} from '../render/portrait-framing.js';
 import {drawRetroScreen,FOE_GRID,controlsHint,faceFlip} from './retro-screens.js';
@@ -27,7 +28,7 @@ function versus(c,a){
  pixelPortrait(c,left.id,inset(left)-t*300,215,645,860,faceFlip(left.id,1));
  pixelPortrait(c,right.id,W-645-inset(right)+t*300,215,645,860,faceFlip(right.id,-1));
  c.restore();
- const rightTag=a.mode==='vs2'?'2P':a.mode==='story'?'CHEFE':'CPU';
+ const rightTag=a.mode==='vs2'?'2P':a.mode==='story'?(a.story&&currentFight(a.story).kind==='secret'?'RIVAL':'CHEFE'):'CPU';
  playerTag(c,'1P',40,40,R.red,6);ptext(c,left.name,170,72,7,'gold','left',700);ptext(c,left.style.toUpperCase(),48,140,4,'creamOut','left',640);
  const tw=ptextWidth(rightTag,6)+40;playerTag(c,rightTag,1880-tw,40,R.blue,6);ptext(c,right.name,1840-tw-30,72,7,'gold','right',700);ptext(c,right.style.toUpperCase(),1872,140,4,'creamOut','right',640);
  const pop=1+Math.max(0,1-Math.min(1,(a.vsT-10)/12))*.6;
@@ -38,7 +39,30 @@ function versus(c,a){
  if(a.mode==='story'&&a.story)drawStoryVsTag(c,a);
  const failed=a.vsLoad?.phase==='failed';
  const msg=failed?'NÃO FOI POSSÍVEL PREPARAR A LUTA. START: TENTAR NOVAMENTE':a.vsReady===false?'CARREGANDO OS LUTADORES…':a.mode==='vs2'?'1P  •  FRENTE A FRENTE  •  2P':touchScreen()?'TOQUE PARA COMEÇAR A LUTA':'APERTE START PARA LUTAR';
- if(a.vsReady===false||a.frame%60<42)ptext(c,msg,960,1045,failed?3:5,failed?'gold':a.vsReady===false?'silver':'blue');
+ const loading=!failed&&(a.vsReady===false||a.arenaWarm===false);
+ if(loading)drawVsProgress(c,a);
+ else if(a.frame%60<42||failed)ptext(c,msg,960,1045,failed?3:5,failed?'gold':'blue');
+ if(!failed)drawVsTip(c,a,left);
+}
+/** Barra com a porcentagem do carregamento, no lugar do aviso de começar. */
+function drawVsProgress(c,a){
+ const percent=a.vsReady?99:a.vsLoading?.percent?.()??0,x=610,w=700,y=1026,h=34;
+ pixelBox(c,x,y,w,h,'#000',R.cream,4);
+ c.fillStyle=R.yellow;c.fillRect(x+6,y+6,Math.round((w-12)*percent/100),h-12);
+ ptext(c,`CARREGANDO ${percent}%`,960,y+h/2,3,percent>=52?'ink':'creamOut');
+}
+/** Um golpe do lutador por vez, para a espera ensinar alguma coisa. */
+function drawVsTip(c,a,hero){
+ const tips=vsTips(hero,a.vsGlyphs);if(!tips.length)return;
+ const tip=tips[Math.floor(a.vsT/210)%tips.length];
+ pixelBox(c,500,650,920,84,'rgba(0,0,10,.86)',R.yellow,4);
+ ptext(c,'DICA',520,674,3,'gold','left');ptext(c,tip.name.toUpperCase(),620,674,3,'creamOut','left',780);
+ ptext(c,tip.how.toUpperCase(),520,710,3,'cyan','left',880);
+}
+const TIP_MOVES=['5S','6S','4S','c1','2S','c2','SA1','SA3'];
+/** Golpes do lutador com nome e comando, na ordem em que vale aprender. */
+export function vsTips(hero,glyph={}){
+ return TIP_MOVES.filter(key=>hero.moves[key]?.name).map(key=>({name:hero.moves[key].name,how:`Aperte ${stepLabel(key,glyph)}`}));
 }
 const touchScreen=()=>typeof document!=='undefined'&&document.documentElement.classList.contains('touch');
 /** Menu de pausa por cima da luta. */
@@ -57,13 +81,13 @@ function result(c,a,keys){
  c.fillStyle='#000';c.fillRect(0,0,W,H);
  const winner=a.st.winner,win=winner===0,ch=a.st.f[winner??0].ch;
  c.save();c.beginPath();c.rect(0,0,780,H);c.clip();pixelPortrait(c,portraitId(ch),40,168,680,907,faceFlip(ch.id,1));c.restore();
- const head=winner===null?'EMPATE':a.mode==='vs2'?`${winner+1}P VENCE!`:win?'VITÓRIA!':'DERROTA';
+ const head=a.mode==='survival'?'FIM DA SEQUÊNCIA':winner===null?'EMPATE':a.mode==='vs2'?`${winner+1}P VENCE!`:win?'VITÓRIA!':'DERROTA';
  ptext(c,head,1317,225,15,winner===null?'silver':a.mode==='vs2'||win?'gold':'red','center',990);
  pixelBox(c,820,339,995,286,'#000',R.yellow,6);
  const s=a.stats;
  const comboText=`${s.maxCombo} ${s.maxCombo===1?'ACERTO':'ACERTOS'}`;
- [['TEMPO DE LUTA',`${Math.round(s.frames/60)} s`],['COMBO MÁXIMO',comboText],['DANO CAUSADO',String(s.dmg)],['ROUNDS',a.st.f[0].rounds+' × '+a.st.f[1].rounds]].forEach(([label,v],i)=>{ptext(c,label,860,386+i*64,4,'cream','left');ptext(c,v,1775,386+i*64,5,'gold','right');});
- ['REVANCHE','TROCAR PERSONAGEM','MENU'].forEach((label,i)=>{const sel=a.cur===i,y=713+i*91;const w=ptext(c,label,1305,y,sel?8:7,sel?'gold':'silver');if(sel&&a.frame%30<20)ptext(c,'▶',1305-w/2-50,y,7,'gold');});
+ [['TEMPO DE LUTA',`${Math.round(s.frames/60)} s`],['COMBO MÁXIMO',comboText],['DANO CAUSADO',String(s.dmg)],a.mode==='survival'?['VITÓRIAS SEGUIDAS',String(a.survival.wins)]:['ROUNDS',a.st.f[0].rounds+' × '+a.st.f[1].rounds]].forEach(([label,v],i)=>{ptext(c,label,860,386+i*64,4,'cream','left');ptext(c,v,1775,386+i*64,5,'gold','right');});
+ [a.mode==='survival'?'COMEÇAR DE NOVO':'REVANCHE','TROCAR PERSONAGEM','MENU'].forEach((label,i)=>{const sel=a.cur===i,y=713+i*91;const w=ptext(c,label,1305,y,sel?8:7,sel?'gold':'silver');if(sel&&a.frame%30<20)ptext(c,'▶',1305-w/2-50,y,7,'gold');});
  controlsHint(c,1045,keys,'CONFIRMAR',null);
 }
 /** Finais dos Salvadores (dentro de OPÇÕES). */

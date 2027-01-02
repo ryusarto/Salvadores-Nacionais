@@ -2,9 +2,14 @@ import { EMPTY_INPUT } from '../core/input.js';
 import { createInputQueue, logicalInput, captureInput, sampleInput, resetInputQueue } from './combat-input-queue.js';
 
 const keyboardState = d => logicalInput(k => !!(d.held[k] || d.touch?.[k]));
-export function captureCombatInput(d) { captureInput(d.combatKeyboard ||= createInputQueue(), keyboardState(d)); }
+const keyboardState2 = d => logicalInput(k => !!d.held2?.[k]);
+export function captureCombatInput(d) {
+  captureInput(d.combatKeyboard ||= createInputQueue(), keyboardState(d));
+  if (d.split) captureInput(d.combatKeyboard2 ||= createInputQueue(), keyboardState2(d));
+}
 export function clearCombatInput(d) {
   resetInputQueue(d.combatKeyboard ||= createInputQueue(), keyboardState(d));
+  if (d.combatKeyboard2) resetInputQueue(d.combatKeyboard2, keyboardState2(d));
   for (const p of Object.values(d.pads)) resetInputQueue(p.combat ||= createInputQueue(), logicalInput(k => !!p.now[k]));
 }
 
@@ -25,7 +30,54 @@ const KEYMAP = {
   Enter: 'start', Escape: 'back', F1: 'boxes', F2: 'dummy', F3: 'level',
 };
 export const DEFAULT_PAD = { 2: 'L', 3: 'M', 1: 'H', 0: 'S', 5: 'G', 6: 'G', 4: 'T', 7: 'X', 9: 'start', 8: 'back', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
-const PAD_STORE = 'sn-controle';
+const PAD_STORE = 'sn-controle', KEY_STORE = 'sn-teclado';
+/** Dois jogadores no mesmo teclado: cada mão de cada um cai num lado. */
+const SPLIT = {
+  KeyA: [0, 'left'], KeyD: [0, 'right'], KeyW: [0, 'up'], KeyS: [0, 'down'],
+  KeyF: [0, 'L'], KeyG: [0, 'M'], KeyH: [0, 'H'], KeyR: [0, 'S'], KeyT: [0, 'G'], KeyY: [0, 'T'], KeyV: [0, 'X'],
+  ArrowLeft: [1, 'left'], ArrowRight: [1, 'right'], ArrowUp: [1, 'up'], ArrowDown: [1, 'down'],
+  KeyJ: [1, 'L'], KeyK: [1, 'M'], KeyL: [1, 'H'], KeyI: [1, 'S'], KeyU: [1, 'G'], KeyO: [1, 'T'], KeyP: [1, 'X'],
+  Numpad1: [1, 'L'], Numpad2: [1, 'M'], Numpad3: [1, 'H'], Numpad5: [1, 'S'], Numpad4: [1, 'G'], Numpad6: [1, 'T'], Numpad0: [1, 'X'],
+  Enter: [1, 'start'], Escape: [0, 'back'],
+};
+const ATTACKS = ['L', 'M', 'H', 'S', 'G', 'T', 'X'];
+const FIXED = Object.entries(KEYMAP).filter(([, a]) => !ATTACKS.includes(a)).map(([code]) => code);
+const defaultKeys = () => ({ ...KEYMAP });
+const loadKeys = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY_STORE) || 'null');
+    if (!saved || typeof saved !== 'object') return defaultKeys();
+    const map = Object.fromEntries(Object.entries(KEYMAP).filter(([, a]) => !ATTACKS.includes(a)));
+    for (const a of ATTACKS) { const code = saved[a]; if (typeof code !== 'string' || FIXED.includes(code) || map[code]) return defaultKeys(); map[code] = a; }
+    return map;
+  } catch { return defaultKeys(); }
+};
+/** Rótulo curto de uma tecla física. */
+export const keyName = code => code.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'NUM ')
+  .replace(/^(Shift|Control|Alt)(Left|Right)$/, (_, k, s) => `${k === 'Control' ? 'CTRL' : k.toUpperCase()} ${s === 'Left' ? 'ESQ' : 'DIR'}`).toUpperCase().slice(0, 12);
+
+/** Troca a tecla de um golpe. Se a tecla já era de outro golpe, os dois trocam. */
+export function remapKey(d, action, code) {
+  if (!ATTACKS.includes(action) || FIXED.includes(code)) return false;
+  const mine = Object.keys(d.keyMap).find(c => d.keyMap[c] === action), other = d.keyMap[code];
+  for (const c of Object.keys(d.keyMap)) if (d.keyMap[c] === action) delete d.keyMap[c];
+  if (other && other !== action) { for (const c of Object.keys(d.keyMap)) if (d.keyMap[c] === other) delete d.keyMap[c]; d.keyMap[mine] = other; }
+  d.keyMap[code] = action;
+  const saved = Object.fromEntries(ATTACKS.map(a => [a, Object.keys(d.keyMap).find(c => d.keyMap[c] === a)]));
+  try { localStorage.setItem(KEY_STORE, JSON.stringify(saved)); } catch { /* vale só nesta sessão */ }
+  return true;
+}
+export function resetKeys(d) {
+  d.keyMap = defaultKeys();
+  try { localStorage.removeItem(KEY_STORE); } catch { /* nada a apagar */ }
+}
+
+/** Liga ou desliga o teclado dividido entre 1P ('kb') e 2P ('kb2'). */
+export function setKeyboardSplit(d, on) {
+  if (!!d.split === !!on) return;
+  d.split = !!on; d.held = {}; d.held2 = {}; d.kbPressed = {}; d.kbPressed2 = {};
+  clearCombatInput(d);
+}
 /** Nome de cada botão do controle no padrão PlayStation (índices do mapeamento padrão). */
 export const PS_NAMES = { 0: '✕', 1: '○', 2: '□', 3: '△', 4: 'L1', 5: 'R1', 6: 'L2', 7: 'R2', 8: 'Create', 9: 'Options', 10: 'L3', 11: 'R3', 12: '↑', 13: '↓', 14: '←', 15: '→', 16: 'PS', 17: 'Touchpad' };
 const loadPad = () => {
@@ -63,24 +115,26 @@ export function rumble(d, strong = 0.6, weak = 0.4, ms = 90) {
 }
 
 export function createDevices(target = window) {
-  const d = { held: {}, pressed: {}, padPrev: {}, padMap: loadPad(), padName: null, rawPrev: [], lastRaw: null, notice: null, kind: 'teclado', kbPressed: {}, pads: {} };
+  const d = { held: {}, held2: {}, split: false, keyMap: loadKeys(), lastKey: null, kbPressed2: {}, pressed: {}, padPrev: {}, padMap: loadPad(), padName: null, rawPrev: [], lastRaw: null, notice: null, kind: 'teclado', kbPressed: {}, pads: {} };
   target.addEventListener('keydown', (e) => {
-    const k = KEYMAP[e.code];
+    if (!e.repeat) d.lastKey = e.code;
+    const [player, k] = d.split ? SPLIT[e.code] || [] : [0, d.keyMap[e.code]];
     if (!k) return;
     d.kind = 'teclado';
     e.preventDefault();
-    if (!d.held[k]) {
+    const held = player ? d.held2 : d.held;
+    if (!held[k]) {
       d.pressed[k] = true;
-      d.kbPressed[k] = true;
+      (player ? d.kbPressed2 : d.kbPressed)[k] = true;
     }
-    d.held[k] = true;
+    held[k] = true;
     captureCombatInput(d);
   });
   target.addEventListener('keyup', (e) => {
-    const k = KEYMAP[e.code];
-    if (k) { d.held[k] = false; captureCombatInput(d); }
+    const [player, k] = d.split ? SPLIT[e.code] || [] : [0, d.keyMap[e.code]];
+    if (k) { (player ? d.held2 : d.held)[k] = false; captureCombatInput(d); }
   });
-  target.addEventListener('blur', () => { d.held = {}; d.touch = {}; clearCombatInput(d); });
+  target.addEventListener('blur', () => { d.held = {}; d.held2 = {}; d.touch = {}; clearCombatInput(d); });
   // Events preserve a disconnect/reconnect that happens between two polls,
   // including two physical controllers reporting the same model id.
   target.addEventListener('gamepaddisconnected', ({ gamepad }) => {
@@ -176,6 +230,7 @@ export function pollPad(d) {
 export function readInputFrom(d, src) {
   if (src == null) return { ...EMPTY_INPUT };
   if (src === 'kb') return sampleInput(d.combatKeyboard ||= createInputQueue(), keyboardState(d));
+  if (src === 'kb2') return sampleInput(d.combatKeyboard2 ||= createInputQueue(), keyboardState2(d));
   const pad = d.pads[src];
   return pad ? sampleInput(pad.combat ||= createInputQueue(), logicalInput(k => !!pad.now[k])) : { ...EMPTY_INPUT };
 }
@@ -185,6 +240,11 @@ export function takePressedFrom(d, src) {
   if (src === 'kb') {
     const p = d.kbPressed;
     d.kbPressed = {};
+    return p;
+  }
+  if (src === 'kb2') {
+    const p = d.kbPressed2;
+    d.kbPressed2 = {};
     return p;
   }
   const s = d.pads[src];
@@ -197,6 +257,7 @@ export function takePressedFrom(d, src) {
 /** Limpa os apertos guardados de todas as fontes (ao trocar de tela). */
 export function clearPressed(d) {
   d.kbPressed = {};
+  d.kbPressed2 = {};
   for (const s of Object.values(d.pads)) s.pressed = {};
 }
 
@@ -224,7 +285,9 @@ export function glyphs(d) {
     for (const [b, a] of Object.entries(d.padMap)) if (!g[a]) g[a] = PS_NAMES[b] || `B${b}`;
     return g;
   }
-  return { L: 'J', M: 'K', H: 'L', S: 'I', G: 'U', T: 'O', X: 'P', start: 'ENTER', back: 'ESC' };
+  const g = { start: 'ENTER', back: 'ESC' };
+  for (const [code, a] of Object.entries(d.keyMap || KEYMAP)) if (ATTACKS.includes(a) && !g[a]) g[a] = keyName(code);
+  return g;
 }
 
 const on = (d, k) => !!(d.held[k] || d.pad?.[k] || d.touch?.[k]);

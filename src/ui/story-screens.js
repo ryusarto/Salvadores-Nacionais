@@ -241,7 +241,8 @@ function talk(c, a, keys) {
   const hero = heroOf(a);
   const foe = ALL[f.foe];
   const ch = currentChapter(run);
-  banner(c, `CHEFE — ${foe.name}`, ch.place);
+  const secret = f.kind === 'secret';
+  banner(c, `${secret ? 'RIVAL SECRETO' : 'CHEFE'} — ${foe.name}`, ch.place);
   const speaking = (ch_) => line.who === ch_.id;
   c.save(); c.beginPath(); c.rect(0, 140, W, 940); c.clip();
   for (const [ch_, x, face] of [[hero, hero.id === 'cica' ? 8 : -40, 1], [foe, 1360, -1]]) {
@@ -252,7 +253,7 @@ function talk(c, a, keys) {
   }
   c.restore();
   ptext(c, '1P', 40, 175, 5, 'cyan', 'left');
-  ptext(c, 'CHEFE', 1880, 175, 5, 'red', 'right');
+  ptext(c, secret ? 'RIVAL' : 'CHEFE', 1880, 175, 5, 'red', 'right');
   // caixa do narrador (em cima) ou de fala (embaixo, com o nome de quem fala)
   const narrator = !line.who;
   const bx = 520, bw = 880;
@@ -303,9 +304,9 @@ export const storyPlace = (a) => currentChapter(a.story).place;
 /** Selo na tela de versus mostrando em que ponto da turnê a luta está. */
 export function drawStoryVsTag(c, a) {
   const f = currentFight(a.story);
-  const label = 'CHEFE DA TURNÊ';
+  const label = f.kind === 'boss' ? 'CHEFE DA TURNÊ' : 'RIVAL SECRETO';
   c.save();
-  c.translate(W / 2, 660);
+  c.translate(W / 2, 235);
   pixelBox(c, -260, -42, 520, 84, f.kind === 'boss' ? R.red : R.yellow, R.yellow, 6);
   ptext(c, label, 0, 0, 5, 'creamOut', 'center', 470);
   c.restore();

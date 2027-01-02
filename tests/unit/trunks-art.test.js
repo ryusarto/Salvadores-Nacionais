@@ -14,7 +14,7 @@ import sharp from 'sharp';
 
 test('Trunks has dedicated art for every state and move; old aliases cannot override it', () => {
   assert.deepEqual(trunks.spriteAlias, {});
-  const required = [...Object.keys(STATE_ANIMS), ...Object.keys(trunks.moves).map(k => 'golpe-' + k)].sort();
+  const required = [...Object.keys(STATE_ANIMS), ...Object.keys(trunks.moves).filter(k => !trunks.moves[k].art).map(k => 'golpe-' + k)].sort();
   const folder = new URL('../../production/sprites/final/trunks/', import.meta.url);
   const names = readdirSync(folder).filter(f=>!f.startsWith('__first-')).map(f => f.replace('.webp', '')).sort();
   assert.deepEqual(names, required);

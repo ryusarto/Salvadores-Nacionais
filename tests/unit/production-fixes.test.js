@@ -50,5 +50,5 @@ test('tutorial distingue etapa cumprida de etapa pulada',()=>{
 });
 
 test('opções rejeitam tipos inválidos vindos do armazenamento',()=>{
- assert.deepEqual(loadPreferences({getItem:()=>'{"leftHanded":"false","largeButtons":1,"reducedEffects":true}'}),{leftHanded:false,largeButtons:false,reducedEffects:true});
+ assert.deepEqual(loadPreferences({getItem:()=>'{"leftHanded":"false","largeButtons":1,"reducedEffects":true}'}),{leftHanded:false,largeButtons:false,reducedEffects:true,highContrast:false,largeText:false,wideArena:false});
 });

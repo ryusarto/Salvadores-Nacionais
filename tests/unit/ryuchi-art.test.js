@@ -18,7 +18,7 @@ import { fight } from './helpers.js';
 const frame = f => Math.floor(spriteProgress(f, animFor(f, 0)) * 6);
 test('Ryuchi has 114 dedicated animations with complete six-frame native views', async () => {
  assert.deepEqual(ryuchi.spriteAlias,{});
- const required=[...Object.keys(STATE_ANIMS),...Object.keys(ryuchi.moves).map(k=>'golpe-'+k)].sort();
+ const required=[...Object.keys(STATE_ANIMS),...Object.keys(ryuchi.moves).filter(k=>!ryuchi.moves[k].art).map(k=>'golpe-'+k)].sort();
  const root=new URL('../../',import.meta.url),hashes=new Set();
  assert.equal(Object.keys(RYUCHI_ART_CROPS).length,8);assert.equal(Object.keys(RYUCHI_LEFT_ART_CROPS).length,8);
  for(const left of[false,true]){
