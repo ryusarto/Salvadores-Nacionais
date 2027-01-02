@@ -9,6 +9,6 @@ export const stageName = id => STAGES.find(stage => stage.id === id)?.name || 'A
 
 export function encounterStage(app) {
   if (app.mode === 'story' && app.story) return CHAPTER_STAGES[app.story.chapter] || 'belem';
-  if (canChooseStage(app.mode) && validStage(app.stageId)) return app.stageId;
+  if ((canChooseStage(app.mode) || app.mode === 'survival') && validStage(app.stageId)) return app.stageId;
   return app.foe?.stage || (app.foe?.id === 'chupetinha' ? 'palco' : app.foe?.id === 'pavanassi' ? 'banheiros' : 'belem');
 }

@@ -64,7 +64,7 @@ export function moveFamily(id, key, move = ALL[id].moves[key]) {
 }
 
 export function attackCatalog() {
-  return ATTACK_HEROES.flatMap(id => Object.entries(ALL[id].moves).filter(([key]) => key !== '5L').flatMap(([key, base]) =>
+  return ATTACK_HEROES.flatMap(id => Object.entries(ALL[id].moves).filter(([key, m]) => key !== '5L' && !m.art).flatMap(([key, base]) =>
     [false, ...(base.turbo ? [true] : [])].flatMap(turbo => [1, -1].map(face => {
       const move = turbo ? base.turbo : base, direction = face > 0 ? 'right' : 'left', action = 'golpe-' + key + (turbo ? '-turbo' : '');
       return { id, key, action, face, direction, turbo, family: moveFamily(id, key, move), duration: move.total,
@@ -655,7 +655,7 @@ export async function runAuthoredAttacksBrowser() {
       page.on('pageerror',e=>report.errors.push({view,message:e.message}));
       page.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('/favicon.ico'))report.errors.push({view,status:r.status(),url:r.url()});});
       page.on('requestfailed',r=>report.requestFailures.push({view,url:r.url(),error:r.failure()?.errorText}));
-      await page.goto(arg('base','http://127.0.0.1:8871')+'/dist/salvadores-nacionais.html?boxes='+Number(browserBoxes())+(mobile?'&touch=1':''),{waitUntil:'domcontentloaded'});
+      await page.goto(arg('base','http://127.0.0.1:8871')+'/dist/salvadores-nacionais.html?art=native&boxes='+Number(browserBoxes())+(mobile?'&touch=1':''),{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.__app?.frame>5&&!document.getElementById('loading'));
       await enterTraining(page,plan[0].id,mobile);
       const widths=[...new Set(plan.map(p=>HERO_ART_ACTIONS[p.id][p.action][p.direction].runtimeScale*768))];
@@ -770,7 +770,7 @@ export async function runAuthoredAttacksBrowser() {
         p.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('/favicon.ico'))report.errors.push({view,cold:true,status:r.status(),url:r.url()});});
         p.on('requestfailed',r=>report.requestFailures.push({view,cold:true,url:r.url(),error:r.failure()?.errorText}));
         try {
-          await p.goto(arg('base','http://127.0.0.1:8871')+'/dist/salvadores-nacionais.html?boxes='+Number(browserBoxes())+(mobile?'&touch=1':''),{waitUntil:'domcontentloaded'});
+          await p.goto(arg('base','http://127.0.0.1:8871')+'/dist/salvadores-nacionais.html?art=native&boxes='+Number(browserBoxes())+(mobile?'&touch=1':''),{waitUntil:'domcontentloaded'});
           await p.waitForFunction(()=>window.__app?.frame>5&&!document.getElementById('loading'));
           await enterTraining(p,item.id,mobile);
           await p.evaluate(installSpriteDrawCapture,{drawsKey:'__snDraws',compositesKey:'__snLayers',renderWidths:widths,cellSize:768});
@@ -873,7 +873,7 @@ export async function runAuthoredFamiliesBrowser() {
         page.on('pageerror',e=>report.errors.push({view,message:e.message}));
         page.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('/favicon.ico'))report.errors.push({view,status:r.status(),url:r.url()});});
         page.on('requestfailed',r=>report.requestFailures.push({view,url:r.url(),error:r.failure()?.errorText}));
-        await page.goto(arg('base','http://127.0.0.1:8871')+'/dist/salvadores-nacionais.html?boxes='+Number(browserBoxes())+(mobile?'&touch=1':''),{waitUntil:'domcontentloaded'});
+        await page.goto(arg('base','http://127.0.0.1:8871')+'/dist/salvadores-nacionais.html?art=native&boxes='+Number(browserBoxes())+(mobile?'&touch=1':''),{waitUntil:'domcontentloaded'});
         await page.waitForFunction(()=>window.__app?.frame>5&&!document.getElementById('loading'));
         await enterTraining(page,plan[0].id,mobile);
         const widths=[...new Set(plan.map(i=>HERO_ART_ACTIONS[i.id][i.action][i.direction].runtimeScale*768))];
@@ -1014,7 +1014,7 @@ async function openExtraHarnessPage(browser,report,id,view,tag){
     page.on('pageerror',e=>report.errors.push({view,tag,message:e.message}));
     page.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('/favicon.ico'))report.errors.push({view,tag,status:r.status(),url:r.url()});});
     page.on('requestfailed',r=>report.requestFailures.push({view,tag,url:r.url(),error:r.failure()?.errorText}));
-    await page.goto(browserArg('base','http://127.0.0.1:8871')+'/dist/salvadores-nacionais.html?boxes='+Number(browserBoxes())+(mobile?'&touch=1':''),{waitUntil:'domcontentloaded'});
+    await page.goto(browserArg('base','http://127.0.0.1:8871')+'/dist/salvadores-nacionais.html?art=native&boxes='+Number(browserBoxes())+(mobile?'&touch=1':''),{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.__app?.frame>5&&!document.getElementById('loading'));
     await enterTraining(page,id,mobile);
     const widths=[...new Set(Object.values(HERO_ART_ACTIONS[id]||{}).flatMap(sides=>Object.values(sides).map(item=>item.runtimeScale*768)))];

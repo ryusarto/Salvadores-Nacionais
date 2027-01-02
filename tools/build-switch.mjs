@@ -227,10 +227,10 @@ if (existsSync('production/stages')) {
 const soundtrack = {};
 if (existsSync('production/music/manifest.json')) {
   const manifest = JSON.parse(readFileSync('production/music/manifest.json', 'utf8'));
-  for (const { id, title, hero, path, duration } of manifest.tracks) {
+  for (const { id, title, artist, hero, path, duration } of manifest.tracks) {
     const src = join('production/music', path);
     const rel = `assets/music/${path}`;
-    soundtrack[id] = { title, hero, duration, url: rel };
+    soundtrack[id] = { title, artist, hero, duration, url: rel };
     if (!skipAssets && existsSync(src)) {
       const dest = join(outDir, rel);
       mkdirSync(dirname(dest), { recursive: true });

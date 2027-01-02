@@ -227,7 +227,7 @@ try {
     page.on('pageerror', e => report.errors.push({ viewport, message: e.message }));
     page.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('/favicon.ico')) report.errors.push({ viewport, status: r.status(), url: r.url() }); });
     page.on('requestfailed', r => report.requestsFailed.push({ viewport, url: r.url(), failure: r.failure()?.errorText }));
-    await page.goto(base + '/dist/salvadores-nacionais.html?boxes=1' + (mobile ? '&touch=1' : ''), { waitUntil: 'domcontentloaded' });
+    await page.goto(base + '/dist/salvadores-nacionais.html?art=native&boxes=1' + (mobile ? '&touch=1' : ''), { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => __app?.frame > 5 && !document.getElementById('loading'));
     await enterTraining(page, heroes[0], mobile);
     const widths = [...new Set(heroes.flatMap(id => ['left', 'right'].map(direction => HERO_ART_ACTIONS[id]['golpe-5L'][direction].runtimeScale * 768)))];

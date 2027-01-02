@@ -26,7 +26,7 @@ export function createMobileHud(root) {
       if(f.state==='dizzy')feedback.push('TONTO!');
       else if(f.dizzyM>0)feedback.push(`TONTURA ${Math.round(f.dizzyM/SYS.DIZZY_METER.max*100)}%`);
       label(nodes.feedback,feedback.join(' · '));
-      label(nodes.resource, `${'★'.repeat(f.rounds)}${'☆'.repeat(Math.max(0,SYS.ROUNDS_TO_WIN-f.rounds))}${resource ? ' · '+resource : ''}`);
+      label(nodes.resource, `${'★'.repeat(f.rounds)}${'☆'.repeat(Math.max(0,(app.st.roundsToWin??SYS.ROUNDS_TO_WIN)-f.rounds))}${resource ? ' · '+resource : ''}`);
     });
     label(clock, app.st.training ? '∞' : Math.max(0, Math.ceil(app.st.timer / SYS.FPS)));
     label(round, app.st.training ? 'TREINO' : `ROUND ${app.st.round}`);

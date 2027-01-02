@@ -9,9 +9,9 @@ const frame=(name,i=1)=>readRgbaPng(readFileSync(new URL(`${name}-${i}.png`,root
 
 test('forward plus keyboard L uses the corrected Majis heavy strip',()=>{
   const st=fight('majis','zanata',700);
-  // Keyboard L maps to logical H; forward has no 6H and therefore selects 5H.
+  // Keyboard L maps to logical H; 6H é um golpe próprio que usa o desenho do 5H.
   run(st,1,I({x:1,H:1}));
-  assert.equal(st.f[0].moveKey,'5H');
+  assert.equal(st.f[0].moveKey,'6H');
   assert.equal(animFor(st.f[0],0).name,'golpe-5H');
 });
 

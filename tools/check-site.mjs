@@ -20,6 +20,8 @@ assert.match(html, /rel="apple-touch-icon" href="app-icons\/icon-180.png"/);
 const appManifest=JSON.parse(await fs.readFile(path.join(root,'app.webmanifest'),'utf8'));
 assert.equal(appManifest.start_url,'./index.html');assert.equal(appManifest.scope,'./');assert.equal(appManifest.display,'standalone');
 for(const size of [180,192,512]){const icon=await sharp(path.join(root,`app-icons/icon-${size}.png`)).metadata();assert.equal(icon.width,size);assert.equal(icon.height,size);}
+const card=await sharp(path.join(root,'app-icons/social-card.jpg')).metadata();assert.equal(card.width,1200);assert.equal(card.height,630);
+assert.match(html, /property="og:image" content="https:\/\/ryusarto.github.io\/Salvadores-Nacionais\/app-icons\/social-card.jpg"/);
 assert.deepEqual(appManifest.icons.map(icon=>icon.src),[192,512].map(size=>`app-icons/icon-${size}.png`));
 for(let i=0;i<names.length;i++){
  const marker='window.__'+names[i]+'=',start=html.indexOf(marker)+marker.length;

@@ -28,7 +28,7 @@ if(previous&&(previous.version!==6||previous.sequences!==106||previous.inventory
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const visible=b=>{for(let i=0;i<b.length;i+=4)if(!b[i+3])b.fill(0,i,i+3);return b;};
 const cell=(raw,index)=>{const b=Buffer.alloc(768*768*4);for(let y=0;y<768;y++)raw.copy(b,y*768*4,(y*9216+index*768)*4,(y*9216+index*768+768)*4);return b;};
-const actions=[...Object.keys(STATE_ANIMS),...Object.entries(franco.moves).flatMap(([k,m])=>['golpe-'+k,...(m.turbo?['golpe-'+k+'-turbo']:[])])];
+const actions=[...Object.keys(STATE_ANIMS),...Object.entries(franco.moves).filter(([,m])=>!m.art).flatMap(([k,m])=>['golpe-'+k,...(m.turbo?['golpe-'+k+'-turbo']:[])])];
 const fxNames=['adversario-sugado','flash-aereo','flash-cima','flash-horizontal','flash-impacto','flash-obturador','quadro-abertura','quadro-fechamento','quadro-obra-prima','quadro-succao','tinta-final-turbo','tinta-giro','tinta-impacto','tinta-libera-tudo','tinta-pincelada-curta','tinta-pincelada-larga','tinta-pressao','tinta-sobe-som'];
 if(manifest.cell?.join()!=='768,768'||manifest.foot?.join()!=='384,700'||manifest.framesPerAction!==12)throw Error('Invalid body cell/root contract');
 const ids=new Map(manifest.inventory.map(e=>[e.direction+'/'+e.action,e]));

@@ -39,6 +39,7 @@ export function createMatch(o) {
     winner: null,
     roundWinner: null,
     training: !!o.training,
+    roundsToWin: o.roundsToWin || SYS.ROUNDS_TO_WIN,
     initialChars: [...o.chars],
     dmgMul: o.dmgMul || [1, 1], // multiplicador do dano causado por cada lado (dificuldade)
     rng: makeRng(o.seed ?? 1),
@@ -219,7 +220,7 @@ export function step(st, in0 = EMPTY_INPUT, in1 = EMPTY_INPUT) {
       if (w.y <= 0 && w.hp > 0) setState(w, 'win');
     }
     if (st.pf >= SYS.KO_FRAMES) {
-      const need = SYS.ROUNDS_TO_WIN;
+      const need = st.roundsToWin ?? SYS.ROUNDS_TO_WIN;
       if (a.rounds >= need || b.rounds >= need) {
         st.phase = 'over';
         st.winner = a.rounds > b.rounds ? 0 : b.rounds > a.rounds ? 1 : null;

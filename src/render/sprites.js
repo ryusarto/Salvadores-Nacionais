@@ -5,7 +5,7 @@ import { HERO_ART_ACTIONS } from '../data/hero-art-actions.js';
 import { FIGHTER_EXCLUSIVE_ART } from '../data/fighter-exclusive-art.js';
 import { authoredActionPacks, authoredActionView, authoredCrouchHoldView, createAuthoredActionSelector } from './authored-actions.js';
 import { ALTERNATE_PALETTES } from '../data/alternate-palettes.js';
-import { animFor, CELL, FOOT } from './anim.js';
+import { borrowedArtView, animFor, CELL, FOOT } from './anim.js';
 import { characterSpriteBases } from './sprite-pack-ids.js';
 import { spriteProgress } from './sprite-timing.js';
 import { paiAnimation } from './pai-fujao-timing.js';
@@ -29,6 +29,16 @@ const VISIBLE = {}; // native body actually painted while its requested replacem
 const PREVIEW_VISIBLE = {}; // alternate preview last painted; P1's normal pose cannot replace this owner
 const DEMANDED = {}; // latest visible/requested strip per facing pack; bounded by the existing cache budget
 let access = 0;
+let memory = null; // { maxCell, budget } set by the page for the current device
+
+/** Cell size kept after decoding and the decoded bytes all packs may share. */
+export function configureSpriteMemory(options) { memory = options ? { ...options } : null; }
+const bitmapBytes = cv => cv ? cv.width * cv.height * 4 : 0;
+function decodedBytes() {
+  let total = 0;
+  for (const set of Object.values(REG)) for (const s of Object.values(set)) if (s.lazy) total += bitmapBytes(s.cv) + (s.cvAlt === s.cv ? 0 : bitmapBytes(s.cvAlt));
+  return total;
+}
 
 function trimDecoded(id, keep) {
   const group = GROUPS[id] || id;
@@ -41,7 +51,8 @@ function trimDecoded(id, keep) {
   const protectedStrips = new Set(demanded);
   if (!protectedStrips.size || DEMANDED[keep.id] === keep) protectedStrips.add(keep);
   const oldest = loaded.filter(s => !protectedStrips.has(s) && (s.pinIdle === false || s.name !== 'parado')).sort((a,b)=>a.used-b.used);
-  while (loaded.length > limit && oldest.length) {
+  // Spare shared budget keeps recent moves sharp instead of falling back to previews.
+  while (loaded.length > limit && oldest.length && !(memory && decodedBytes() <= memory.budget)) {
     releaseDecoded(oldest.shift());
     loaded.pop();
   }
@@ -111,7 +122,7 @@ function loadStrip(s,priority=demandPriority(s)) {
 }
 function loadStripOffThread(s,job,priority) {
   const strength=s.material===false?0:materialStrength(s.id);
-  return decodeStripOffThread(s.url,{strength,keyOut:!s.trueAlpha,signal:job.signal,priority,getPriority:()=>job.priority}).then(r=>{
+  return decodeStripOffThread(s.url,{strength,keyOut:!s.trueAlpha,maxCell:memory?.maxCell,signal:job.signal,priority,getPriority:()=>job.priority}).then(r=>{
     if(!current(s,job)){closeBitmap(r.bitmap);return;}
     if(r.material)noteMaterialOffThread();setDecoded(s,r.bitmap,r.w,r.h);s.lastError=null;
   },error=>{
@@ -146,6 +157,26 @@ export function prepareOpening(ch,face=1) {
   const direction=face<0?'left':'right';
   const ids=[...new Set([spriteSetId({ch,face}),HERO_ART_ACTIONS[ch.id]?.parado?.[direction]?.pack].filter(Boolean))];
   return Promise.all(ids.flatMap(id=>[...new Set(['parado',...(WARMUPS[id]||[])])].map(name=>REG[id]?.[name]).filter(Boolean).map(s=>loadStrip(s,'essential')))).then(()=>{});
+}
+let aheadRun=0;
+/**
+ * Decodes the moves each fighter is most likely to use next, one at a time and
+ * only while the shared memory budget has room, so a first use is already sharp.
+ * @param {Array<{ch:Object,face:number}>} fighters
+ */
+export async function decodeAhead(fighters) {
+  const run=++aheadRun;
+  if(!memory||!spriteWorkerAvailable()||saveData())return;
+  const lists=fighters.map(({ch,face})=>{
+    const direction=face<0?'left':'right',actions=HERO_ART_ACTIONS[ch.id]||{},base=spriteSetId({ch,face});
+    const names=new Set([...Object.keys(REG[base]||{}),...Object.keys(actions)]);
+    return [...names].sort((a,b)=>warmRank(a)-warmRank(b)).map(name=>REG[actions[name]?.[direction]?.pack]?.[name]||REG[base]?.[name]).filter(s=>s?.lazy);
+  });
+  for(let i=0;i<Math.max(0,...lists.map(list=>list.length));i++)for(const list of lists){
+    const s=list[i];if(!s||s.cv||s.failed||s.inactive)continue;
+    if(run!==aheadRun||decodedBytes()>memory.budget*.85)return;
+    await loadStrip(s,'background');
+  }
 }
 function cacheFiles(urls,id) {
   if(typeof fetch!=='function')return Promise.resolve();
@@ -280,7 +311,7 @@ function altSource(s,priority='background') {
     const of = s.altFor = s.cv;
     const job=lifecycle(s);
     const strength = s.material === false ? 0 : materialStrength(s.id);
-    s.altLoading=decodeAltStripOffThread(s.url, { strength, keyOut: !s.trueAlpha, palette: paletteFor(s.id), blur: Math.round(s.size / 36), signal:job.signal, priority }).then(r => {
+    s.altLoading=decodeAltStripOffThread(s.url, { strength, keyOut: !s.trueAlpha, maxCell: s.size, palette: paletteFor(s.id), blur: Math.round(s.size / 36), signal:job.signal, priority }).then(r => {
       if (current(s,job)&&s.cv === of) { if (s.cvAlt !== s.cv) closeBitmap(s.cvAlt); s.cvAlt = r.bitmap; s.cvAltOf = of; }
       else closeBitmap(r.bitmap);
     }, () => { if(current(s,job))s.altOnMainThread = true; }).finally(() => { if (s.altFor === of){s.altFor = null;s.altLoading=null;} });
@@ -591,6 +622,37 @@ function pickStrip(set, a, f) {
 }
 
 /**
+ * Contorno por trás do corpo. A silhueta é uma cópia pequena e pintada do quadro,
+ * guardada por pose: desenhar o contorno custa quatro cópias, sem filtro nem desfoque.
+ */
+const OUTLINE_CELL = 256, OUTLINE_MAX = 48;
+let outline = null;
+const silhouettes = new Map(), sourceIds = new WeakMap();
+let sourceSerial = 0;
+export function setSpriteOutline(value) { outline = value; }
+function silhouette(source, i, cell, color) {
+  if (!sourceIds.has(source)) sourceIds.set(source, ++sourceSerial);
+  const key = `${sourceIds.get(source)}|${i}|${color}`;
+  let cv = silhouettes.get(key);
+  if (cv) { silhouettes.delete(key); silhouettes.set(key, cv); return cv; }
+  if (silhouettes.size >= OUTLINE_MAX) { const [old, reused] = silhouettes.entries().next().value; silhouettes.delete(old); cv = reused; }
+  else { cv = document.createElement('canvas'); cv.width = cv.height = OUTLINE_CELL; }
+  const g = cv.getContext('2d');
+  g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, OUTLINE_CELL, OUTLINE_CELL);
+  g.drawImage(source, i * cell, 0, cell, cell, 0, 0, OUTLINE_CELL, OUTLINE_CELL);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = color; g.fillRect(0, 0, OUTLINE_CELL, OUTLINE_CELL);
+  silhouettes.set(key, cv);
+  return cv;
+}
+function drawOutline(c, source, i, cell, x, y, size) {
+  if (typeof document === 'undefined' || globalThis.__SWITCH_MODE) return;
+  const cv = silhouette(source, i, cell, outline.color), d = outline.width;
+  for (const [dx, dy] of [[-d, 0], [d, 0], [0, -d], [0, d]]) c.drawImage(cv, x + dx, y + dy, size, size);
+}
+
+/**
  * Desenha o lutador com sprite, se o personagem tiver tiras registradas.
  * O contexto deve estar na origem do lutador (pés), já espelhado pelo lado.
  * @returns {boolean} true se desenhou
@@ -618,6 +680,7 @@ export function getSpriteAttachment(f, name, expectedAction) {
 }
 
 export function drawSprite(c, f, frame, presentation) {
+  f = borrowedArtView(f);
   if (!presentation) f = evadeView(f);
   if (!presentation && f.ch.spritePushSteps) f = pushedWalkView(f);
   const callerFace=f.face;
@@ -749,6 +812,7 @@ export function drawSprite(c, f, frame, presentation) {
     c.restore();
     c.drawImage(source, denseAlt ? 0 : i * sourceCell, 0, sourceCell, sourceCell, -size * FOOT.x, -size * FOOT.y, size, size);
   } else {
+    if (outline) drawOutline(c, source, denseAlt ? 0 : i, sourceCell, -size * FOOT.x, -size * FOOT.y, size);
     c.drawImage(source, denseAlt ? 0 : i * sourceCell, 0, sourceCell, sourceCell, -size * FOOT.x, -size * FOOT.y, size, size);
   }
   if(f.alt){if(pick.poster)PREVIEW_VISIBLE[s.id]=s;else delete PREVIEW_VISIBLE[s.id];}

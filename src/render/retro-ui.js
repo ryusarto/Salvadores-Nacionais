@@ -543,8 +543,9 @@ function noise(x, y) {
 
 const mapCache = new Map();
 /** Mapa-múndi em blocos de `cell` px, com litoral brilhante como na referência. */
-function worldMap(w, h, cell) {
-  const key = `${w}|${h}|${cell}`;
+const WORLD = { lon0: LON0, lon1: LON1, lat0: LAT0, lat1: LAT1 };
+function worldMap(w, h, cell, { lon0: LON0, lon1: LON1, lat0: LAT0, lat1: LAT1 }) {
+  const key = [w, h, cell, LON0, LAT0].join('|');
   if (mapCache.has(key)) return mapCache.get(key);
   const cols = Math.floor(w / cell), rows = Math.floor(h / cell);
   const land = new Uint8Array(cols * rows);
@@ -579,9 +580,10 @@ function worldMap(w, h, cell) {
  * Desenha o mapa em (x, y) com largura `w`. Retorna `project(lon, lat)` para
  * posicionar marcadores na mesma escala.
  */
-export function drawWorldMap(c, x, y, w, cell = 8) {
+export function drawWorldMap(c, x, y, w, cell = 8, region = WORLD) {
+  const { lon0: LON0, lon1: LON1, lat0: LAT0, lat1: LAT1 } = region;
   const h = Math.round(w * (LAT0 - LAT1) / (LON1 - LON0));
-  const m = worldMap(w, h, cell);
+  const m = worldMap(w, h, cell, region);
   blit(c, m.cv, x, y);
   const mw = m.cols * cell, mh = m.rows * cell;
   return {

@@ -22,7 +22,7 @@ test('compact delivery verifies embedded arena posters and still rejects a missi
   await fs.writeFile(path.join(root,'dist/salvadores-nacionais.html'),legacyRedirect);
   const globals={SPRITES:{},SPRITEPOSTERS:{},STAGEPOSTERS:{palco:'data:image/webp;base64,'+bytes.toString('base64')},STAGEPACKS:{palco:{assets:{miniatura:{url}}}},COMIC_UI:null};
   await writePwa(path.join(root,'index.html'));
-  await fs.writeFile(path.join(root,'index.html'),'<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="app-icons/icon-180.png">'+Object.entries(globals).map(([k,v])=>'window.__'+k+'='+JSON.stringify(v)+';').join('')+'\n');
+  await fs.writeFile(path.join(root,'index.html'),'<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="app-icons/icon-180.png"><meta property="og:image" content="https://ryusarto.github.io/Salvadores-Nacionais/app-icons/social-card.jpg">'+Object.entries(globals).map(([k,v])=>'window.__'+k+'='+JSON.stringify(v)+';').join('')+'\n');
   await fs.writeFile(path.join(root,'asset-manifest.json'),JSON.stringify({version:ENCODING_VERSION,assets:{[original]:{originalSha256:sha256,sha256,bytes:bytes.length,changed:false}}}));
   const {stdout}=await exec(process.execPath,[checker,'--root='+root]);
   assert.equal(JSON.parse(stdout.trim()).passed,true);
@@ -60,7 +60,7 @@ async function fixture(t,{frames=6,staticPoster=false}={}){
  }
  async function save(){
   const globals={SPRITES:{[pack]:{[name]:state.master.url}},SPRITEPOSTERS:{[pack]:{[name]:state.poster.url}},STAGEPOSTERS:{},STAGEPACKS:{},COMIC_UI:null};
-  const links='<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="app-icons/icon-180.png">';
+  const links='<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="app-icons/icon-180.png"><meta property="og:image" content="https://ryusarto.github.io/Salvadores-Nacionais/app-icons/social-card.jpg">';
   await fs.writeFile(path.join(root,'index.html'),links+Object.entries(globals).map(([k,v])=>'window.__'+k+'='+JSON.stringify(v)+';').join('')+'\n');
   await fs.writeFile(path.join(root,'asset-manifest.json'),JSON.stringify(manifest));
  }

@@ -9,7 +9,7 @@ try {
  for(let i=0;i<100&&!log.includes('Servidor de desenvolvimento');i++)await new Promise(r=>setTimeout(r,50));assert.ok(log.includes('Servidor de desenvolvimento'),log);
  browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
  const context=await browser.newContext({viewport:{width:1440,height:810}}),p=await context.newPage();p.setDefaultTimeout(90000);p.on('pageerror',e=>errors.push(e.message));
- await p.goto('http://127.0.0.1:8820');await p.waitForFunction(()=>window.__app?.frame>5&&!document.getElementById('loading'));
+ await p.goto('http://127.0.0.1:8820/?art=native');await p.waitForFunction(()=>window.__app?.frame>5&&!document.getElementById('loading'));
  await p.evaluate(()=>{
   const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage;window.__fxDraws=[];
   proto.drawImage=function(...a){if(a.length===9&&this.canvas.id==='game')window.__fxDraws.push({source:a[0].width||a[0].naturalWidth,cell:a[3],width:a[7],height:a[8]});return draw.apply(this,a);};

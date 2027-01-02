@@ -21,7 +21,8 @@ export function landscapeTouchLayout(width, height, options = {}) {
   const buttonX = options.leftHanded ? left : width - right - buttonRailWidth;
   const arenaX = left + leftWidth + gutter, arenaWidth = width - right - rightWidth - gutter - arenaX;
   const hud = rect(arenaX, top + 4, arenaWidth, 96);
-  const arena = rect(arenaX, top + 104, arenaWidth, usableHeight - 112);
+  // `wide`: a arena ocupa a tela e os botões ficam transparentes por cima dela.
+  const arena = options.wide ? rect(left, top, width - left - right, usableHeight) : rect(arenaX, top + 104, arenaWidth, usableHeight - 112);
   const controls = {
     dpad: rect(padX + rim, height - bottom - 8 - padSize, padSize, padSize),
     buttons: rect(buttonX + rim, height - bottom - 8 - gridHeight, gridWidth, gridHeight),
@@ -32,7 +33,8 @@ export function landscapeTouchLayout(width, height, options = {}) {
     trainingPopup: rect(padX + 4, top + 58, padRailWidth - 8, 98),
   };
   return { arena, hud, controls, buttonSize, gap,
-    rails: [rect(left, top, leftWidth, usableHeight), rect(width - right - rightWidth, top, rightWidth, usableHeight)],
+    wide: !!options.wide,
+    rails: options.wide ? [rect(left, top, 0, 0), rect(width - right, top, 0, 0)] : [rect(left, top, leftWidth, usableHeight), rect(width - right - rightWidth, top, rightWidth, usableHeight)],
     logicalWidth: arena.width / arena.height * 1080 };
 }
 

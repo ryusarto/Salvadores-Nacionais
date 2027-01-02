@@ -134,6 +134,6 @@ export function createSoundtrackPlayer({ context, createMedia = () => new Audio(
       gain.gain.setTargetAtTime(base * duck.gain, now, .012);
       gain.gain.setTargetAtTime(base, now + duck.hold, .18);
     },
-    status() { return { key, track: current?.id ?? null, owner: current?.owner ?? null, active, playing, blocked, failed, available: !!current && !failed, time: media?.currentTime ?? 0, duration: media?.duration || 0, gain: gain?.gain.value ?? 0, errors: [...errors] }; },
+    status() { return { key, track: current?.id ?? null, title: current ? library[current.id]?.title ?? null : null, artist: current ? library[current.id]?.artist ?? null : null, owner: current?.owner ?? null, active, playing, blocked, failed, available: !!current && !failed, time: media?.currentTime ?? 0, duration: media?.duration || 0, gain: gain?.gain.value ?? 0, errors: [...errors] }; },
   };
 }

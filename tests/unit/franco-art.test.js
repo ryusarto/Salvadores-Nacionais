@@ -17,7 +17,7 @@ test('Franco turbo variants do not rename the other integrated characters\' stri
 });
 
 test('Franco has dedicated art for every move, state and turbo', () => {
-  for (const name of [...Object.keys(STATE_ANIMS), ...Object.keys(franco.moves).map(k => 'golpe-' + k), ...Object.keys(franco.moves).filter(k => franco.moves[k].turbo).map(k => 'golpe-' + k + '-turbo')]) {
+  for (const name of [...Object.keys(STATE_ANIMS), ...Object.keys(franco.moves).filter(k => !franco.moves[k].art).map(k => 'golpe-' + k), ...Object.keys(franco.moves).filter(k => franco.moves[k].turbo).map(k => 'golpe-' + k + '-turbo')]) {
     assert.ok(existsSync(new URL('../../production/sprites/final/franco/' + name + '.webp', import.meta.url)), name);
     assert.ok(!franco.spriteAlias[name]);
   }

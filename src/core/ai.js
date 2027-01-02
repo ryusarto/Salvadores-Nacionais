@@ -7,7 +7,7 @@ import { isNeutral } from './fighter.js';
  * então qualquer personagem pode ser controlado por ele. As decisões usam as
  * etiquetas (tags) e o alcance de cada golpe da ficha.
  *
- * level: 0 fácil, 1 normal, 2 difícil.
+ * level: 0 fácil, 1 normal, 1.5 avançado, 2 difícil.
  */
 export function createBrain(level = 1) {
   return { level, queue: [], wait: 0, blockT: 0, blockLow: true, recent: [] };
@@ -23,6 +23,13 @@ const LEVELS = [
   { react: 10, block: 0.55, punish: 0.55, combo: 0.7, idle: 0.18, read: 0.6, armor: 0.05, bank: 0.45, air: 0.8 },
   { react: 6, block: 0.8, punish: 0.85, combo: 0.95, idle: 0.06, read: 0.9, armor: 0.12, bank: 0.65, air: 0.95 },
 ];
+
+/** Settings for a level; halves (1.5) blend the two neighbours. */
+function levelSettings(level) {
+  const low = LEVELS[Math.floor(level)], high = LEVELS[Math.ceil(level)], t = level - Math.floor(level);
+  if (!low || !high) return LEVELS[1];
+  return t ? Object.fromEntries(Object.keys(low).map(k => [k, low[k] + (high[k] - low[k]) * t])) : low;
+}
 
 /** Quantas vezes o golpe saiu nas últimas escolhas (para não repetir sempre o mesmo). */
 const repeats = (brain, key) => brain.recent.filter((k) => k === key).length;
@@ -75,7 +82,7 @@ export function aiInput(st, side, brain) {
   const me = st.f[side];
   const op = st.f[1 - side];
   const rnd = st.rng;
-  const L = LEVELS[brain.level] || LEVELS[1];
+  const L = levelSettings(brain.level);
   const P = me.ch.ai || {};
   const toward = Math.sign(op.x - me.x) || me.face;
   const dist = Math.abs(op.x - me.x);

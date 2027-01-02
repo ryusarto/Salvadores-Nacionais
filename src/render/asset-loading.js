@@ -105,7 +105,7 @@ export function createAssetLoader({maxConcurrent=6,fetchImpl=(...args)=>globalTh
       }
       pump();
     },
-    completed:()=>completed,
+    completed:()=>completed,pending:()=>active+queue.length,
     status:()=>({active,queued:queue.length,completed,maxConcurrent,history:history.map(e=>({...e}))})};
 }
 const shared=createAssetLoader();
@@ -116,3 +116,5 @@ export const promoteAsset=(url,options)=>shared.promote(url,options);
 export const assetLoadStatus=()=>shared.status();
 /** Downloads finished so far; a changing value means the connection is alive. */
 export const assetsCompleted=()=>shared.completed();
+/** Downloads still running or waiting in the queue. */
+export const assetsPending=()=>shared.pending();

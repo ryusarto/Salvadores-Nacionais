@@ -7,7 +7,7 @@ import { worldBox } from '../core/fighter.js';
 import { hurtRegions, strikeBox } from '../core/contact.js';
 import { poseFor } from './poses.js';
 import { drawLaranjaoIdleFallback } from './laranjao-art.js';
-import { drawSprite, hasSprites, hasSpriteStrip, spriteSetId } from './sprites.js';
+import { drawSprite, setSpriteOutline, hasSprites, hasSpriteStrip, spriteSetId } from './sprites.js';
 import { drawChapuhAttack } from './chapuh-art.js';
 import { drawMajisAttack, drawMajisStatus } from './majis-art.js';
 import { drawCharacterFx } from './character-fx.js';
@@ -462,7 +462,9 @@ export function drawFighter(c, f, frame, options = {}) {
   if (!globalThis.__SWITCH_MODE && options.lighting && 'filter' in c) c.filter = options.lighting.filter;
   const compression = bodyCompression(f);
   c.scale(compression.x, compression.y);
+  setSpriteOutline(f.ghost ? null : options.outline || null);
   const sprite = tint ? withGlow(c, f, tint, drawBody) : drawBody(c);
+  setSpriteOutline(null);
   c.restore();
 
   // rastro do golpe; as novas tiras usam os efeitos separados de tinta.

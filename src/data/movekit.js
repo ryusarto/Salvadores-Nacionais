@@ -53,6 +53,7 @@ export function mv(def) {
     weapon: def.weapon || null,
     landCancel: def.landCancel ?? true,
     flags: def.flags || {},
+    ...(def.art && { art: def.art }), // desenha a tira deste outro golpe do mesmo personagem
   };
   const raw = def.hits || (def.box ? [{}] : []);
   m.hits = raw.map((h, idx) => ({

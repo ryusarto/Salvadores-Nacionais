@@ -37,7 +37,7 @@ tall('cortina-1',770,723,405,{hidden:!!assets['cortina-vento']});
 tall('cortina-2',1795,723,405);
 tall('cortina-vento',775,723,405,{fps:4,opacity:1});
 add('faixa-base',1280,405,{w:1050,h:125});
-add('faixa-texto',1280,383,{w:900,h:109});
+add('faixa-texto',1280,396,{w:900,h:109});
 tall('torre-som-1',590,820,340);
 tall('torre-som-2',1985,820,340);
 wide('subwoofer-1',730,818,165);

@@ -30,6 +30,7 @@ const moves = {
   // De perto e de média distância ele dá coronhada com a Glock.
   '5M': mv({ name: 'Coronhada', btn: 'M', startup: 7, active: 4, recovery: 14, box: bx(30, 270, 200, 110), dmg: 560, anim: ['punchWind', 'punchM'], motion: [{ from: 3, to: 8, vx: 5 }], tags: ['poke', 'mid'] }),
   '5H': mv({ name: 'Coronhada Forte', btn: 'H', startup: 11, active: 5, recovery: 21, box: bx(30, 240, 235, 150), dmg: 850, push: [230, 150], anim: ['overWind', 'overhead'], motion: [{ from: 5, to: 12, vx: 8 }], tags: ['poke', 'mid', 'heavy'] }),
+  '6H': mv({ name: 'Coronhada de Impulso', btn: 'H', art: '5H', startup: 13, active: 5, recovery: 20, box: bx(30, 220, 225, 170), dmg: 900, push: [120, 120], motion: [{ from: 4, to: 14, vx: 12 }], anim: ['overWind', 'overhead'], cancel: ['special', 'super'], tags: ['mid', 'advance'] }),
   '5S': mv({ name: 'Tiro', startup: 12, active: 1, recovery: 27, anim: ['castWind', 'shoot'], spawn: [{ at: 10, ...shot({ spend: true }) }], range: 1400, tags: ['zone', 'far'],
     turbo: { name: 'Tiro Duplo', spawn: [{ at: 9, ...shot({ spend: true }) }, { at: 15, ...shot({ spend: true }) }], recovery: 24 } }),
   '6S': mv({ name: 'Tiro Baixo', startup: 14, active: 1, recovery: 27, crouch: true, anim: ['crouch', 'shootLow'], spawn: [{ at: 12, ...shot({ spend: true, y: 60, guard: 'low', dmg: 500 }) }], range: 1400, tags: ['zone', 'far', 'low'],
@@ -68,7 +69,7 @@ export default {
   spriteHurtByPosture: true,
   spriteLocalCycles: true,
   spriteCrouchHoldFrame: 2,
-  spritePhasedMoves: Object.keys(moves),
+  spritePhasedMoves: Object.keys(moves).filter(k => !moves[k].art),
   mech: {
     canStart(st, f, key) { return key !== 'SA1' || f.res.ammo > 0; },
     startHint() { return 'RECARREGUE ANTES DE DESCARREGAR!'; },

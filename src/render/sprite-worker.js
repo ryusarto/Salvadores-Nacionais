@@ -93,7 +93,7 @@ function workerMain(keyOut, recolor, VS, FS) {
   async function strip(m) {
     if (!m.blob) throw Error('missing bounded asset blob');
     let src = await createImageBitmap(m.blob, { premultiplyAlpha: m.strength > 0 ? 'none' : 'default' });
-    const w = src.width, h = src.height;
+    let w = src.width, h = src.height;
     if (m.keyOut) {
       const cv = new OffscreenCanvas(w, h), c = cv.getContext('2d', { willReadFrequently: true });
       c.drawImage(src, 0, 0);
@@ -106,6 +106,13 @@ function workerMain(keyOut, recolor, VS, FS) {
     if (m.strength > 0) { out = material(src, w, h, m.strength, m.alt?.palette); applied = !!out; }
     if (!out) out = src instanceof ImageBitmap ? src : src.transferToImageBitmap();
     else if (src instanceof ImageBitmap) src.close();
+    // A célula de 768 px aparece com no máximo 500 na tela: guardar menor libera memória para mais golpes prontos.
+    if (m.maxCell && h > m.maxCell) {
+      const count = Math.round(w / h), fitted = new OffscreenCanvas(count * m.maxCell, m.maxCell), g = fitted.getContext('2d');
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.drawImage(out, 0, 0, fitted.width, fitted.height);
+      out.close(); w = fitted.width; h = fitted.height; out = fitted.transferToImageBitmap();
+    }
     if (m.alt) {
       // Com material, o shader já recoloriu; sem ele, os pixels estão na CPU e o recolor é direto.
       const colored = applied ? glow(out, m.alt.blur) : alt(out, m.alt.palette, m.alt.blur);
@@ -225,9 +232,9 @@ async function decode(url,options={}) {
   return call({type:'strip',url:absolute,blob,...art},[],{signal,timeoutMs,priority:getPriority?.()||priority});
 }
 /** Same alpha/key-out/material contract; only transport and scheduling changed. */
-export function decodeStripOffThread(url,{strength=0,keyOut=false,...options}={}) {
-  return decode(url,{strength,keyOut,...options}).catch(error=>{if(error.code==='nogl')disableSpriteWorker(error);throw error;});
+export function decodeStripOffThread(url,{strength=0,keyOut=false,maxCell,...options}={}) {
+  return decode(url,{strength,keyOut,maxCell,...options}).catch(error=>{if(error.code==='nogl')disableSpriteWorker(error);throw error;});
 }
-export function decodeAltStripOffThread(url,{strength=0,keyOut=false,palette,blur,...options}={}) {
-  return decode(url,{strength,keyOut,alt:{palette,blur},...options});
+export function decodeAltStripOffThread(url,{strength=0,keyOut=false,maxCell,palette,blur,...options}={}) {
+  return decode(url,{strength,keyOut,maxCell,alt:{palette,blur},...options});
 }

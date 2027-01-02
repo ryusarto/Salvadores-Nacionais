@@ -12,7 +12,7 @@ const repo=new URL('../../',import.meta.url),sha=b=>createHash('sha256').update(
 
 test('Franco runtime contains the exact approved 88 body strips and eighteen effects',async()=>{
  const audit=JSON.parse(await fs.readFile(new URL('production/sprites/manifests/franco.json',repo)));
- const names=[...Object.keys(STATE_ANIMS),...Object.entries(franco.moves).flatMap(([key,m])=>['golpe-'+key,...(m.turbo?['golpe-'+key+'-turbo']:[])])].sort();
+ const names=[...Object.keys(STATE_ANIMS),...Object.entries(franco.moves).filter(([,m])=>!m.art).flatMap(([key,m])=>['golpe-'+key,...(m.turbo?['golpe-'+key+'-turbo']:[])])].sort();
  assert.equal(names.length,44);assert.equal(audit.inventory.length,106);assert.equal(audit.drawings,1272);
  assert.equal(audit.upscaled,false);assert.equal(audit.independentBodyFacings,true);assert.deepEqual(audit.missingMovements,[]);
  const right=new Map();

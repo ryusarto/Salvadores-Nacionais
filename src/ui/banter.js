@@ -1,4 +1,4 @@
-import { BROTHERS, BROTHER_INTRO, DOG_BITES_FRANCO, FRANCO_HITS_DOG, BROTHER_WIN } from '../data/banter.js';
+import { BROTHERS, BROTHER_INTRO, DOG_BITES_FRANCO, FRANCO_HITS_DOG, BROTHER_WIN, PAIR_LINES } from '../data/banter.js';
 
 /**
  * Falas especiais quando os irmãos Franco e Chapuh se enfrentam.
@@ -11,7 +11,7 @@ export function brothersFight(st) {
 }
 
 export function banterEvents(st, memo) {
-  if (!brothersFight(st)) return [];
+  if (!brothersFight(st)) return pairBanter(st, memo);
   const out = [];
   const side = (id) => st.f.findIndex((f) => f.ch.id === id);
   const say = (id, str, extra = {}) => {
@@ -43,6 +43,25 @@ export function banterEvents(st, memo) {
       const winner = e.side === fr ? 'chapuh' : 'franco';
       say(winner, BROTHER_WIN[winner], { size: 40 });
     }
+  }
+  return out;
+}
+
+/** Falas das outras duplas: uma troca no começo do round e uma frase de quem vence. */
+function pairBanter(st, memo) {
+  const [a, b] = st.f, pair = PAIR_LINES[[a.ch.id, b.ch.id].sort().join('|')];
+  if (!pair) return [];
+  const out = [];
+  const say = (id, str, extra) => { const f = st.f.find((x) => x.ch.id === id); out.push({ t: 'pop', str, x: f.x, y: 640, color: f.side ? '#9ff5e8' : '#ffcf2a', size: 34, dur: 110, ...extra }); };
+  if (st.phase === 'intro') {
+    const lines = pair.intro[(st.round - 1) % pair.intro.length];
+    if (st.pf === 8) say(lines[0].who, lines[0].str);
+    if (st.pf === 58) say(lines[1].who, lines[1].str);
+  }
+  for (const e of st.events) if (e.t === 'ko' && !memo['ko' + st.round]) {
+    memo['ko' + st.round] = true;
+    const winner = st.f[1 - e.side].ch.id;
+    say(winner, pair.win[winner], { size: 40 });
   }
   return out;
 }

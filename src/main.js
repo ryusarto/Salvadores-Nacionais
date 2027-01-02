@@ -1,14 +1,14 @@
 import { spritePresentationStatus } from './render/sprites.js';
 import { createApp } from './ui/app.js';
 import { createDevices } from './ui/devices.js';
-import { registerSprites, spriteLoadStatus, spriteLoadingDiagnostics } from './render/sprites.js';
+import { registerSprites, configureSpriteMemory, spriteLoadStatus, spriteLoadingDiagnostics } from './render/sprites.js';
 import { loadStagePosters, stagePosterStatus } from './render/stage-posters.js';
 import { registerBelemStage, belemStageStatus } from './render/belem-stage.js';
 import { configureStageAudio, stageAudioStatus, sfx, configureSoundtrack, soundtrackStatus } from './ui/audio.js';
 import { configureFighterAudio, fighterAudioStatus } from './ui/fighter-audio-player.js';
 import { CLIPS } from './ui/fighter-audio-library.js';
 import { createTouch } from './ui/touch.js';
-import { mobileBackingSize } from './ui/mobile-resolution.js';
+import { mobileBackingSize, spriteMemoryFor } from './ui/mobile-resolution.js';
 import { landscapeTouchLayout, touchSafeInsets } from './ui/touch-layout.js';
 import { createPlayOptions } from './ui/play-options.js';
 import {HEROES, BOSSES} from './data/characters/index.js';
@@ -37,15 +37,16 @@ const app = createApp(canvas, devices, { boxes: q.has('boxes'), autoplay: q.has(
 let fitKey = '';
 function fit() {
   app.touchUI = document.documentElement.classList.contains('touch');
+  if (!globalThis.__SWITCH_MODE && q.get('art') !== 'native') configureSpriteMemory(spriteMemoryFor({ touch: app.touchUI, width: innerWidth, height: innerHeight, dpr: devicePixelRatio, deviceMemory: navigator.deviceMemory }));
   const portrait = app.touchUI && innerHeight > innerWidth && app.screen === 'fight';
   const landscape = app.touchUI && innerWidth >= innerHeight && app.screen === 'fight';
   const insets = app.touchUI ? touchSafeInsets() : {};
-  const key = `${innerWidth}|${innerHeight}|${portrait}|${landscape}|${app.screen}|${app.touchUI}|${app.renderScale || 1}|${devicePixelRatio || 1}|${app.preferences.leftHanded}|${app.preferences.largeButtons}|${JSON.stringify(insets)}`;
+  const key = `${innerWidth}|${innerHeight}|${portrait}|${landscape}|${app.screen}|${app.touchUI}|${app.renderScale || 1}|${devicePixelRatio || 1}|${app.preferences.leftHanded}|${app.preferences.largeButtons}|${app.preferences.wideArena}|${JSON.stringify(insets)}`;
   if (key === fitKey) return; fitKey = key;
   app.mobilePortrait = portrait;
   app.touchLandscape = landscape;
   app.touchLandscapeLayout = landscape ? landscapeTouchLayout(innerWidth,innerHeight,
-    {leftHanded:app.preferences.leftHanded,largeButtons:app.preferences.largeButtons,insets}) : null;
+    {leftHanded:app.preferences.leftHanded,largeButtons:app.preferences.largeButtons,wide:app.preferences.wideArena,insets}) : null;
   if (landscape) {
     const arena=app.touchLandscapeLayout.arena;
     const resolution=mobileBackingSize(arena.width,arena.height,{dpr:devicePixelRatio,scale:app.renderScale});

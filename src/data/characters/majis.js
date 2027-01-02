@@ -11,6 +11,7 @@ const note = (o = {}) => proj({ kind: 'note', x: 120, y: 230, w: 96, h: 130, vx:
 
 const moves = {
   ...baseNormals({ reach: 1.16, speed: 1, anims: { L: 'swing', M: 'swing', H: 'swing', up: 'swingUp', over: 'swing' } }),
+  '6H': mv({ name: 'Guitarra Esticada', btn: 'H', art: '5H', startup: 13, active: 4, recovery: 27, box: bx(40, 200, 330, 150), dmg: 950, push: [240, 150], anim: ['heavyWind', 'swing'], cancel: ['special', 'super'], tags: ['mid', 'poke'] }),
   '5S': mv({ name: 'Riff', startup: 11, active: 1, recovery: 21, anim: ['castWind', 'cast'], spawn: [{ at: 11, ...note() }], range: 850, tags: ['zone', 'far'],
     turbo: { startup: 9, spawn: [{ at: 9, ...note({ hits: 2, life: 64, vx: 18, dmg: 500 }) }], range: 1200 } }),
   '6S': mv({ name: 'Power Chord', startup: 14, active: 5, recovery: 23, box: bx(40, 170, 330, 270), dmg: 1050, hitstun: 24, push: [170, 150], effects: frost(), anim: ['swingWind', 'swing'], motion: [{ from: 6, to: 18, vx: 8 }], tags: ['mid', 'advance', 'far'],
@@ -43,7 +44,7 @@ export default {
   mechDesc: 'Use o Riff de longe e a guitarra de perto. Os especiais acumulam Tremor e deixam o rival lento. O terceiro acúmulo abre uma janela de atordoamento.',
   colors: { skin: '#6b4630', top: '#e9e4da', bottom: '#3a3f5c', accent: '#b16afc', hair: '#141016', shoe: '#f0f0f0' },
   look: { hair: 'spikes', weapon: 'guitar' },
-  walkF: 6.2, walkB: 4.8, jumpScale: 1, hpScale: 1,
+  walkF: 6.2, walkB: 4.8, jumpScale: 1, hpScale: 0.95,
   moves,
   // Qual tira do kit de sprites cada animação usa (production/sprites/final/majis)
   spriteAlias: {},
@@ -51,7 +52,7 @@ export default {
   spriteStatePhases: true,
   spriteHurtByPosture: true,
   spriteLocalCycles: true,
-  spritePhasedMoves: Object.keys(moves),
+  spritePhasedMoves: Object.keys(moves).filter(k => !moves[k].art),
   mech: {
     init(f) {
       f.res = {};

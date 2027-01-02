@@ -66,10 +66,25 @@ const byVy = (list, vy) => {
 };
 
 /**
+ * Golpe que usa o desenho de outro (`art` na ficha): mostra a tira desse outro com
+ * preparação, contato e volta nos instantes reais do golpe. Só muda a imagem.
+ */
+export function borrowedArtView(f) {
+  const key = f.state === 'attack' && f.move?.art, base = key && f.ch?.moves?.[key];
+  if (!base) return f;
+  const [from, to] = moveArtWindow(f.move), [first, last] = moveArtWindow(base), sf = f.sf || 0;
+  const at = sf < from ? sf / from * first
+    : sf <= to ? first + (sf - from) / Math.max(1, to - from) * (last - first)
+      : last + 1 + (sf - to - 1) / Math.max(1, f.move.total - to - 1) * (base.total - last - 1);
+  return { ...f, move: base, moveKey: key, sf: Math.min(base.total - 1, Math.floor(at + 1e-7)), spriteSource: f.spriteSource || f };
+}
+
+/**
  * Tira e quadro para o lutador neste instante.
  * @returns {{name: string, index: number}}
  */
 export function animFor(f, frame) {
+  f = borrowedArtView(f);
   if(f.spriteThrowPose){const a=f.spriteThrowPose;return{name:a.name,index:a.index,p:(a.index+.001)/a.frames};}
   // A held fighter braces their arms at the grip instead of replaying a punch
   // reaction. Pair positioning/lift belongs to throw-presentation.js only.

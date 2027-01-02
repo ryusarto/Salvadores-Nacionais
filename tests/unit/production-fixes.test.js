@@ -42,10 +42,13 @@ test('tutorial distingue etapa cumprida de etapa pulada',()=>{
  st.events=[{t:'block',side:0}];advanceLesson(lesson,st);
  st.events=[{t:'hit',side:0,combo:4}];advanceLesson(lesson,st);
  st.events=[{t:'hit',side:0,launch:true}];advanceLesson(lesson,st);assert.ok(!lesson.complete);
- st.f[0].y=100;advanceLesson(lesson,st);assert.ok(lesson.complete);assert.equal(lesson.passed.length,4);
+ st.f[0].y=100;advanceLesson(lesson,st);assert.equal(lesson.passed.length,4);
+ st.events=[{t:'move',side:0,turbo:false}];assert.ok(!advanceLesson(lesson,st));st.events=[{t:'move',side:0,turbo:true}];assert.ok(advanceLesson(lesson,st));
+ st.events=[{t:'hit',side:1,thrown:true}];assert.ok(!advanceLesson(lesson,st));st.events=[{t:'hit',side:0,thrown:true}];assert.ok(advanceLesson(lesson,st));
+ st.events=[{t:'super',side:0}];assert.ok(advanceLesson(lesson,st));assert.ok(lesson.complete);assert.equal(lesson.passed.length,7);
  const skipped=createLesson(0);skipLesson(skipped);assert.deepEqual(skipped.skipped,[0]);assert.equal(skipped.passed.length,0);
 });
 
 test('opções rejeitam tipos inválidos vindos do armazenamento',()=>{
- assert.deepEqual(loadPreferences({getItem:()=>'{"leftHanded":"false","largeButtons":1,"reducedEffects":true}'}),{leftHanded:false,largeButtons:false,reducedEffects:true});
+ assert.deepEqual(loadPreferences({getItem:()=>'{"leftHanded":"false","largeButtons":1,"reducedEffects":true}'}),{leftHanded:false,largeButtons:false,reducedEffects:true,highContrast:false,largeText:false,wideArena:false});
 });

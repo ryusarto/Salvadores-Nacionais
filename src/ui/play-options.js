@@ -16,7 +16,7 @@ export function createPlayOptions(app, touch) {
   const standalone = () => installed || navigator.standalone === true || display.matches || fullscreen.matches;
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const mobile = ios || /Android/.test(navigator.userAgent);
-  bar.dataset.mobile = String(mobile);
+  
   const clearInputs = () => { touch.reset(); app.interrupt('browser-ui'); };
   function update() {
     const active = !!document.fullscreenElement;
@@ -74,6 +74,9 @@ export function createPlayOptions(app, touch) {
     const paused = app.screen === 'fight' && app.paused && !app.sub;
     const visible = (['title', 'settings', 'controls'].includes(app.screen) || paused) && (!full.hidden || !install.hidden);
     bar.hidden = !visible;
-    menu.classList.toggle('has-play-options', visible && mobile);
+    // Any touch layout gives the bar its own row, so it never covers a menu button.
+    const ownRow = mobile || document.documentElement.classList.contains('touch');
+    if (bar.dataset.mobile !== String(ownRow)) bar.dataset.mobile = String(ownRow);
+    menu.classList.toggle('has-play-options', visible && ownRow);
   } };
 }

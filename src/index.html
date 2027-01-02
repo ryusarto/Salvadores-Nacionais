@@ -10,6 +10,17 @@
 <meta name="theme-color" content="#0a0710">
 <link rel="manifest" href="__PWA_BASE__app.webmanifest">
 <link rel="apple-touch-icon" href="__PWA_BASE__app-icons/icon-180.png">
+<meta name="description" content="Jogo de luta brasileiro com os artistas dos Salvadores Nacionais. Jogue grátis no celular ou no computador.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Salvadores Nacionais: The Game">
+<meta property="og:description" content="Jogo de luta brasileiro com os artistas dos Salvadores Nacionais. Jogue grátis no celular ou no computador.">
+<meta property="og:url" content="https://ryusarto.github.io/Salvadores-Nacionais/">
+<meta property="og:image" content="https://ryusarto.github.io/Salvadores-Nacionais/app-icons/social-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Salvadores Nacionais com os lutadores do jogo">
+<meta name="twitter:card" content="summary_large_image">
 <title>SALVADORES NACIONAIS</title>
 <style>
   html, body { margin: 0; height: 100%; background: #08040a; overflow: hidden; overscroll-behavior: none; }
@@ -188,6 +199,24 @@
     .touch #accessible-menu[data-layout="title"] .mobile-menu-hint {margin-top:16px;}
     .touch #accessible-menu[data-layout="title"] button {min-height:48px;padding:6px;}
     .touch #accessible-menu[data-layout="select"]:not([data-selection-theme="retro"]) .mobile-menu-art {width:120px;}
+    /* Os nove Salvadores cabem em uma fileira, e a pausa inteira cabe sem rolar. */
+    .touch #accessible-menu[data-selection-theme="retro"] .mobile-menu-body {grid-template-columns:60px minmax(0,1fr);}
+    .touch #accessible-menu[data-selection-theme="retro"] .mobile-menu-art {width:60px;}
+    .touch #accessible-menu[data-selection-theme="retro"] nav[aria-label="Escolhas"] {grid-template-columns:repeat(9,minmax(0,1fr));}
+    .touch #accessible-menu[data-screen="fight"] .mobile-menu-hint {display:none;}
+    .touch #accessible-menu[data-screen="fight"][data-sub=""] nav[aria-label="Escolhas"] {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+    .touch #accessible-menu[data-screen="fight"][data-sub=""] nav[aria-label="Escolhas"] button {min-height:46px;padding:6px 8px;}
+  }
+  @media (max-height:400px) and (orientation:landscape) {
+    .touch #accessible-menu[data-layout="title"] nav[aria-label="Escolhas"] {gap:4px;}
+    .touch #accessible-menu[data-layout="title"] button {min-height:44px;padding:4px 6px;}
+  }
+  @media (max-height:360px) and (orientation:landscape) {
+    .touch #accessible-menu[data-selection-theme="retro"] .mobile-menu-body {grid-template-columns:44px minmax(0,1fr);}
+    .touch #accessible-menu[data-selection-theme="retro"] .mobile-menu-art {width:44px;}
+    .touch #accessible-menu[data-selection-theme="retro"] button[data-role="fighter"] {min-height:64px;}
+    .touch #accessible-menu[data-selection-theme="retro"] .mobile-fighter-icon {width:36px!important;height:36px!important;}
+    .touch #accessible-menu[data-selection-theme="retro"] button[data-action="fundamentals"] {min-height:44px;padding:4px 12px;}
   }
   @media (max-width:359px) {
     .touch #accessible-menu[data-layout="select"]:not([data-selection-theme="retro"]) nav[aria-label="Escolhas"] {grid-template-columns:repeat(2,minmax(0,1fr));}

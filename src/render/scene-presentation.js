@@ -1,14 +1,14 @@
 import { SYS } from '../data/system.js';
 
 const LIGHTS = {
-  rio: { rim: 'rgba(255,244,216,.35)', brightness: 1.015 },
-  inferno: { rim: 'rgba(255,180,116,.7)', brightness: 1.08 },
-  mansao: { rim: 'rgba(255,222,164,.48)', brightness: 1.025 },
-  palco: { rim: 'rgba(170,195,255,.5)', brightness: 1.035 },
-  banheiros: { rim: 'rgba(188,189,255,.4)', brightness: 1.025 },
-  aeroporto: { rim: 'rgba(255,199,165,.4)', brightness: 1.02 },
-  washington: { rim: 'rgba(255,242,203,.35)', brightness: 1.015 },
-  belem: { rim: 'rgba(252,216,166,.35)', brightness: 1.015 },
+  rio: { rim: 'rgba(255,244,216,.35)', brightness: 1.015, veil: '20,26,66', depth: 0.34 },
+  inferno: { rim: 'rgba(255,180,116,.7)', brightness: 1.08, veil: '20,2,6', depth: 0.22 },
+  mansao: { rim: 'rgba(255,222,164,.48)', brightness: 1.025, veil: '18,14,30', depth: 0.26 },
+  palco: { rim: 'rgba(170,195,255,.5)', brightness: 1.035, veil: '8,8,26', depth: 0.26 },
+  banheiros: { rim: 'rgba(188,189,255,.4)', brightness: 1.025, veil: '14,12,30', depth: 0.28 },
+  aeroporto: { rim: 'rgba(255,199,165,.4)', brightness: 1.02, veil: '24,14,40', depth: 0.28 },
+  washington: { rim: 'rgba(255,242,203,.35)', brightness: 1.015, veil: '18,20,44', depth: 0.3 },
+  belem: { rim: 'rgba(252,216,166,.35)', brightness: 1.015, veil: '30,16,58', depth: 0.34 },
 };
 export const arenaLighting = id => {
   const light = LIGHTS[id] || LIGHTS.belem;
@@ -17,6 +17,21 @@ export const arenaLighting = id => {
   // authored shading and the alternate-player halo are rendered separately.
   return { ...light, filter: `brightness(${light.brightness})` };
 };
+
+/**
+ * Véu entre o cenário e os lutadores: escurece e esfria o fundo na faixa dos corpos,
+ * deixa o céu e o chão mais livres. `contrast` é a opção de contorno destacado.
+ */
+export function drawArenaVeil(c, id, width, { contrast = false } = {}) {
+  const light = LIGHTS[id] || LIGHTS.belem, depth = light.depth + (contrast ? .2 : 0);
+  const veil = c.createLinearGradient(0, 0, 0, SYS.VIEW_H);
+  for (const [at, part] of [[0, .45], [.3, .9], [.62, 1], [.82, .75], [1, .35]]) veil.addColorStop(at, `rgba(${light.veil},${(depth * part).toFixed(3)})`);
+  c.fillStyle = veil; c.fillRect(0, 0, width, SYS.VIEW_H);
+}
+
+/** Cor do contorno: tinta escura na arte normal, amarelo e azul quando o jogador pede destaque. */
+export const fighterOutline = (side, contrast) => contrast
+  ? { color: side ? '#35b6ff' : '#ffd21f', width: 9 } : { color: '#0b0616', width: 5 };
 
 export function fighterShadow(f, presentation) {
   if (f.ghost) return null;

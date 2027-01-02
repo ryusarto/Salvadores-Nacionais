@@ -1,5 +1,7 @@
 import { browserStorage, readStored, readPersisted, writeStored, readStoredRecord, editStoredRecord } from './storage.js';
-import { CHAPTERS, OPENING, BOSS_TALK, CLOSING, HERO_ENDINGS, ENDING_PANELS, bossTactic, heroReply } from '../data/story.js';
+import { CHAPTERS, OPENING, BOSS_TALK, CLOSING, HERO_ENDINGS, ENDING_PANELS, bossTactic, heroReply, chapterLesson, SECRET_RIVAL, SECRET_CHAPTERS } from '../data/story.js';
+import { ALL } from '../data/characters/index.js';
+import { BROTHER_RHYME, BROTHERS, SECRET_TALK } from '../data/banter.js';
 
 /**
  * Estado de uma partida do Modo História, sem tela nem som.
@@ -106,19 +108,38 @@ export function chapterCompletionMessage(run) {
     : 'CAPÍTULO VENCIDO! O PRÓXIMO CHEGA NUMA PRÓXIMA VERSÃO.';
 }
 
+const nameOf = id => ALL[id].shortName || ALL[id].name.split(',')[0];
+function secretTalk(hero, rival) {
+  const [opening, call, answer, rule] = SECRET_TALK;
+  const swap = text => text.replaceAll('{hero}', nameOf(hero)).replaceAll('{rival}', nameOf(rival));
+  // Franco e Chapuh já têm a própria batalha de rima.
+  const duel = BROTHER_RHYME[hero] && BROTHERS.includes(rival) ? BROTHER_RHYME[hero]
+    : [{ who: rival, say: swap(call.say) }, { who: hero, say: swap(answer.say) }];
+  return [opening, ...duel, rule];
+}
+
+/** Chefe vencido sem Continuar nos capítulos 3 e 6: acrescenta o rival secreto. */
+export function openSecretFight(run) {
+  if (!SECRET_CHAPTERS.includes(run.chapter) || run.continues || run.fights.length > 1) return false;
+  run.fights.push({ foe: SECRET_RIVAL[run.hero], kind: 'secret' });
+  run.idx = 1; run.page = 0; run.cleared = false;
+  return true;
+}
+
 /** Falas antes da luta atual. '$hero' vira o herói da partida. */
 export function talkLines(run, keys, touch = false) {
   const foe = currentFight(run).foe;
-  return (BOSS_TALK[foe] || []).map(line => {
+  if (currentFight(run).kind === 'secret') return secretTalk(run.hero, foe);
+  return (BOSS_TALK[foe] || []).flatMap(line => {
     if (line.who === '$hero') return { who: run.hero, say: heroReply(run.hero, foe) || line.say };
-    if (line.say === 'DICA') return { ...line, say: 'DICA: ' + bossTactic(foe, keys, touch) };
+    if (line.say === 'DICA') return [{ ...line, say: chapterLesson(foe, keys, touch) }, { ...line, say: 'DICA: ' + bossTactic(foe, keys, touch) }];
     return line;
   });
 }
 
 export const STORY_SCENE_LABELS = { storyIntro: 'Chegada', storyTalk: 'Confronto', storyEnd: 'Desfecho' };
 const SEEN_KEY = 'sn-cenas-vistas';
-export const sceneKey = (run, screen) => `${run.hero}:${run.chapter}:${screen}`;
+export const sceneKey = (run, screen) => `${run.hero}:${run.chapter}:${screen}` + (run.fights?.[run.idx]?.kind === 'secret' ? ':secreto' : '');
 
 export function readSeenScenes(storage = browserStorage()) {
   try {

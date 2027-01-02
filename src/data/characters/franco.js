@@ -16,11 +16,13 @@ const NOTE_WINDOW = 300;
 const FINALE_DMG = 1.25;
 
 const moves = {
-  ...baseNormals({ reach: 1.1, dmg: 1.08 }),
+  ...baseNormals({ reach: 1.1, dmg: 1.2 }),
   // O botão Forte é o flash da câmera: o clarão dá dano.
   '5H': mv({ name: 'Flash da Câmera', btn: 'H', startup: 9, active: 5, recovery: 18, box: bx(40, 200, 320, 240), dmg: 1000, motion: [{ from: 4, to: 10, vx: 7 }], anim: ['castWind', 'cast'], fx: 'flash', tags: ['poke', 'mid', 'heavy'] }),
   '2H': mv({ name: 'Flash pra Cima', btn: 'H', startup: 8, active: 6, recovery: 24, crouch: true, box: bx(10, 240, 190, 360), dmg: 900, launch: [3, 31], anim: ['crouch', 'upper'], fx: 'flash', inv: [{ from: 4, to: 13, type: 'air' }], cancel: ['special', 'super', 'jump'], tags: ['antiair', 'launcher'] }),
   jH: mv({ name: 'Flash Aéreo', btn: 'H', air: true, startup: 8, active: 6, recovery: 6, guard: 'high', box: bx(10, 0, 220, 240), dmg: 850, hitstun: 24, anim: ['jumpUp', 'jPunch'], fx: 'flash', cancel: [], tags: ['air', 'jumpin'] }),
+  // Golpes únicos (→ + Forte): cada Salvador abre a luta de um jeito.
+  '6H': mv({ name: 'Foto em Movimento', btn: 'H', art: '5H', startup: 11, active: 5, recovery: 16, box: bx(40, 200, 300, 220), dmg: 950, push: [170, 120], motion: [{ from: 3, to: 13, vx: 13 }], anim: ['castWind', 'cast'], fx: 'flash', cancel: ['special', 'super'], tags: ['mid', 'advance'] }),
   '5S': mv({ name: 'Flash Ofuscante', startup: 8, active: 3, recovery: 17, box: bx(40, 230, 250, 200), dmg: 500, hitstun: 22, blockstun: 22, push: [60, 50], ginga: 400, effects: [{ t: 'dazzle', n: 150, onBlock: true }], anim: ['castWind', 'cast'], fx: 'flash', tags: ['mid', 'pressure'],
     turbo: { startup: 7, dmg: 700, hitstun: 30, box: bx(40, 200, 330, 260) } }),
   '6S': mv({ name: 'Giro do Gueto', startup: 11, active: 10, recovery: 18, anim: ['spinWind', 'spin'], fx: 'spin',
@@ -62,7 +64,7 @@ export default {
   mechDesc: 'Acerte dois especiais diferentes. Use um terceiro diferente antes que o Compasso expire para soltar o Final turbinado sem gastar Ginga.',
   colors: { skin: '#b9794c', top: '#d7b18e', top2: '#f2c318', bottom: '#39323e', accent: '#f321a5', hair: '#1c1512', shoe: '#f0f0f0' },
   look: { hair: 'cap', weapon: 'camera', sleeves: 'short', pants: 'long' },
-  walkF: 7.2, walkB: 5.5, jumpScale: 1, hpScale: 1.16,
+  walkF: 7.2, walkB: 5.5, jumpScale: 1, hpScale: 1.21,
   moves,
   // Qual tira do kit de sprites cada animação usa (production/sprites/final/franco)
   spriteAlias: {},
@@ -80,7 +82,7 @@ export default {
   spriteCycleFrames: { andar: francoWalk.length, 'andar-tras': 34, correr: 24 },
   spriteStatePhases: true,
   spriteRecovery: true,
-  spritePhasedMoves: Object.keys(moves),
+  spritePhasedMoves: Object.keys(moves).filter(k => !moves[k].art),
   spriteTurboMoves: Object.keys(moves).filter(key => moves[key].turbo),
   mech: {
     init(f) {

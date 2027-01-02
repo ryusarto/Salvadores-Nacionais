@@ -22,3 +22,16 @@ export function mobileBackingSize(width,height,{dpr=1,scale=1,portrait=false}={}
     requestedScale:quality,effectiveScale:backingHeight/nativeHeight,
     pixels:backingWidth*backingHeight};
 }
+
+/**
+ * Sprite memory for this device. Fighters fill up to 500 units of the 1080-unit
+ * arena, so a phone canvas needs 384 px cells and a full HD one 576 px cells.
+ */
+export function spriteMemoryFor({touch=false,width=1920,height=1080,dpr=1,deviceMemory}={}) {
+  const MB=1024*1024;
+  if(touch){
+    const small=Math.min(width,height)*Math.min(Number(dpr)||1,2)<=900;
+    return {maxCell:small?384:576,budget:(deviceMemory<=2?140:220)*MB};
+  }
+  return {maxCell:576,budget:(deviceMemory<8?320:520)*MB};
+}

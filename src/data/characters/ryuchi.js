@@ -24,6 +24,7 @@ const moves = {
   stM: mv({ name: 'Contra-Lâmina', startup: 2, active: 14, recovery: 20, anim: ['stance', 'parry'], weapon: 'sheath', cancel: [], flags: { counter: { from: 3, to: 16, into: 'stCtr' } }, tags: [] }),
   stCtr: mv({ name: 'Contra-Lâmina', startup: 3, active: 4, recovery: 22, box: bx(-40, 150, 440, 300), dmg: 1500, launch: [10, 22], kd: 'hard', anim: ['stance', 'slash'], inv: [{ from: 1, to: 8, type: 'all' }], cancel: [], tags: [] }),
   ...Object.fromEntries(REL.map(([dmg, w, stun], i) => [`stRel${i}`, mv({ name: i === 3 ? 'Corte do Fio Pleno' : 'Corte Carregado', startup: 6, active: 4, recovery: 22, box: bx(30, 190, w, 170), dmg, hitstun: stun, crumple: i === 3, push: [160, 140], anim: ['stance', 'slash'], motion: [{ from: 3, to: 9, vx: 10 + i * 3 }], cancel: ['super'], tags: [] })])),
+  '6H': mv({ name: 'Corte de Passagem', btn: 'H', art: '5H', startup: 11, active: 4, recovery: 22, box: bx(30, 220, 270, 130), dmg: 850, push: [150, 110], motion: [{ from: 3, to: 11, vx: 9 }], anim: ['heavyWind', 'slash'], cancel: ['special', 'super'], tags: ['mid', 'poke', 'advance'] }),
   '5S': mv({ name: 'Onda Cortante', startup: 15, active: 1, recovery: 26, anim: ['heavyWind', 'slash'], spawn: [{ at: 15, ...slashWave() }], range: 1400, tags: ['zone', 'far'],
     turbo: { spawn: [{ at: 12, ...slashWave({ vx: 22, hits: 2, dmg: 500 }) }] } }),
   '6S': mv({ name: 'Passo Cortante', startup: 10, active: 7, recovery: 22, box: bx(-110, 200, 320, 150), dmg: 900, hitstun: 24, anim: ['stance', 'slash'], motion: [{ from: 10, to: 17, vx: 36 }], flags: { phase: true }, range: 330, tags: ['mid', 'advance', 'far'],
@@ -57,7 +58,7 @@ export default {
   spriteFacingPacks: { right: 'ryuchi', left: 'ryuchi-esquerda' },
   // Parte das tiras do lado direito foi desenhada uns 12% menor que a pose parada.
   spriteStripScale: { ryuchi: Object.fromEntries(['andar', 'dano-baixo', 'defesa-agachado', 'escape-agarrao', 'golpe-2H', 'golpe-2L', 'golpe-2M', 'golpe-3H', 'golpe-4S', 'golpe-5H', 'golpe-5L', 'golpe-5LL', 'golpe-5LLL', 'golpe-5M', 'golpe-5S', 'golpe-blindado', 'golpe-c1', 'golpe-c2', 'golpe-jH', 'golpe-jL', 'golpe-jM', 'golpe-SA1', 'golpe-SA3', 'golpe-stL', 'golpe-stM', 'golpe-stRel0', 'golpe-stRel1'].map((n) => [n, 1.12])) },
-  spriteStatePhases: true, spritePhasedMoves: Object.keys(moves),
+  spriteStatePhases: true, spritePhasedMoves: Object.keys(moves).filter(k => !moves[k].art),
   spriteHitFrames: { SA1: [2, 4], SA3: [2, 3, 2, 3, 4] },
   spriteHitGapFrames: { SA1: [3], SA3: [3, 2, 3, 2] },
   mech: {

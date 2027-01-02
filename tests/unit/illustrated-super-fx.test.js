@@ -45,7 +45,7 @@ test('Trunks helpers reserve the authored layer during lazy loading instead of d
 test('other fighters retain their existing impact feedback', () => {
   const st = fight('belga', 'franco'), fx = createFx();
   st.events = [{ t: 'hit', side: 0, key: '5H', x: 1400, y: 260, power: 'H' }];
-  fxEvents(fx, st); assert.ok(fx.parts.some(p => p.k === 'spark')); assert.ok(fx.parts.some(p => p.k === 'line'));
+  fxEvents(fx, st); assert.ok(fx.parts.some(p => p.k === 'impact'));
 });
 
 test('Franco SA3 draws the dedicated opening, suction and closing artwork across its actual lifetime', async t => {

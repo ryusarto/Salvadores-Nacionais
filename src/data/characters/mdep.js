@@ -55,7 +55,7 @@ export default {
   mechDesc: 'Acerte golpes normais para ganhar Embalo. Conecte um especial e emende outro diferente para gastar Embalo. Combine o pulo duplo com o mergulho.',
   colors: { skin: '#9a6245', top: '#db202b', bottom: '#222226', accent: '#ff6063', hair: '#201418', hat: '#f5eee6', shoe: '#141417' },
   look: { hair: 'bandana', weapon: null, sleeves: 'long', bigBoots: true },
-  walkF: 7.1, walkB: 5.3, jumpScale: 1.04, hpScale: 1.12, airJumps: 1,
+  walkF: 7.1, walkB: 5.3, jumpScale: 1.04, hpScale: 1.18, airJumps: 1,
   moves,
   // Cruzado, Upper e Jab Duplo têm tiras exclusivas em fighter-exclusive-art.js.
   spriteAlias: {},

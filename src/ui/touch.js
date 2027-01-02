@@ -122,6 +122,8 @@ export function createTouch(devices, root = document.body) {
       superButton.setAttribute('aria-label',ready?'Super disponível':'Super: carregue a barra atacando');}
     document.documentElement.classList.toggle('left-handed',app.preferences.leftHanded);
     document.documentElement.classList.toggle('large-buttons',app.preferences.largeButtons);
+    document.documentElement.classList.toggle('large-text',app.preferences.largeText);
+    document.documentElement.classList.toggle('wide-arena',!!layout?.wide);
     wrap.querySelector('#training-tools').hidden=!(live&&app.mode==='training');
     const question=live&&app.st?.ents.some(e=>e.kind==='cabine');wrap.querySelector('#question').hidden=!question;
     const panel=wrap.querySelector('#lesson-panel'),lesson=app.lesson;panel.hidden=!(live&&app.mode==='tutorial');

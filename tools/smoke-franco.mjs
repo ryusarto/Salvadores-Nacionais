@@ -22,7 +22,7 @@ try{
  }
  const desktop=await browser.newContext({viewport:{width:1280,height:720}}),p=await open(desktop);await enter(p);
  await p.evaluate(()=>{const a=window.__app;cancelAnimationFrame(a.raf);a.dummy=0;});
- await p.evaluate(installSpriteDrawCapture,{drawsKey:'__francoDraws',compositesKey:'__francoCompositedLayers',renderWidth:768*.768,cellSize:768});
+ await p.evaluate(installSpriteDrawCapture,{drawsKey:'__francoDraws',compositesKey:'__francoCompositedLayers',renderWidth:768*.768});
  const actions=await p.evaluate(()=>Object.keys(window.__SPRITES.franco));assert.equal(actions.length,44);
  for(const face of [1,-1])for(const action of actions){
   const pack=face>0?'franco':'franco-esquerda';
@@ -50,7 +50,7 @@ try{
     window.__francoDraws=[];window.__francoCompositedLayers.clear();a.render();
     for(const d of window.__francoDraws){
      if(d.layer&&!window.__francoCompositedLayers.has(d.layer))throw Error(action+' body layer never reached the game canvas');
-     if(d.sourceWidth===9216){
+     if(d.cell>=384&&d.sourceWidth===d.cell*12){ // final art at the device's cell size, never the 128 px preview
       if(stride){
        const time=stride[sf].distanceClock;
        const expected=walk ? walk[Math.floor(time+1e-7)%walk.length] : Math.floor((time%stride.length)/stride.length*12);

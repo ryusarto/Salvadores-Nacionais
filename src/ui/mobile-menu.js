@@ -118,7 +118,7 @@ export function createMobileMenu(root, heading, summary, list, actions) {
           icon.dataset.paint = paint; if (image) image.hidden = true; icon.hidden = false;
         }
       }
-      const width = item.id.startsWith('pick-') ? 96 : item.id.startsWith('stage-') ? 140 : 260;
+      const width = item.id.startsWith('pick-') ? 96 : item.id.startsWith('stage-') ? 140 : item.id === 'fundamentals' ? 480 : 260;
       pixelLabel(button.querySelector('.mobile-button-label'), item.label, item.selected ? 'gold' : 'cream', width);
     }
   };
