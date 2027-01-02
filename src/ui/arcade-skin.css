@@ -24,6 +24,11 @@ html:not(.touch) #accessible-menu #play-options[data-mobile="false"] #fullscreen
 @media (orientation:landscape) and (max-height:600px) {
   .touch #accessible-menu[data-layout="title"].has-play-options {grid-template-rows:minmax(0,1fr) auto;}
   .touch #accessible-menu[data-layout="title"] #play-options[data-mobile="true"] {grid-row:2;grid-column:1/-1;}
+  /* Na pausa, tela cheia e instalar sobem para a linha do título. */
+  .touch #accessible-menu[data-screen="fight"] #play-options[data-mobile="true"] {grid-row:1;grid-column:1;justify-self:end;align-self:start;padding:0 4px;}
+  .touch #accessible-menu[data-screen="fight"].has-play-options .mobile-menu-header {grid-row:1;grid-column:1;min-height:44px;}
+  .touch #accessible-menu[data-screen="fight"].has-play-options .mobile-menu-body {grid-row:2;}
+  .touch #accessible-menu[data-screen="fight"].has-play-options .mobile-menu-actions {grid-row:3;}
 }
 .touch body[data-screen="fight"] {
   background-color:#08050d;

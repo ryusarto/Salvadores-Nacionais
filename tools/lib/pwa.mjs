@@ -1,11 +1,12 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-export const pwaFiles = ['app.webmanifest', ...[180,192,512].map(size => `app-icons/icon-${size}.png`)];
+export const pwaFiles = ['app.webmanifest', ...[180,192,512].map(size => `app-icons/icon-${size}.png`), 'app-icons/social-card.jpg'];
 export async function writePwa(outFile) {
   const root = path.dirname(outFile);
   await fs.mkdir(path.join(root, 'app-icons'), {recursive:true});
   for (const size of [180,192,512]) await fs.copyFile(`src/pwa/icon-${size}.png`,path.join(root,`app-icons/icon-${size}.png`));
+  await fs.copyFile('src/pwa/social-card.jpg',path.join(root,'app-icons/social-card.jpg'));
   const manifest = {
     id:'./', name:'Salvadores Nacionais', short_name:'Salvadores', lang:'pt-BR',
     description:'Seu fliperama de luta brasileiro. Jogue em pé ou de lado.',
