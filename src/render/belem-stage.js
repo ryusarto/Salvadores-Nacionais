@@ -46,8 +46,9 @@ async function loadBelem(pack){
  cache.backgroundCam=cache.groundCam=null;
  await Promise.all(Object.entries(pack.assets).filter(([,a])=>a.kind!=='audio').map(async([id,a])=>{
   try{
-   const priority=requiredLayers.includes(id)?'essential':'background';
-   const img=await loadPersistentImage(a.url,undefined,{priority});
+   // The fight cannot open without this arena, so it never queues behind the
+   // fighters' optional strips. The longer deadline lets slow links finish a layer.
+   const img=await loadPersistentImage(a.url,undefined,{priority:'essential',timeoutMs:30000});
    if(state.pack===pack)state.images.set(id,img);
   }
   catch{state.errors.push(id);}

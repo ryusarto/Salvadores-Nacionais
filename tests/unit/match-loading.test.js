@@ -29,3 +29,14 @@ test('cancelled selection ignores late completion and never mutates the next enc
  const c=clock(),states=[];let finish;const gate=createMatchLoading({...c,tasks:[new Promise(resolve=>finish=resolve)],canStart:()=>true,onChange:s=>states.push(s)});
  gate.cancel();finish();await flush();c.advance(30000);assert.equal(states.length,0);assert.equal(c.pending.size,0);
 });
+
+test('a slow connection that keeps delivering files is never failed by the stall deadline',()=>{
+ const c=clock();let files=0;const gate=createMatchLoading({...c,tasks:[new Promise(()=>{})],canStart:()=>files>=10,progress:()=>files,graceMs:50,timeoutMs:200,pollMs:25});
+ for(;files<9;files++)c.advance(150);
+ assert.equal(gate.status.phase,'loading');files++;c.advance(2000);assert.equal(gate.status.phase,'ready');
+});
+test('a connection that stops delivering fails after the stall deadline, and the total wait is bounded',()=>{
+ const c=clock();let files=0;const options={...c,tasks:[new Promise(()=>{})],canStart:()=>false,progress:()=>files,timeoutMs:200,maxMs:1000,pollMs:25};
+ const stalled=createMatchLoading(options);c.advance(100);files++;c.advance(200);assert.equal(stalled.status.phase,'loading');c.advance(50);assert.equal(stalled.status.phase,'failed');
+ const endless=createMatchLoading(options);for(let i=0;i<11;i++){files++;c.advance(100);}assert.equal(endless.status.phase,'failed');assert.equal(c.pending.size,0);
+});
