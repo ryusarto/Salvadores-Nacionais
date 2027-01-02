@@ -40,7 +40,7 @@ function geometry(c,st,hud,i,v,resourceOffset){
  if(f.dizzyM>0||f.state==='dizzy')clippedBar(c,260,130,390,4,f.state==='dizzy'?1:f.dizzyM/SYS.DIZZY_METER.max,P.yellow);
  for(let k=0;k<SYS.ROUNDS_TO_WIN;k++)star(c,800-k*34,123,12,k<f.rounds?P.yellow:'#534953');
  c.translate(0,resourceOffset);
- comicPanel(c,24,981,735,66,P.ink,22,0);comicPanel(c,118,1000,601,29,'#39343b',10,0);
+ comicPanel(c,24,981,735,66,'rgba(23,19,27,.78)',22,0);comicPanel(c,118,1000,601,29,'#39343b',10,0);
  const superGradient=v.stocks===3?grads.spMax:grads.spOk;
  clippedBar(c,118,1000,601,29,v.super,superGradient);
  for(let k=1;k<3;k++){c.fillStyle=P.ink;c.fillRect(118+k*601/3-2,1000,4,29);}
@@ -52,17 +52,17 @@ function side(c,st,hud,i,resourceOffset){
  const f=st.f[i],v=hudValues(f),right=i===1,x=right?W-171:171,align=right?'right':'left';geometry(c,st,hud,i,v,resourceOffset);
  c.save();if(right){c.translate(W,0);c.scale(-1,1);}portrait(c,portraitId(f.ch));c.restore();
  comicText(c,f.ch.name,x,42,36,P.paper,align,652);
- comicText(c,f.burnout?'SEM FÔLEGO':'GINGA',x,120,18,f.burnout?P.muted:P.paper,align,84);
+ comicText(c,f.burnout?'SEM FÔLEGO':'GINGA',x,119,25,f.burnout?P.muted:P.paper,align,84);
  c.save();c.translate(0,resourceOffset);
- const levelX=right?W-67:67;comicText(c,String(v.stocks),levelX,1008,78,v.stocks===3?P.yellow:P.paper,'center');comicText(c,'SUPER',levelX,1052,17,P.paper,'center');
+ const levelX=right?W-67:67;comicText(c,String(v.stocks),levelX,1008,78,v.stocks===3?P.yellow:P.paper,'center');comicText(c,'SUPER',levelX,1050,23,P.paper,'center');
  if(v.stocks===3)comicText(c,'MÁX!',right?W-418:418,1016,30,P.ink,'center');
  const m=f.ch.mech?.hud?.(f,st.f[1-i],st);if(m){
   const layout=mechanicHudLayout(m,right);
-  comicPanel(c,right?W-710:118,929,592,52,P.ink,8,0);
+  comicPanel(c,right?W-580:118,929,462,52,'rgba(23,19,27,.66)',8,0);
   const label=m.ready&&m.readyText?`${m.label}: ${m.readyText}`:m.label;
-  comicText(c,label,layout.label.x,layout.label.y,22,m.ready?P.yellow:P.paper,layout.label.align,layout.label.width);
+  comicText(c,label,layout.label.x,layout.label.y,26,m.ready?P.yellow:P.paper,layout.label.align,layout.label.width);
   layout.pips.forEach((r,k)=>comicPanel(c,r.x,r.y,r.w,r.h,k<m.value?m.color||P.yellow:'#49404a',3,0));
-  if(m.text)comicText(c,m.text,layout.text.x,layout.text.y,20,P.paper,layout.text.align,layout.text.width);
+  if(m.text)comicText(c,m.text,layout.text.x,layout.text.y,22,P.paper,layout.text.align,layout.text.width);
  }
  c.restore();
  const cb=hud.combo[i];if(cb.t>0&&cb.n>=2){c.save();c.globalAlpha=Math.min(1,cb.t/12);const cx=right?W-160:160;
@@ -73,6 +73,6 @@ export function drawHud(c,st,hud,compactResources=false){
  const resourceOffset=compactResources?COMPACT_RESOURCE_OFFSET:0;
  updateHud(st,hud);side(c,st,hud,0,resourceOffset);side(c,st,hud,1,resourceOffset);
  c.beginPath();c.moveTo(915,22);c.lineTo(1006,22);c.lineTo(1033,73);c.lineTo(1007,136);c.lineTo(913,136);c.lineTo(887,73);c.closePath();c.fillStyle=P.red;c.fill();c.strokeStyle=P.ink;c.lineWidth=7;c.stroke();
- comicText(c,st.training?'∞':String(Math.max(0,Math.ceil(st.timer/SYS.FPS))),960,77,76,P.paper,'center');comicText(c,st.training?'TREINO':'ROUND '+st.round,960,153,23,P.paper,'center');
+ comicText(c,st.training?'∞':String(Math.max(0,Math.ceil(st.timer/SYS.FPS))),960,77,76,P.paper,'center');comicText(c,st.training?'TREINO':'ROUND '+st.round,960,156,30,P.paper,'center');
  if(st.phase==='intro'&&st.pf<SYS.INTRO_FRAMES-10){comicPanel(c,620,360,680,150,P.red,35,7);comicText(c,st.training?'TREINO':'ROUND '+st.round,960,440,113,P.paper,'center');}
 }

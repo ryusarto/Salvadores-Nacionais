@@ -24,7 +24,7 @@ export const faceFlip = (id, face = 1) => (NATURAL[id] ?? 1) !== face;
 const MODE_LABEL = { versus: 'VERSUS CPU', training: 'TREINO', tutorial: 'APRENDER A LUTAR', story: 'MODO HISTÓRIA', vs2: '2 JOGADORES' };
 
 // ───────────────────────────── layouts ─────────────────────────────
-export const TITLE_MENU = { x: 560, y: 610, w: 800, step: 74 };
+export const TITLE_MENU = { x: 560, y: 600, w: 800, step: 68 };
 export const titleItem = (i) => ({ x: TITLE_MENU.x, y: TITLE_MENU.y + i * TITLE_MENU.step - 37, w: TITLE_MENU.w, h: TITLE_MENU.step });
 export const optionItem = (i) => ({ x: 360, y: 250 + i * 92 - 40, w: 1200, h: 80 });
 /** Shared card metrics keep both selection steps in the same visual system. */

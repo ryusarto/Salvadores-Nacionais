@@ -13,9 +13,9 @@ export function mechanicHudLayout(m, right = false) {
   const mirror = x => right ? 1920 - x : x;
   const textStart = 150 + (count ? pipWidth + 22 : 0);
   return {
-    label: { x: mirror(150), y: 944, width: 548, align: right ? 'right' : 'left' },
+    label: { x: mirror(150), y: 943, width: 410, align: right ? 'right' : 'left' },
     pips: Array.from({ length: count }, (_, k) => ({ x: right ? mirror(150 + k * step) - Math.min(23, step - 4) : 150 + k * step,
-      y: 960, w: Math.min(23, step - 4), h: 14 })),
-    text: { x: mirror(textStart), y: 967, width: 700 - textStart, align: right ? 'right' : 'left' },
+      y: 962, w: Math.min(23, step - 4), h: 14 })),
+    text: { x: mirror(textStart), y: 969, width: 565 - textStart, align: right ? 'right' : 'left' },
   };
 }

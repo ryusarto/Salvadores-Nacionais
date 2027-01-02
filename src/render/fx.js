@@ -175,7 +175,7 @@ export function fxEvents(fx, st) {
       case 'super': fx.dark = st.freeze + 14; fx.banner = { name: e.name, side: e.side, level: e.level, t: 0, dur: st.freeze + 30 }; break;
       case 'ko': fx.big = { str: 'K.O.', t: 0, dur: 130, color: '#ff2f2f' }; fx.flash = 1; fx.shake = 26; break;
       case 'timeup': fx.big = { str: 'TEMPO!', t: 0, dur: 120, color: '#ffe14a' }; break;
-      case 'fight': fx.big = { str: 'LUTEM!', t: 0, dur: 50, color: '#ff2f2f' }; break;
+      case 'fight': fx.big = { str: 'LUTEM!', t: 0, dur: 42, color: '#ff2f2f', y: .27, size: 165 }; break;
       default: break;
     }
   }
@@ -633,9 +633,9 @@ export function fxDrawScreen(c, fx, when, options = {}) {
     const s = t < 0.12 ? 2.4 - (t / 0.12) * 1.4 : 1 + t * 0.12;
     c.globalAlpha = t > 0.85 ? (1 - t) / 0.15 : 1;
     c.save();
-    c.translate(W / 2, H * 0.44);
+    c.translate(W / 2, H * (b.y ?? 0.44)); // the opening call stays above the faces
     c.rotate(-0.07);
-    text(c, b.str, 0, 0, 230 * s, b.color, 'center', '#12080c', 26);
+    text(c, b.str, 0, 0, (b.size ?? 230) * s, b.color, 'center', '#12080c', 26);
     c.restore();
     c.globalAlpha = 1;
   }

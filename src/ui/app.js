@@ -51,7 +51,7 @@ import { createRun, createRunAt, moveChapter, nextChapter, currentFight, fightLe
 
 const W = SYS.VIEW_W;
 const H = SYS.VIEW_H;
-const MENU = [['story', 'MODO HISTÓRIA'], ['versus', 'VS'], ['training', 'TREINO'], ['settings', 'OPÇÕES']];
+const MENU = [['story', 'MODO HISTÓRIA'], ['tutorial', 'APRENDER A LUTAR'], ['versus', 'VS'], ['training', 'TREINO'], ['settings', 'OPÇÕES']];
 // Dentro de OPÇÕES: dificuldade, acessibilidade e o que saiu do menu principal.
 const OPTIONS = [['diff', 'DIFICULDADE'], ['reducedEffects', 'REDUZIR TREMOR E CLARÕES'], ['leftHanded', 'CONTROLES PARA CANHOTOS'], ['largeButtons', 'BOTÕES MAIORES'], ['controls', 'CONTROLES'], ['audio', 'SOM'], ['gallery', 'FINAIS E CENAS']];
 const menuMusicScreens = new Set(['title', 'settings', 'audioSettings', 'controls', 'select', 'select2', 'selectFoe', 'selectStage', 'gallery', 'sceneGallery']);
@@ -398,7 +398,8 @@ export function createApp(canvas, devices, opts = {}) {
     return false;
   }
 
-  function startFundamentals() {
+  function startFundamentals(from = 'select') {
+    app.tutorialFrom = from;
     app.mode = 'tutorial';
     app.hero = 0;
     app.stageId = 'belem';
@@ -506,6 +507,7 @@ export function createApp(canvas, devices, opts = {}) {
     if (app.screen === 'title') {
       nav('cur', MENU.length);
       if (ok && MENU[app.cur][0] === 'settings') { app.screen = 'settings'; app.kcur = 0; }
+      else if (ok && MENU[app.cur][0] === 'tutorial') startFundamentals('title');
       else if (ok) {
         app.mode = MENU[app.cur][0];
         app.stageId = null;
@@ -653,7 +655,7 @@ export function createApp(canvas, devices, opts = {}) {
       if (back) {
         app.vsLoading?.cancel();
         app.vsToken++;
-        if (app.mode === 'tutorial') { app.mode = 'training'; app.screen = 'select'; }
+        if (app.mode === 'tutorial') { app.mode = 'training'; app.screen = app.tutorialFrom || 'select'; }
         else if (canChooseStage(app.mode)) app.screen = 'selectStage';
         else app.screen = app.mode === 'story' ? 'storyMap' : 'select';
       }
@@ -900,12 +902,12 @@ export function createApp(canvas, devices, opts = {}) {
     }
     fxDrawScreen(c, fx, 'over', { width: viewportWidth });
     if (!fx.banner && !fx.big) for (const f of st.f) drawPaintSpeech(c, f, camera);
-    if (app.mode === 'tutorial' && !document.documentElement.classList.contains('touch')) {
+    if (app.mode === 'tutorial' && !fx.big && !document.documentElement.classList.contains('touch')) {
       const lesson = LESSONS[app.lesson.index];
       const keys = glyphs(devices);
-      slab(c, 350, 160, 1220, 130, '#17131b', 10);
-      text(c, lesson?.title || 'PRÁTICA CONCLUÍDA', W / 2, 190, 32, '#ffcf2a');
-      text(c, lessonPrompt(app.lesson, keys), W / 2, 240, 25, '#fff');
+      slab(c, 350, 180, 1220, 130, '#17131b', 10);
+      text(c, lesson?.title || 'PRÁTICA CONCLUÍDA', W / 2, 212, 34, '#ffcf2a');
+      text(c, lessonPrompt(app.lesson, keys), W / 2, 264, 29, '#fff');
     }
     if (app.mode === 'training') {
       drawTrial();

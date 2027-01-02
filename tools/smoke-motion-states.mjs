@@ -45,7 +45,7 @@ try{
     page.on('pageerror',e=>errors.push(String(e)));
     page.on('response',response=>{if(response.status()>=400&&!response.url().endsWith('/favicon.ico'))errors.push(response.status()+' '+response.url());});
     const pick=async id=>{const button=page.locator('[data-action="'+id+'"]');if(mobile)await button.tap();else await button.click();};
-    await page.goto(base+(mobile?'?touch=1':''));
+    await page.goto(base+(mobile?'?art=native&touch=1':'?art=native'));
     await page.waitForFunction(()=>window.__app?.frame>5&&!document.getElementById('loading'));
     await pick('training');
     const heroIndex=await page.evaluate(hero=>__roster.HEROES.findIndex(h=>h.id===hero),hero);

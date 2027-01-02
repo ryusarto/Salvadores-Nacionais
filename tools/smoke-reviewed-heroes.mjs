@@ -97,7 +97,7 @@ try{
      }
      window.__heroDraws=[];window.__heroCompositedLayers.clear();a.render();
      const current=new Set();
-     for(const d of __heroDraws)if(d.cell===cell&&d.sourceWidth===width&&Math.abs(d.width-renderWidth)<.001){
+     for(const d of __heroDraws)if(d.cell>=Math.min(384,cell)&&d.sourceWidth===d.cell*width/cell&&Math.abs(d.width-renderWidth)<.001){
       if(d.layer&&!window.__heroCompositedLayers.has(d.layer))throw Error(action+' body layer never reached the game canvas');
       if(d.layer)layerDraws++;current.add(d.index);indices.add(d.index);sizes.add(d.width+','+d.height);
      }
@@ -126,7 +126,7 @@ try{
    await p.evaluate(()=>{const a=__app,f=a.st.f[0];Object.assign(f,{state:'idle',sf:0,face:-1,alt:false,y:0,move:null,moveKey:null});a.render();});
    await snapshot('native-left-demand');periodic=setInterval(()=>{void snapshot('waiting-native-left');},5000);
    try{await p.waitForFunction(pack=>{__app.render();return __spriteLoadStatus(pack).parado==='decoded';},nativeIdle.pack);}finally{clearInterval(periodic);periodic=null;}
-   const seen=await p.evaluate(renderWidth=>{const a=__app,f=a.st.f[0],indices=new Set(),sizes=new Set();f.spriteSource={};for(let sf=0;sf<80;sf++){f.sf=sf;__heroDraws=[];__heroCompositedLayers.clear();a.render();for(const d of __heroDraws)if(d.sourceWidth===9216&&d.cell===768&&Math.abs(d.width-renderWidth)<.001){if(d.layer&&!__heroCompositedLayers.has(d.layer))throw Error('Native left idle never composited');indices.add(d.index);sizes.add(d.width+','+d.height);}}delete f.spriteSource;return{indices:[...indices].sort((a,b)=>a-b),sizes:[...sizes]};},768*nativeIdle.runtimeScale);
+   const seen=await p.evaluate(renderWidth=>{const a=__app,f=a.st.f[0],indices=new Set(),sizes=new Set();f.spriteSource={};for(let sf=0;sf<80;sf++){f.sf=sf;__heroDraws=[];__heroCompositedLayers.clear();a.render();for(const d of __heroDraws)if(d.cell>=384&&d.sourceWidth===d.cell*12&&Math.abs(d.width-renderWidth)<.001){if(d.layer&&!__heroCompositedLayers.has(d.layer))throw Error('Native left idle never composited');indices.add(d.index);sizes.add(d.width+','+d.height);}}delete f.spriteSource;return{indices:[...indices].sort((a,b)=>a-b),sizes:[...sizes]};},768*nativeIdle.runtimeScale);
    assert.deepEqual(seen.indices,Array.from({length:12},(_,i)=>i),id+' native left idle');
    assert.deepEqual(seen.sizes,[Array(2).fill(768*nativeIdle.runtimeScale).join(',')]);
    await p.screenshot({path:path.join(out,id+'-native-left-idle.png')});

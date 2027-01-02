@@ -207,6 +207,10 @@
     .touch #accessible-menu[data-screen="fight"][data-sub=""] nav[aria-label="Escolhas"] {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
     .touch #accessible-menu[data-screen="fight"][data-sub=""] nav[aria-label="Escolhas"] button {min-height:46px;padding:6px 8px;}
   }
+  @media (max-height:400px) and (orientation:landscape) {
+    .touch #accessible-menu[data-layout="title"] nav[aria-label="Escolhas"] {gap:4px;}
+    .touch #accessible-menu[data-layout="title"] button {min-height:44px;padding:4px 6px;}
+  }
   @media (max-height:360px) and (orientation:landscape) {
     .touch #accessible-menu[data-selection-theme="retro"] .mobile-menu-body {grid-template-columns:44px minmax(0,1fr);}
     .touch #accessible-menu[data-selection-theme="retro"] .mobile-menu-art {width:44px;}

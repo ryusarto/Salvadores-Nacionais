@@ -37,7 +37,7 @@ const app = createApp(canvas, devices, { boxes: q.has('boxes'), autoplay: q.has(
 let fitKey = '';
 function fit() {
   app.touchUI = document.documentElement.classList.contains('touch');
-  if (!globalThis.__SWITCH_MODE) configureSpriteMemory(spriteMemoryFor({ touch: app.touchUI, width: innerWidth, height: innerHeight, dpr: devicePixelRatio, deviceMemory: navigator.deviceMemory }));
+  if (!globalThis.__SWITCH_MODE && q.get('art') !== 'native') configureSpriteMemory(spriteMemoryFor({ touch: app.touchUI, width: innerWidth, height: innerHeight, dpr: devicePixelRatio, deviceMemory: navigator.deviceMemory }));
   const portrait = app.touchUI && innerHeight > innerWidth && app.screen === 'fight';
   const landscape = app.touchUI && innerWidth >= innerHeight && app.screen === 'fight';
   const insets = app.touchUI ? touchSafeInsets() : {};
