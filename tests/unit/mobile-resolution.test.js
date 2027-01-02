@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mobileBackingSize} from '../../src/ui/mobile-resolution.js';
+import { spriteMemoryFor, mobileBackingSize} from '../../src/ui/mobile-resolution.js';
 test('each quality step saves real pixels in portrait and short DPR1 landscape',()=>{
  for(const [w,h,dpr,portrait] of [[390,219.375,2,true],[333,263,1,false],[504,278,2,false],[280,157.5,1,true],[800,656,.75,false]]){
   let pixels=Infinity;
@@ -32,4 +32,11 @@ test('native budgets preserve positive display densities below one as well as hi
   const portrait=mobileBackingSize(1024,576,{dpr,portrait:true});
   assert.equal(portrait.width,Math.min(1280,Math.max(768,Math.round(1024*Math.min(dpr,2)/16)*16)));
  }
+});
+
+test('sprite memory follows the device: small cells on phones, less budget on low-memory devices', () => {
+  const phone = spriteMemoryFor({ touch: true, width: 844, height: 390, dpr: 3 }), tablet = spriteMemoryFor({ touch: true, width: 1180, height: 820, dpr: 2 }), desktop = spriteMemoryFor();
+  assert.equal(phone.maxCell, 384); assert.equal(tablet.maxCell, 576); assert.equal(desktop.maxCell, 576);
+  assert.ok(spriteMemoryFor({ touch: true, width: 740, height: 330, dpr: 2, deviceMemory: 2 }).budget < phone.budget);
+  assert.ok(phone.budget < spriteMemoryFor({ deviceMemory: 4 }).budget && spriteMemoryFor({ deviceMemory: 4 }).budget < desktop.budget);
 });

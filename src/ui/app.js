@@ -25,7 +25,7 @@ import { HEROES, BOSSES, ALL } from '../data/characters/index.js';
 import { createMatch, step, resetTraining, BAN_LABEL } from '../core/match.js';
 import { createBrain, aiInput } from '../core/ai.js';
 import { EMPTY_INPUT } from '../core/input.js';
-import { drawEffect, prepareSprites, holdSpriteWarmup, prepareOpening, prepareAlternatePreviews, spritePacksFor, hasSprites, spriteSetId, warmSprites, fighterSpriteReadiness, evictUnusedSprites } from '../render/sprites.js';
+import { drawEffect, prepareSprites, holdSpriteWarmup, prepareOpening, decodeAhead, prepareAlternatePreviews, spritePacksFor, hasSprites, spriteSetId, warmSprites, fighterSpriteReadiness, evictUnusedSprites } from '../render/sprites.js';
 import { laranjaoClone, drawLaranjaoStatus, drawLaranjaoHeadline, drawLaranjaoBanish } from '../render/laranjao-art.js';
 import { drawFighter, drawBoxes } from '../render/mannequin.js';
 import { drawLivePhone, drawBanStamp, drawAnkleZone, drawFired, drawWings } from '../render/boss-art.js';
@@ -202,7 +202,8 @@ export function createApp(canvas, devices, opts = {}) {
       progress: assetsCompleted,
       tasks: [() => loadingArena, () => {
         const bodies=prepareSprites(ids, undefined, { retry });
-        void openingArt(HEROES[app.hero], app.foe, loadingArena).finally(releaseWarmup);
+        const pair=[{ch:HEROES[app.hero],face:1},{ch:app.foe,face:-1}];
+        void openingArt(pair[0].ch, pair[1].ch, loadingArena).finally(()=>{releaseWarmup();if(app.vsToken===token)void decodeAhead(pair);});
         const palette=mirrored?prepareAlternatePreviews(fighterSpriteReadiness(app.foe,-1).packs.map(p=>p.id)).then(ready=>{paletteReady=ready;}):Promise.resolve();
         return Promise.all([bodies,palette]).then(effects);
       }],

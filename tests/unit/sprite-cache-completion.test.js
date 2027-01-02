@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {registerSprites,prepareSprites,hasSpriteStrip,decodedSpriteNames,drawSprite} from '../../src/render/sprites.js';
+import {registerSprites,prepareSprites,hasSpriteStrip,decodedSpriteNames,drawSprite,configureSpriteMemory} from '../../src/render/sprites.js';
 
 import franco from '../../src/data/characters/franco.js';
 
@@ -82,4 +82,21 @@ test('the real four-strip native budget keeps the demanded body when four option
  for(const name of names)images.get('optional-'+name).onload();await warming;
  assert.ok(decodedSpriteNames(id).includes('agachar'),'a burst of optional completions cannot evict the body demanded by the waiting/render loop');
  assert.equal(decodedSpriteNames(id).length,4,'native group budget remains four strips');
+});
+
+test('a shared device budget keeps extra moves decoded and falls back to the pack limit when it is full',async t=>{
+ const previous={Image:globalThis.Image,fetch:globalThis.fetch},images=new Map();
+ t.after(async()=>{configureSpriteMemory(null);await prepareSprites([]);Object.assign(globalThis,previous);});
+ globalThis.fetch=async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(0)});
+ globalThis.Image=class{naturalWidth=9216;naturalHeight=768;width=9216;height=768;set src(url){if(url)images.set(url,this);}};
+ const strip=9216*768*4,names=['agachar','andar','correr','pulo'];
+ const decodeAll=async id=>{
+  await registerSprites(id,Object.fromEntries(names.map(n=>[n,id+n])),{lazy:true,trueAlpha:true,material:false,preload:[],prefetch:false,maxDecoded:1,pinIdle:false});
+  for(const n of names){hasSpriteStrip(id,n);images.get(id+n).onload();await Promise.resolve();}
+  return decodedSpriteNames(id);
+ };
+ await prepareSprites([]);configureSpriteMemory({maxCell:384,budget:strip*3});
+ assert.deepEqual(await decodeAll('roomy-budget'),['andar','correr','pulo'],'least recent move leaves only when the budget is full');
+ await prepareSprites([]);configureSpriteMemory({maxCell:384,budget:0});
+ assert.deepEqual(await decodeAll('tight-budget'),['pulo']);
 });
