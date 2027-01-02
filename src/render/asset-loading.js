@@ -8,7 +8,7 @@ const aborted=(url,signal)=>signal?.reason instanceof AssetLoadError?signal.reas
 const urlKey=(url,base)=>{try{return new URL(url,base).href;}catch{return url;}};
 
 export function createAssetLoader({maxConcurrent=6,fetchImpl=(...args)=>globalThis.fetch(...args),imageFactory=()=>new globalThis.Image()}={}) {
-  let active=0,backgroundActive=0,sequence=0,urgency=0;const queue=[],history=[];
+  let active=0,backgroundActive=0,sequence=0,urgency=0,completed=0;const queue=[],history=[];
   const note=event=>{history.push({...event,at:Date.now()});if(history.length>100)history.shift();};
   function pump(){
     while(active<maxConcurrent&&queue.length){
@@ -51,7 +51,7 @@ export function createAssetLoader({maxConcurrent=6,fetchImpl=(...args)=>globalTh
         try{
           note({event:'attempt',url,kind,attempt});
           const result=await schedule(url,()=>deadline(url,inner=>operation(inner,attempt),controller.signal,timeoutMs,options.onLate),controller.signal,priority);
-          note({event:'ready',url,kind,attempt});return result;
+          completed++;note({event:'ready',url,kind,attempt});return result;
         }catch(error){
           last=error instanceof AssetLoadError?error:problem(url,'network',String(error?.message||error),{retryable:true});last.attempts=attempt;
           if(controller.signal.aborted){last=aborted(url,controller.signal);last.attempts=attempt;throw last;}
@@ -105,7 +105,8 @@ export function createAssetLoader({maxConcurrent=6,fetchImpl=(...args)=>globalTh
       }
       pump();
     },
-    status:()=>({active,queued:queue.length,maxConcurrent,history:history.map(e=>({...e}))})};
+    completed:()=>completed,
+    status:()=>({active,queued:queue.length,completed,maxConcurrent,history:history.map(e=>({...e}))})};
 }
 const shared=createAssetLoader();
 export const fetchAssetBytes=(url,options)=>shared.fetchBytes(url,options);
@@ -113,3 +114,5 @@ export const fetchAssetBlob=(url,options)=>shared.fetchBlob(url,options);
 export const loadAssetImage=(url,options)=>shared.loadImage(url,options);
 export const promoteAsset=(url,options)=>shared.promote(url,options);
 export const assetLoadStatus=()=>shared.status();
+/** Downloads finished so far; a changing value means the connection is alive. */
+export const assetsCompleted=()=>shared.completed();

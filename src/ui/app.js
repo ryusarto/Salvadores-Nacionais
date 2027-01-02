@@ -5,6 +5,7 @@ import { throwPresentation } from '../render/throw-presentation.js';
 import { drawStageBackdrop } from '../render/stage-posters.js';
 import { stagePosterStatus } from '../render/stage-posters.js';
 import { createMatchLoading } from './match-loading.js';
+import { assetsCompleted } from '../render/asset-loading.js';
 import { encounterStage, STAGES, stageName, canChooseStage } from '../data/stages.js';
 import { stageCard, stageConfirm, STAGE_COLUMNS } from './stage-select.js';
 import { createStageRoll, advanceStageRoll } from './stage-roulette.js';
@@ -24,7 +25,7 @@ import { HEROES, BOSSES, ALL } from '../data/characters/index.js';
 import { createMatch, step, resetTraining, BAN_LABEL } from '../core/match.js';
 import { createBrain, aiInput } from '../core/ai.js';
 import { EMPTY_INPUT } from '../core/input.js';
-import { drawEffect, prepareSprites, prepareAlternatePreviews, spritePacksFor, hasSprites, spriteSetId, warmSprites, fighterSpriteReadiness, evictUnusedSprites } from '../render/sprites.js';
+import { drawEffect, prepareSprites, holdSpriteWarmup, prepareOpening, prepareAlternatePreviews, spritePacksFor, hasSprites, spriteSetId, warmSprites, fighterSpriteReadiness, evictUnusedSprites } from '../render/sprites.js';
 import { laranjaoClone, drawLaranjaoStatus, drawLaranjaoHeadline, drawLaranjaoBanish } from '../render/laranjao-art.js';
 import { drawFighter, drawBoxes } from '../render/mannequin.js';
 import { drawLivePhone, drawBanStamp, drawAnkleZone, drawFired, drawWings } from '../render/boss-art.js';
@@ -195,10 +196,13 @@ export function createApp(canvas, devices, opts = {}) {
       prepareSprites(ids.filter(id => id.startsWith('zanata') && id.endsWith('-fx')), ['fx-estalo','fx-impacto','fx-defesa'], { activate: false, retry }),
       ids.includes('fx-dney') ? prepareSprites(['fx-dney'], ['disparo','recarga','impacto','projetil','laser-carga','laser-feixe','laser-impacto'], { activate: false, retry }) : Promise.resolve(),
     ]);
+    const releaseWarmup = holdSpriteWarmup();
     app.vsLoading = createMatchLoading({
       graceMs: 5000,
+      progress: assetsCompleted,
       tasks: [() => loadingArena, () => {
         const bodies=prepareSprites(ids, undefined, { retry });
+        void openingArt(HEROES[app.hero], app.foe, loadingArena).finally(releaseWarmup);
         const palette=mirrored?prepareAlternatePreviews(fighterSpriteReadiness(app.foe,-1).packs.map(p=>p.id)).then(ready=>{paletteReady=ready;}):Promise.resolve();
         return Promise.all([bodies,palette]).then(effects);
       }],
@@ -219,6 +223,19 @@ export function createApp(canvas, devices, opts = {}) {
         app.vsReady = status.phase === 'ready';
       },
     });
+  }
+
+  /** Arena e poses de abertura dos dois lutadores: o mínimo para a luta começar nítida. */
+  const openingArt = (hero, foe, arena) => Promise.allSettled([arena, prepareOpening(hero, 1), prepareOpening(foe, -1)]);
+
+  /** Baixa a próxima luta da turnê enquanto o jogador lê a abertura e os diálogos. */
+  function preloadStoryFight() {
+    if (globalThis.__SWITCH_MODE || globalThis.navigator?.connection?.saveData || !app.story || app.storyReplay) return;
+    const foe = ALL[currentFight(app.story)?.foe], stageId = encounterStage(app);
+    if (!foe) return;
+    const release = holdSpriteWarmup();
+    void prepareSprites([HEROES[app.hero], foe].flatMap(spritePacksFor)).catch(() => {});
+    void openingArt(HEROES[app.hero], foe, stageId === 'belem' ? requestBelemStage() : requestStageArt(stageId)).finally(release);
   }
 
   function pickFoe() {
@@ -419,6 +436,7 @@ export function createApp(canvas, devices, opts = {}) {
     app.story = resumeRun(HEROES[app.hero].id, loadProgress());
     app.storyPages = openingPages(app.story, shortName(HEROES[app.hero]));
     app.screen = 'storyIntro';
+    preloadStoryFight();
   }
 
   const shortName = (ch) => ch.shortName || ch.name.split(',')[0];
@@ -557,6 +575,7 @@ export function createApp(canvas, devices, opts = {}) {
         saveCheckpoint(app.story);
         app.storyPages = openingPages(app.story, shortName(HEROES[app.hero]));
         app.screen = 'storyIntro';
+        preloadStoryFight();
       } else if (ok && run.cleared) app.screen = 'title';
       else if (ok && run.intro !== run.chapter) {
         // capítulo trocado no mapa: mostra a abertura dele antes da primeira luta
@@ -564,6 +583,7 @@ export function createApp(canvas, devices, opts = {}) {
         run.page = 0;
         app.storyPages = openingPages(run, shortName(HEROES[app.hero]));
         app.screen = 'storyIntro';
+        preloadStoryFight();
       } else if (ok) {
         run.page = 0;
         app.screen = 'storyTalk';

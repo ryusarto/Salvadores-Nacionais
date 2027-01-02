@@ -22,6 +22,7 @@ try{
  await run('tools/smoke-mobile-roster.mjs',{},['--base='+base,'--out='+path.join(output,'roster')]);
  await run('tools/smoke-stage-selection.mjs',{STAGE_MENU_BASE_URL:base,STAGE_MENU_ARTIFACT_DIR:path.join(output,'arenas')});
  await run('tools/qa-touch-safe-arena.mjs',{},['--base='+base,'--output='+path.join(output,'touch-safe-arena')]);
+ await run('tools/smoke-slow-network.mjs',{},['--base='+base,'--mbps=10']);
  await run('tools/qa-asset-recovery.mjs',{},['--base='+base,'--out='+path.join(output,'asset-recovery')]);
  console.log('PASS: compact production site, full roster, safe touch arena, seamless sky and bounded asset recovery.');
 }finally{server.kill('SIGTERM');}

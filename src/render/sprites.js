@@ -135,8 +135,21 @@ function readyStrip(set,name,demand=true) {
 }
 // The shared transport scheduler bounds queueing, network and response bodies.
 // Prefetch never gets essential priority and failures remain observable.
+let warmGate=null;
+/** Holds optional cache warmup, so the opening poses and arena get the whole connection. Returns the release. */
+export function holdSpriteWarmup() {
+  let open;const gate=new Promise(resolve=>{open=resolve;});warmGate=gate;
+  return ()=>{if(warmGate===gate)warmGate=null;open();};
+}
+/** Brings the poses a fighter needs at the opening bell ahead of every optional strip. */
+export function prepareOpening(ch,face=1) {
+  const direction=face<0?'left':'right';
+  const ids=[...new Set([spriteSetId({ch,face}),HERO_ART_ACTIONS[ch.id]?.parado?.[direction]?.pack].filter(Boolean))];
+  return Promise.all(ids.flatMap(id=>[...new Set(['parado',...(WARMUPS[id]||[])])].map(name=>REG[id]?.[name]).filter(Boolean).map(s=>loadStrip(s,'essential')))).then(()=>{});
+}
 function cacheFiles(urls,id) {
   if(typeof fetch!=='function')return Promise.resolve();
+  if(warmGate)return warmGate.then(()=>cacheFiles(urls,id));
   return Promise.all(urls.map(url=>{
     const s=Object.values(REG[id]||{}).find(s=>s.url===url);
     if(!s||s.inactive)return;
